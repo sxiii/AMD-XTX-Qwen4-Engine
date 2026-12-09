@@ -1,6 +1,6 @@
 # AMD-Engine
 
-Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first try (no joke). This is a fork of (AMD-XTX-Qwen4-Engine)[https://github.com/Maggus407/AMD-XTX-Qwen4-Engine]. GPU is unlocked and with allowed max power; but not overclocked in any way. During the run GPU takes almost full power at ~389 W (according to nvtop).
+Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first try (no joke). This is a fork of [AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine). GPU is unlocked and with allowed max power; but not overclocked in any way. During the run GPU takes almost full power at ~389 W (according to nvtop).
 
 ## Test results
 
