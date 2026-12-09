@@ -1,5 +1,33 @@
 # AMD-Engine
 
+Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first try (no joke). This is a fork of (AMD-XTX-Qwen4-Engine)[https://github.com/Maggus407/AMD-XTX-Qwen4-Engine]. GPU is unlocked and with allowed max power; but not overclocked in any way. During the run GPU takes almost full power at ~389 W (according to nvtop).
+
+## Test results
+
+| Sample | Decode Tokens / s | Prefill Tokens |
+|---|---|---|
+| RFC 9110 prompt, first 80 KB cut-out | 297-330 tok/s | 3320 tok/s |
+
+## Test platform
+
+| Component | Tested setup |
+|---|---|
+| Operating system | Garuda Linux |
+| GPU | AMD Radeon RX 7900 XTX, 24 GB, RDNA 3 (`gfx1100`) |
+| CPU | AMD Ryzen 7 5800X, 8 cores |
+| System RAM | 64 GiB installed (2 × 32 GiB DDR4-3200; 128 GiB motherboard capacity) |
+| Kernel | Linux 7.3.6-zen1-2-zen (`x86_64`) |
+| Engine | Custom |
+| Model & Quant | Unsloth Qwen4-35B-A3B-UD-IQQ_XS |
+| Long-prompt test | RFC 9110 prompt, 20,092 tokens |
+
+## Next steps
+* Porting and testing other model quants
+* Testing with 512 and 1M context windows
+* Trying abliterated/modified models
+
+<details>
+<summary>Original readme (click to expand)</summary>
 An inference engine for exactly one model on one GPU family:
 **Qwen4-35B-A3B** (Unsloth `UD-IQ4_XS` GGUF, arch `qwen4exp`) on the **Radeon RX 7900 XTX**; other
 RDNA3 cards are accepted but untested.
@@ -186,3 +214,6 @@ Steps:
 
 MIT (declared in `Cargo.toml`). The design draws on llama.cpp and Strata (both MIT) and hipfire
 (Apache-2.0).
+
+</details>
+
