@@ -13,6 +13,7 @@ Rendered prompt tokens, from `amd-engine render` and the server's own count (`--
 | --- | ---: | --- |
 | `reason` | 410 | here; `reason.txt` |
 | `copy` | 1,328 | here; `copy.txt` (the "1K" point) |
+| `multilingual` | 269 | here; hand-written for TODO N5: eight identifiers in eight languages (模型, 양자화, квантование, Genauigkeit, نموذج, βελτιστοποίηση, 🦈, θ₁) that the answer must quote exactly — draft acceptance and tok/s on rare tokens, beside copy / long / reason |
 | `long` | 20,043 | here; `long.txt` (the "16K" point; kept as the llama.cpp baseline's file rather than a new 16K cut) |
 | `long80k` | 65,288 | here; `long80k.txt` (the "64K" point) |
 | `long128k` | 127,998 | here; `tools/build-long128k.py` (llama.cpp memory / KV cache / batch / context source at 7466702, cut at a line to 128,000 tokens): 3,074 tokens of room at 131072 |

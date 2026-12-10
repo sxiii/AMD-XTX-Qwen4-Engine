@@ -3104,6 +3104,16 @@ Card work of N2, N3 (step 1), N4 and N5: one script and one ask.
   needles in one prompt, spread over the ring and the host tier, at 32K / 128K / 250K. One multilingual
   prompt with rare identifiers beside copy / long / reason: drafts accepted and tok/s. Host: the options
   and `--dry`.
+  **Host half done 2026-12-10 (no card):** `tools/needle.py` takes `--at ...,tail` (the marker after
+  the last kept line — the end the last partial chunk and the windows carry), `--triple` (one request
+  per size with every `--at` position's needle at once; a row passes only when all are found; the row
+  records `"triple": true` and, on a fail, the per-needle `"passes"`), and `--dry` over both modes —
+  verified at 32K and 250K, tail included, and same-line positions are refused with a clear error.
+  The workload `bench/workloads/multilingual.txt` is in (269 rendered tokens, `amd-engine render`;
+  eight rare identifiers in eight languages — 模型, 양자화, квантование, Genauigkeit, نموذج,
+  βελτιστοποίηση, 🦈, θ₁ — that the answer quotes exactly; the workloads README's table has its row).
+  Card half stays open: the needle runs on the served format (server at 262144, single f16, 2,048
+  chunks) and `bench-endpoint --prompts multilingual` five seeds beside copy / long / reason.
 
 ## R — Recurrent state (guide p. 10, P1–P2)
 
