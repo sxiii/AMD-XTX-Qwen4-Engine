@@ -106,7 +106,9 @@ struct GpuSysfs {
 }
 
 fn read_trim(p: std::path::PathBuf) -> Option<String> {
-    std::fs::read_to_string(p).ok().map(|s| s.trim().to_string())
+    std::fs::read_to_string(p)
+        .ok()
+        .map(|s| s.trim().to_string())
 }
 
 fn read_u64(p: std::path::PathBuf) -> Option<u64> {
@@ -124,7 +126,9 @@ impl GpuSysfs {
             if !name.starts_with("card") || name[4..].contains('-') {
                 continue;
             }
-            let dev = std::path::PathBuf::from("/sys/class/drm").join(&name).join("device");
+            let dev = std::path::PathBuf::from("/sys/class/drm")
+                .join(&name)
+                .join("device");
             let Some(uevent) = read_trim(dev.join("uevent")) else {
                 continue;
             };
@@ -132,13 +136,11 @@ impl GpuSysfs {
                 continue;
             }
             let vram = read_u64(dev.join("mem_info_vram_total")).unwrap_or(0);
-            let hwmon = std::fs::read_dir(dev.join("hwmon"))
-                .ok()
-                .and_then(|d| {
-                    d.flatten()
-                        .map(|h| h.path())
-                        .find(|p| p.join("power1_average").exists())
-                });
+            let hwmon = std::fs::read_dir(dev.join("hwmon")).ok().and_then(|d| {
+                d.flatten()
+                    .map(|h| h.path())
+                    .find(|p| p.join("power1_average").exists())
+            });
             let pci = uevent
                 .lines()
                 .find_map(|l| l.strip_prefix("PCI_ID="))
@@ -149,7 +151,14 @@ impl GpuSysfs {
                 format!("AMD GPU {pci}")
             };
             if best.as_ref().is_none_or(|(v, _)| vram > *v) {
-                best = Some((vram, GpuSysfs { dev, hwmon, name: named }));
+                best = Some((
+                    vram,
+                    GpuSysfs {
+                        dev,
+                        hwmon,
+                        name: named,
+                    },
+                ));
             }
         }
         best.map(|(_, g)| g)
@@ -169,8 +178,10 @@ impl GpuSysfs {
             s.vram = Some((u as f64 / (1 << 30) as f64, t as f64 / (1 << 30) as f64));
         }
         if let Some(h) = &self.hwmon {
-            if let (Some(w), Some(c)) = (read_u64(h.join("power1_average")), read_u64(h.join("power1_cap")))
-            {
+            if let (Some(w), Some(c)) = (
+                read_u64(h.join("power1_average")),
+                read_u64(h.join("power1_cap")),
+            ) {
                 s.power = Some((w as f64 / 1e6, c as f64 / 1e6));
             }
             let edge = read_u64(h.join("temp1_input")).map(|m| m / 1000);
@@ -339,7 +350,11 @@ fn run(state: Arc<Mutex<HudState>>, shutdown: Sender<()>, stop: Arc<AtomicBool>)
             if let Some(&(t0, v0)) = rate_hist.front() {
                 let dt = now.duration_since(t0).as_secs_f64().max(0.05);
                 let inst = (snap.predicted_total.saturating_sub(v0)) as f64 / dt;
-                live = if live == 0.0 { inst } else { live * 0.7 + inst * 0.3 };
+                live = if live == 0.0 {
+                    inst
+                } else {
+                    live * 0.7 + inst * 0.3
+                };
             }
         } else {
             live = 0.0;
@@ -479,7 +494,13 @@ fn comma(n: u64) -> String {
 fn hms(d: Duration) -> String {
     let s = d.as_secs();
     if s >= 86400 {
-        format!("{}d {:02}:{:02}:{:02}", s / 86400, s % 86400 / 3600, s % 3600 / 60, s % 60)
+        format!(
+            "{}d {:02}:{:02}:{:02}",
+            s / 86400,
+            s % 86400 / 3600,
+            s % 3600 / 60,
+            s % 60
+        )
     } else {
         format!("{:02}:{:02}:{:02}", s / 3600, s % 3600 / 60, s % 60)
     }
@@ -722,7 +743,9 @@ fn draw(
         &format!("{DIM}{}{RST}", snap.config),
         w,
     ));
-    if snap.phase == Phase::Error && let Some(e) = &snap.error {
+    if snap.phase == Phase::Error
+        && let Some(e) = &snap.error
+    {
         let e: String = e.chars().take(w.saturating_sub(10)).collect();
         l.push(format!("  {RED}✕ {e}{RST}"));
     }
@@ -784,7 +807,11 @@ fn draw(
         }
         _ => l.push(format!(
             "  {DIM}REQUEST{RST}  idle{}",
-            if snap.model_loaded { "" } else { " — the next request loads the model" }
+            if snap.model_loaded {
+                ""
+            } else {
+                " — the next request loads the model"
+            }
         )),
     }
     // the card
@@ -793,17 +820,10 @@ fn draw(
         Some(s) => {
             let name = gpu_name.unwrap_or("GPU");
             let pw = match s.power {
-                Some((w, c)) => format!(
-                    "{BOLD}{:.0} W{RST} {DIM}/ {:.0} W{RST}",
-                    w, c
-                ),
+                Some((w, c)) => format!("{BOLD}{:.0} W{RST} {DIM}/ {:.0} W{RST}", w, c),
                 None => format!("{DIM}power —{RST}"),
             };
-            l.push(two(
-                &format!("  {DIM}GPU{RST}      {name}"),
-                &pw,
-                w,
-            ));
+            l.push(two(&format!("  {DIM}GPU{RST}      {name}"), &pw, w));
             match s.vram {
                 Some((u, t)) => {
                     let frac = u / t;
@@ -857,82 +877,82 @@ fn draw(
         // a terminal with no room for the grid at all keeps the frame and the hotkey footer
         if rows >= fixed + 6 {
             let h = ((rows.saturating_sub(fixed + 2 + reserve)) / 2).max(1);
-        // one chart per line of the grid, in reading order: load, power, rate, VRAM. The range
-        // above each chart is the absolute min–max since the HUD started (Hist), not the slice
-        // the ring shows; the rate chart's scale is the absolute max too, so it does not rescale
-        // as old peaks scroll out
-        let mut charts: Vec<(String, &Hist, f64, &'static str)> = Vec::new();
-        if !busy_hist.vals.is_empty() {
-            charts.push((
-                format!(
-                    "{DIM}GPU LOAD{RST}    now {:.0} % · {:.0}–{:.0} %",
-                    busy_hist.last(),
-                    busy_hist.min,
-                    busy_hist.max
-                ),
-                busy_hist,
-                100.0,
-                CYAN,
-            ));
-        }
-        if !power_hist.vals.is_empty() {
-            let cap = gpu.and_then(|s| s.power.map(|(_, c)| c)).unwrap_or(400.0);
-            charts.push((
-                format!(
-                    "{DIM}CARD POWER{RST}  now {:.0} W · {:.0}–{:.0} W",
-                    power_hist.last(),
-                    power_hist.min,
-                    power_hist.max
-                ),
-                power_hist,
-                cap,
-                MAG,
-            ));
-        }
-        charts.push((
-            format!(
-                "{DIM}DECODE RATE{RST}  now {live:.0} · {:.0}–{:.0} tok/s",
-                rate_chart.min, rate_chart.max
-            ),
-            rate_chart,
-            (rate_chart.max * 1.15).max(50.0),
-            rate_color(live),
-        ));
-        if !vram_hist.vals.is_empty() {
-            charts.push((
-                format!(
-                    "{DIM}VRAM{RST}       now {:.1} GiB · {:.1}–{:.1}",
-                    vram_hist.last(),
-                    vram_hist.min,
-                    vram_hist.max
-                ),
-                vram_hist,
-                gpu.and_then(|s| s.vram.map(|(_, t)| t)).unwrap_or(24.0),
-                GRN,
-            ));
-        }
-        l.push(top("├", "┤", w));
-        for chunk in charts.chunks(2) {
-            match chunk {
-                [a, b] => {
-                    l.push(pair(&clip(&a.0, colw), &clip(&b.0, colw), colw));
-                    let ra = area(&time_view(&a.1.vals, tzoom, colw), a.2, h, a.3, colw);
-                    let rb = area(&time_view(&b.1.vals, tzoom, colw), b.2, h, b.3, colw);
-                    for (x, y) in ra.iter().zip(rb.iter()) {
-                        l.push(pair(x, y, colw));
-                    }
-                }
-                // an odd chart out (no card telemetry): it gets the full width
-                [a] => {
-                    l.push(format!("  {}", clip(&a.0, w.saturating_sub(2))));
-                    let fw = w.saturating_sub(2).max(1);
-                    for row in area(&time_view(&a.1.vals, tzoom, fw), a.2, h, a.3, fw) {
-                        l.push(format!("  {row}"));
-                    }
-                }
-                _ => {}
+            // one chart per line of the grid, in reading order: load, power, rate, VRAM. The range
+            // above each chart is the absolute min–max since the HUD started (Hist), not the slice
+            // the ring shows; the rate chart's scale is the absolute max too, so it does not rescale
+            // as old peaks scroll out
+            let mut charts: Vec<(String, &Hist, f64, &'static str)> = Vec::new();
+            if !busy_hist.vals.is_empty() {
+                charts.push((
+                    format!(
+                        "{DIM}GPU LOAD{RST}    now {:.0} % · {:.0}–{:.0} %",
+                        busy_hist.last(),
+                        busy_hist.min,
+                        busy_hist.max
+                    ),
+                    busy_hist,
+                    100.0,
+                    CYAN,
+                ));
             }
-        }
+            if !power_hist.vals.is_empty() {
+                let cap = gpu.and_then(|s| s.power.map(|(_, c)| c)).unwrap_or(400.0);
+                charts.push((
+                    format!(
+                        "{DIM}CARD POWER{RST}  now {:.0} W · {:.0}–{:.0} W",
+                        power_hist.last(),
+                        power_hist.min,
+                        power_hist.max
+                    ),
+                    power_hist,
+                    cap,
+                    MAG,
+                ));
+            }
+            charts.push((
+                format!(
+                    "{DIM}DECODE RATE{RST}  now {live:.0} · {:.0}–{:.0} tok/s",
+                    rate_chart.min, rate_chart.max
+                ),
+                rate_chart,
+                (rate_chart.max * 1.15).max(50.0),
+                rate_color(live),
+            ));
+            if !vram_hist.vals.is_empty() {
+                charts.push((
+                    format!(
+                        "{DIM}VRAM{RST}       now {:.1} GiB · {:.1}–{:.1}",
+                        vram_hist.last(),
+                        vram_hist.min,
+                        vram_hist.max
+                    ),
+                    vram_hist,
+                    gpu.and_then(|s| s.vram.map(|(_, t)| t)).unwrap_or(24.0),
+                    GRN,
+                ));
+            }
+            l.push(top("├", "┤", w));
+            for chunk in charts.chunks(2) {
+                match chunk {
+                    [a, b] => {
+                        l.push(pair(&clip(&a.0, colw), &clip(&b.0, colw), colw));
+                        let ra = area(&time_view(&a.1.vals, tzoom, colw), a.2, h, a.3, colw);
+                        let rb = area(&time_view(&b.1.vals, tzoom, colw), b.2, h, b.3, colw);
+                        for (x, y) in ra.iter().zip(rb.iter()) {
+                            l.push(pair(x, y, colw));
+                        }
+                    }
+                    // an odd chart out (no card telemetry): it gets the full width
+                    [a] => {
+                        l.push(format!("  {}", clip(&a.0, w.saturating_sub(2))));
+                        let fw = w.saturating_sub(2).max(1);
+                        for row in area(&time_view(&a.1.vals, tzoom, fw), a.2, h, a.3, fw) {
+                            l.push(format!("  {row}"));
+                        }
+                    }
+                    _ => {}
+                }
+            }
         }
     }
     l.push(top("╰", "╯", w));
@@ -993,21 +1013,33 @@ fn draw(
                 l.push(format!("  {DIM}{line}{RST}"));
             }
         } else {
-            l.push(format!("  {DIM}memory report: the model is not loaded yet{RST}"));
+            l.push(format!(
+                "  {DIM}memory report: the model is not loaded yet{RST}"
+            ));
         }
     }
     if help {
         l.push(top("├", "┤", w));
         l.push(format!("  {MAG}{BOLD}HELP{RST}"));
-        l.push(format!("  {DIM}d{RST}  debug panel — the load-time memory report, the last request, events"));
-        l.push(format!("  {DIM}g{RST}  the 2×2 history grid — GPU load, card power, decode rate, VRAM"));
+        l.push(format!(
+            "  {DIM}d{RST}  debug panel — the load-time memory report, the last request, events"
+        ));
+        l.push(format!(
+            "  {DIM}g{RST}  the 2×2 history grid — GPU load, card power, decode rate, VRAM"
+        ));
         l.push(format!("  {DIM}h{RST}  this help"));
-        l.push(format!("  {DIM}q{RST}  hide / show the HUD (the server keeps running)"));
-        l.push(format!("  {DIM}x{RST}  stop the server (graceful; Ctrl-C too)"));
+        l.push(format!(
+            "  {DIM}q{RST}  hide / show the HUD (the server keeps running)"
+        ));
+        l.push(format!(
+            "  {DIM}x{RST}  stop the server (graceful; Ctrl-C too)"
+        ));
         l.push(format!("  {DIM}+ - 0{RST} scale the frame to the terminal's width (0 fills it, and resets both zooms)"));
         l.push(format!("  {DIM}< >{RST}  time zoom: < fits more history into the charts (each column the loudest of its samples), > stretches the recent history"));
         l.push(format!("  {DIM}the range above a chart is the absolute min–max since the server started, not just what is on screen{RST}"));
-        l.push(format!("  {DIM}speed colours: ≥ 300 green · ≥ 150 yellow · below cyan{RST}"));
+        l.push(format!(
+            "  {DIM}speed colours: ≥ 300 green · ≥ 150 yellow · below cyan{RST}"
+        ));
     }
     // a small terminal clips the panels rather than scrolling them away
     l.truncate(rows.max(1));

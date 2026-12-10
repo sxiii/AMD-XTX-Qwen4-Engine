@@ -12,6 +12,8 @@ use gguf::{GgmlType, Model, TensorInfo};
 use gpu::{Args, Gpu, Kernel, Recorder, Result, kernels};
 use rayon::prelude::*;
 
+mod reference;
+pub use reference::reference;
 mod rows;
 pub use rows::{DenseRows, Rule, Shapes, dense_rows_kernel, parse_rules};
 
@@ -233,8 +235,19 @@ impl MatVec {
         assert_eq!(units as u64 * unit_weights(ty), k);
         // the decoder uses up to MAX_COLS (4); wider batches are for measurements (TODO C5)
         assert!((1..=16).contains(&bt.cols), "1..=16 columns");
-        // dense shapes with real columns: lanes own a K segment and walk down the rows (kernels/mvd_*.comp)
-        let sh = &self.shapes;
+        // window width: real columns, or 8 routed slots per column; a 4-column window may run its own wave
+        // size (`MV_WAVE4`, TODO Z4)
+        let width = if bt.ids != 0 { bt.slots / 8 } else { bt.cols };
+        let w4 = self.shapes.wave4.filter(|_| width == 4);
+        let sh = &Shapes {
+            wave: w4.unwrap_or(self.shapes.wave),
+            mvd_wave: if w4.is_some() {
+                [w4; 2]
+            } else {
+                self.shapes.mvd_wave
+            },
+            ..self.shapes
+        };
         if let Some(d) = sh.dense_rows_kernel(ty, k, rows).filter(|_| {
             self.dense_rows && bt.cols <= 4 && bt.slots == 1 && bt.ids == 0 && bt.expert_cols == 1
         }) {
@@ -377,41 +390,4 @@ impl MatVec {
             gpu.destroy_kernel(k);
         }
     }
-}
-
-/// CPU reference: rows `[r0, r0 + n)` of `t` (a 3-D expert tensor counts as `n_experts × rows`
-/// consecutive rows) dotted with `x` in f64 after bit-exact dequantisation. Returns the dot
-/// products and Σ|w·x| per row (the scale for error bounds).
-pub fn reference(m: &Model, t: &TensorInfo, r0: u64, n: u64, x: &[f32]) -> (Vec<f64>, Vec<f64>) {
-    let k = t.row_len() as usize;
-    assert_eq!(x.len(), k);
-    let chunk = 256u64;
-    let parts: Vec<(Vec<f64>, Vec<f64>)> = (0..n.div_ceil(chunk))
-        .into_par_iter()
-        .map(|c| {
-            let a = r0 + c * chunk;
-            let cnt = chunk.min(r0 + n - a);
-            let w = quant::dequantize_rows(m, t, a, cnt);
-            let mut dots = Vec::with_capacity(cnt as usize);
-            let mut abs = Vec::with_capacity(cnt as usize);
-            for row in w.chunks_exact(k) {
-                let (mut s, mut sa) = (0f64, 0f64);
-                for (wi, xi) in row.iter().zip(x) {
-                    let p = *wi as f64 * *xi as f64;
-                    s += p;
-                    sa += p.abs();
-                }
-                dots.push(s);
-                abs.push(sa);
-            }
-            (dots, abs)
-        })
-        .collect();
-    let mut dots = Vec::with_capacity(n as usize);
-    let mut abs = Vec::with_capacity(n as usize);
-    for (d, a) in parts {
-        dots.extend(d);
-        abs.extend(a);
-    }
-    (dots, abs)
 }

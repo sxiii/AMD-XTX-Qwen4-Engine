@@ -11,7 +11,6 @@ use engine::sample::{N_VOCAB, SampleParams};
 use engine::weights::load;
 use gpu::Gpu;
 use reference::{KvFmt, Logits, Opts, Reference, State, Trace, ops::Act};
-use std::path::Path;
 use std::time::Instant;
 
 /// Largest oracle margin (logit units) at which a different greedy pick counts as a near-tie.
@@ -156,7 +155,7 @@ fn run_case(c: &Ctx, dec: &mut Decoder, name: &str, ids: &[u32], n_gen: usize, t
 }
 
 fn setup() -> (model::Weights, tokenizer::Tokenizer, template::ChatTemplate) {
-    let mp = Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = gguf::locate::model_path();
     let w = model::Weights::open(&mp).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
     let tpl = template::ChatTemplate::from_gguf(&w.model).unwrap();
@@ -164,7 +163,7 @@ fn setup() -> (model::Weights, tokenizer::Tokenizer, template::ChatTemplate) {
 }
 
 fn prompt_file(f: &str) -> String {
-    std::fs::read_to_string(benchrun::repo().join("bench/workloads").join(f)).unwrap()
+    gguf::locate::prompt(f)
 }
 
 const ORACLE: Opts = Opts {
@@ -266,7 +265,7 @@ fn greedy_long_context() {
 #[test]
 #[ignore = "needs the GPU"]
 fn drift() {
-    let mp = Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = gguf::locate::model_path();
     let w = model::Weights::open(&mp).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
     let ids = tok.encode(
@@ -403,13 +402,7 @@ fn oracle_sensitivity() {
     ids.truncate(std::env::var("E2E_DEPTH").map_or(3000, |s| s.parse().unwrap()));
     let np = ids.len();
     let run = |kv: KvFmt| {
-        let r = Reference::new(
-            &w,
-            Opts {
-                act: Act::F32,
-                kv,
-            },
-        );
+        let r = Reference::new(&w, Opts { act: Act::F32, kv });
         let mut st = State::new(&w);
         for ch in ids[..np - 1].chunks(512) {
             r.forward(&mut st, ch, Logits::None, &mut Trace::off());

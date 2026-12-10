@@ -21,6 +21,9 @@
 //!    the codebook in shared memory, one nibble per lookup; `lut` = only the byte table (`MVR_LUT=2`,
 //!    `MVR_Q4B=0`); `q4b` = only the Q4_K byte conversion; `lut2` = byte table + Q4_K bytes (that run's
 //!    base). All give base's bits. `AB_ROUNDS` = rounds.
+//!    `AB_SET=z1` (TODO Z1, 4th-column cost of the switches that lost at 3 columns): base; `w64` = as k6;
+//!    `wave64` = every mat-vec at wave64 (`MV_WAVE=64`); `shared` = `MVR_DEDUP=1`; `w64sh` = both;
+//!    `wave4` = every mat-vec at wave64 in 4-column windows only (`MV_WAVE4=64`, TODO Z4).
 //! 2. Ablation (`Decoder::set_skip`, as `examples/round_profile.rs`): windows behind the sequence that
 //!    are never accepted, every family left out in turn; family cost = full − without it.
 
@@ -31,7 +34,6 @@ use engine::sample::SampleParams;
 use engine::weights::load;
 use gguf::GgmlType;
 use gpu::Gpu;
-use std::path::Path;
 
 const CTX: u32 = 65536;
 /// Rounds of the A/B (`AB_ROUNDS` overrides).
@@ -55,11 +57,10 @@ fn median(mut v: Vec<f64>) -> f64 {
 #[test]
 #[ignore = "needs the GPU"]
 fn window_ab() {
-    let mp = Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = gguf::locate::model_path();
     let w = model::Weights::open(&mp).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
-    let text =
-        std::fs::read_to_string(benchrun::repo().join("bench/workloads/long.txt")).unwrap();
+    let text = gguf::locate::prompt("long");
     let ids: Vec<u32> = tok.encode(&text, true).into_iter().take(12000).collect();
     assert_eq!(ids.len(), 12000, "prompt too short");
     let g = Gpu::new().unwrap();
@@ -199,7 +200,47 @@ fn window_ab() {
         ("lut2", mvr(2, true), hc),
         ("q4b", mvr(0, true), hc),
     ];
+    // TODO Z1: the switches that looked like losses at 3 columns, for their 4th-column cost; `MVR_AHEAD`
+    // and `ATTN_SCORE_WIN` are per process, so the script runs this set under each of them
+    let z1: Vec<(&str, Shapes, HcShape)> = vec![
+        ("base", base, hc),
+        (
+            "w64",
+            Shapes {
+                mvd_wave: w64,
+                ..base
+            },
+            hc,
+        ),
+        ("wave64", Shapes { wave: 64, ..base }, hc),
+        (
+            "shared",
+            Shapes {
+                dedup: true,
+                ..base
+            },
+            hc,
+        ),
+        (
+            "w64sh",
+            Shapes {
+                mvd_wave: w64,
+                dedup: true,
+                ..base
+            },
+            hc,
+        ),
+        (
+            "wave4",
+            Shapes {
+                wave4: Some(64),
+                ..base
+            },
+            hc,
+        ),
+    ];
     let configs = match std::env::var("AB_SET").as_deref() {
+        Ok("z1") => z1,
         Ok("k10") => k10,
         Ok("k6") => k6,
         Ok("k5b") => k5b,

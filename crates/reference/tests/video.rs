@@ -6,9 +6,9 @@
 //!
 //! The language model's tests take llama.cpp's own embeddings, so they check the text side alone.
 //! Skipped when the dumps, the mmproj or the model are missing.
+use reference::KvFmt;
 use reference::dump::{self, diff};
 use reference::ops::Act;
-use reference::KvFmt;
 use reference::vit::Vit;
 use reference::{Cells, Logits, Opts, Reference, State, Trace};
 use std::path::{Path, PathBuf};
@@ -19,22 +19,12 @@ fn root() -> PathBuf {
 }
 
 fn mmproj() -> Option<gguf::Model> {
-    let p = std::env::var("AMD_MMPROJ").unwrap_or_else(|_| {
-        format!(
-            "{}/Downloads/Qwen4-35B-A3B-mmproj-BF16.gguf",
-            std::env::var("HOME").unwrap()
-        )
-    });
+    let p = gguf::locate::mmproj_path();
     gguf::Model::open(p).ok()
 }
 
 fn weights() -> Option<model::Weights> {
-    let p = std::env::var("AMD_ENGINE_MODEL").unwrap_or_else(|_| {
-        format!(
-            "{}/Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
-            std::env::var("HOME").unwrap()
-        )
-    });
+    let p = gguf::locate::model_path();
     model::Weights::open(p).ok()
 }
 

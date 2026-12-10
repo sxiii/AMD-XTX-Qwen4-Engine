@@ -238,11 +238,10 @@ fn scenario(dec: &mut Decoder, w: &model::Weights, ids: &[u32]) -> Vec<(String, 
 #[test]
 #[ignore = "needs the GPU"]
 fn tier_equals_plain() {
-    let mp = Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = gguf::locate::model_path();
     let w = model::Weights::open(&mp).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
-    let text =
-        std::fs::read_to_string(benchrun::repo().join("bench/workloads/long.txt")).unwrap();
+    let text = gguf::locate::prompt("long");
     let ids: Vec<u32> = tok.encode(&text, true);
     assert!(ids.len() >= 14000, "prompt too short: {}", ids.len());
     let g = Gpu::new().unwrap();
@@ -307,11 +306,10 @@ fn tier_equals_plain() {
 #[ignore = "needs the GPU"]
 fn shallow_equals_ring() {
     const CTX: u32 = 262144;
-    let mp = Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = gguf::locate::model_path();
     let w = model::Weights::open(&mp).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
-    let text =
-        std::fs::read_to_string(benchrun::repo().join("bench/workloads/long.txt")).unwrap();
+    let text = gguf::locate::prompt("long");
     let ids: Vec<u32> = tok.encode(&text, true);
     let g = Gpu::new().unwrap();
     let (dw, _) = load(&g, &w.model, 1 << 30).unwrap();
@@ -352,6 +350,131 @@ fn shallow_equals_ring() {
     dw.free(&g);
 }
 
+/// TODO N6: `attn_score_win` (the default of decode windows above 131072) against `attn_score`
+/// (`ATTN_SCORE_WIN=0`) where it is served: 262144 with the default ring and slots, long250k prefilled
+/// to 200,000 tokens and then on to 247,808 (`N6_DEPTHS`), at each depth 16 windows of 2 / 3 / 4 / 3
+/// columns (accepted) and a plain step. Every logit row must be the same with `ATTN_SCORE_WIN=0`, `=1`
+/// and unset.
+///
+/// `PF_MAX_TOK=2048 cargo test -p engine --release --test tier score_win_at_depth -- --ignored --nocapture`
+#[test]
+#[ignore = "needs the GPU"]
+fn score_win_at_depth() {
+    const CTX: u32 = 262144;
+    let depths: Vec<usize> = std::env::var("N6_DEPTHS")
+        .unwrap_or("200000,247808".into())
+        .split(',')
+        .map(|v| v.parse().unwrap())
+        .collect();
+    let mp = gguf::locate::model_path();
+    let w = model::Weights::open(&mp).unwrap();
+    let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
+    let text = std::fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../bench/workloads/long250k.txt"),
+    )
+    .unwrap();
+    let ids: Vec<u32> = tok.encode(&text, true);
+    let last = *depths.last().unwrap();
+    assert!(
+        depths.is_sorted() && ids.len() > last + 64,
+        "{} tokens",
+        ids.len()
+    );
+    let rows = model::ple::rows_for_sequence(&w.cfg, &ids);
+    let ples = |p: usize, n: usize| -> Vec<f32> {
+        rows[p..p + n]
+            .iter()
+            .flat_map(|r| model::ple::embedding(&w, r))
+            .collect()
+    };
+    let g = Gpu::new().unwrap();
+    let (dw, _) = load(&g, &w.model, 1 << 30).unwrap();
+    let hot = engine::attn::kv_hot(CTX, true);
+    let free0 = g.budget(gpu::Heap::Device).unwrap().free();
+    let greedy = SampleParams::greedy();
+    // `win`: `ATTN_SCORE_WIN` = 1 / 0; None = unset, the served default (`attn_score_win` beyond the
+    // shallow limit, which the prefill crosses on its way to the first depth)
+    let run = |win: Option<bool>| {
+        // SAFETY: this test is the only thread of its process that reads or writes the environment.
+        unsafe {
+            match win {
+                Some(win) => std::env::set_var("ATTN_SCORE_WIN", if win { "1" } else { "0" }),
+                None => std::env::remove_var("ATTN_SCORE_WIN"),
+            }
+        }
+        let want = match win {
+            Some(win) => (win, false),
+            None => (false, true),
+        };
+        assert_eq!(engine::attn::score_win(CTX), want);
+        settle(&g, free0);
+        let t = std::time::Instant::now();
+        let (eps, rope) = (w.cfg.rms_eps, w.cfg.rope_freq_base as f32);
+        let mut dec = Decoder::with_tier(&g, &dw, CTX, eps, rope, false, true, hot).unwrap();
+        let mut rec: Vec<(String, u64)> = Vec::new();
+        dec.reset().unwrap();
+        let mut pos = 0usize;
+        for &depth in &depths {
+            assert!(pos <= depth);
+            while pos < depth {
+                let n = (depth - pos).min(pf_max() as usize);
+                dec.prefill(&ids[pos..pos + n], pos as u32, &ples(pos, n), false)
+                    .unwrap();
+                pos += n;
+            }
+            for i in 0..16usize {
+                let cols = [2, 3, 4, 3][i % 4];
+                dec.window(
+                    &ids[pos..pos + cols],
+                    pos as u32,
+                    &ples(pos, cols),
+                    &vec![greedy; cols],
+                )
+                .unwrap();
+                for c in 0..cols {
+                    rec.push((
+                        format!("window of {cols} at {pos}, column {c}"),
+                        hash(&dec.window_logits(c as u32).unwrap()),
+                    ));
+                }
+                dec.accept(cols as u32);
+                pos += cols;
+            }
+            dec.step(ids[pos], pos as u32, &ples(pos, 1), &greedy)
+                .unwrap();
+            rec.push((format!("step at {pos}"), hash(&dec.logits().unwrap())));
+            pos += 1;
+        }
+        dec.destroy();
+        (rec, t.elapsed().as_secs_f64())
+    };
+    assert!(engine::attn::shallow_limit(hot) < depths[0] as u32);
+    let (want, ts) = run(Some(false));
+    println!(
+        "score_win: attn_score at {CTX}, ring of {hot}, depths {depths:?}: {} rows, {ts:.1} s",
+        want.len()
+    );
+    let distinct: std::collections::HashSet<u64> = want.iter().map(|r| r.1).collect();
+    assert!(distinct.len() > want.len() / 2, "the rows repeat");
+    for (what, win) in [("attn_score_win", Some(true)), ("the default", None)] {
+        let (got, ts) = run(win);
+        assert_eq!(got.len(), want.len());
+        for (a, b) in got.iter().zip(&want) {
+            assert!(
+                a == b,
+                "{what}: `{}` differs from attn_score (`{}`)",
+                a.0,
+                b.0
+            );
+        }
+        println!(
+            "score_win: {what} = attn_score, bit for bit on {} rows, {ts:.1} s",
+            got.len()
+        );
+    }
+    dw.free(&g);
+}
+
 /// TODO T3: the slot cache against the plain cache, bit for bit, with blocks losing their slots and
 /// with a cut back that empties the maps. Run with `KV_SLOTS=2048` (the fewest a cache may have); the
 /// tiered decoder has a ring of 4,096 cells at 65536 (Q8_0).
@@ -369,11 +492,10 @@ fn slots_equal_plain() {
     const HOT: u32 = 4096;
     let slots = engine::attn::kv_slots(CTX, HOT);
     assert_eq!(slots, 2048, "run with KV_SLOTS=2048");
-    let mp = Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = gguf::locate::model_path();
     let w = model::Weights::open(&mp).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
-    let text =
-        std::fs::read_to_string(benchrun::repo().join("bench/workloads/long.txt")).unwrap();
+    let text = gguf::locate::prompt("long");
     let ids: Vec<u32> = tok.encode(&text, true);
     assert!(ids.len() >= 16400, "prompt too short: {}", ids.len());
     // the second text: the first 3,000 tokens, then another part of the prompt
@@ -505,13 +627,11 @@ fn slots_equal_plain() {
 #[ignore = "needs the GPU"]
 fn handed_sessions() {
     const HOT: u32 = 4096;
-    let home = env!("HOME");
-    let mp = Path::new(home).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = gguf::locate::model_path();
     let w = model::Weights::open(&mp).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
     let tpl = template::ChatTemplate::from_gguf(&w.model).unwrap();
-    let file =
-        |f: &str| std::fs::read_to_string(Path::new(home).join("Tiel/prompts").join(f)).unwrap();
+    let file = |f: &str| gguf::locate::prompt(f);
     let one = |s: &str| tok.encode(s, true)[0];
     let eog = [one("<|im_end|>"), one("<|endoftext|>")];
     let chat = |user: &str| {
@@ -737,7 +857,7 @@ fn handed_sessions() {
 fn handed_depth() {
     const CTX: u32 = 262144;
     let depth: usize = std::env::var("T5_DEPTH").map_or(200_000, |v| v.parse().unwrap());
-    let mp = Path::new(env!("HOME")).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = gguf::locate::model_path();
     let w = model::Weights::open(&mp).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
     let text = std::fs::read_to_string(

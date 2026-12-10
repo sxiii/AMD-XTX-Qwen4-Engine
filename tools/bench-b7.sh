@@ -53,7 +53,8 @@ sha256sum "$server" "$runner" > "$out/binaries.sha256"
 echo "Warming the PLE shard in the host file cache"
 cat "${AMD_ENGINE_MODEL%-00001-of-00002.gguf}-00002-of-00002.gguf" >/dev/null
 
-declare -A tokens=([reason]=410 [copy]=1328 [long]=20043 [long80k]=65288 [long128k]=127998
+declare -A tokens=([reason]=407 [copy]=1307 [long]=19505 [long80k]=65291 [long128k]=127998
+    [copy-manifesto]=1328 [reason-tanks]=410 [long-rfc9110]=20043 [long80k-kv]=65288
     [qwen-toolcall]=10534 [qwen-patch]=12549 [qwen-memory]=8405)
 counts() {
     local p list=()

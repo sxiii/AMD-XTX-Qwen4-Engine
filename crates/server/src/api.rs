@@ -1,7 +1,7 @@
 //! HTTP routes (TODO 8.1), shaped like llama-server's where clients and the bench scripts read them:
 //!
 //! * `POST /v1/chat/completions` — streaming (SSE) and non-streaming; `reasoning_content` apart from
-//!   `content`; `timings` as llama-server reports them (`~/Tiel/bench_request.py` reads those).
+//!   `content`; `timings` as llama-server reports them (`bench-endpoint` reads those).
 //! * `GET /v1/models`, `GET /health`, `GET /metrics` (Prometheus text)
 //! * `POST /tokenize`, `POST /detokenize`, `POST /apply-template`
 //!
@@ -97,6 +97,17 @@ fn now() -> u64 {
 }
 
 impl App {
+    /// Spans of rendered prompts that came from the tokenizer's span cache / were tokenized (for
+    /// tests; `None` without the cache).
+    #[doc(hidden)]
+    pub fn prompt_span_counts(&self) -> Option<(u64, u64)> {
+        let c = self.prompt_tokens.as_ref()?;
+        Some((
+            c.hits.load(Ordering::Relaxed),
+            c.misses.load(Ordering::Relaxed),
+        ))
+    }
+
     pub fn new(
         m: &model::gguf::Model,
         ctx: usize,

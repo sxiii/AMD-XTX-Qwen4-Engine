@@ -27,12 +27,7 @@ fn main() {
         act: if emul { Act::LlamaCpu } else { Act::F32 },
         kv: if emul { KvFmt::F16 } else { KvFmt::F32 },
     };
-    let mp = std::env::var("AMD_ENGINE_MODEL").unwrap_or_else(|_| {
-        format!(
-            "{}/ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
-            env!("HOME")
-        )
-    });
+    let mp = gguf::locate::model_path();
     let w = model::Weights::open(&mp).unwrap();
     let c0 = dir.join("c0");
     let mut forced = Vec::new();
