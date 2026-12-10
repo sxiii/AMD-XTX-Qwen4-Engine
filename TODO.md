@@ -714,6 +714,21 @@ a single round; old 6.6). Do not rebuild it; the per-round signal is the top-2 m
   (c) if (a) and (b) leave `long` under 300: profile `trunk_wait` per stage on `long` vs `reason`
   (the round log's per-kernel timings) and take whatever stage differs. Bar: median ≥ 300 on copy,
   long and reason in one B7 protocol run, quality unchanged (q91b gate if any number format moves).
+  **Depth-3 card run 2026-12-10 (user; `bench/results/s5-ts/`, data local-only, `server-args.txt`
+  tracked): (a) is answered — a static margin gate cannot hold reason's gain without long's loss,
+  and nothing static reaches the bar.** Fixed(3) measures 360.8 / 452.8 / 269.2 (reason / copy /
+  long — the earlier depth-3 ablation said 360.8 / 268.8 for reason / long, so the run reproduces).
+  The replay sweep over (m1, m2) × m3 on the new round log: the best long gate (0.25, 0.5, 1.0) →
+  281.2 tok/s, *below* serving's 284.6; the best reason gate (0.5, 1.0, 2.5) → 371.0 (+6.8 % over
+  347.5); copy peaks at 455.3 ((1.0, 2.0, 0.0), −0.2 %). The width-3 draft call is a fixed per-round
+  cost under Margins3 (three drafts are always created; the gate only cuts the verified window) —
+  that is the floor long cannot recover from. The per-round-width oracle (best width with hindsight,
+  per round) says 384.5 / 459.9 / 308.4: long clears 300 only under perfect per-round width
+  selection, which needs a per-round signal (S5(b): the draft head's top-2 margin, A5), not a static
+  margin. (c) cannot be done from disk either: the round logs carry per-round `draft_ms` /
+  `verify_ms` / `round_ms` but no per-kernel timings (B7's `kernel.log` is empty), so the
+  `trunk_wait` profile on long vs reason needs a card profiler run. Bar unmet (long 284.6 < 300):
+  the box stays open on (c), with per-round width selection as the mechanism (a) pointed at.
 
 ## C — CPU suffix drafter (guide p. 5, P0) — nothing of it exists
 
