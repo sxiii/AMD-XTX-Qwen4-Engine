@@ -15,7 +15,6 @@ use gguf::Model;
 use gpu::{Args, Gpu, Heap, Staging, kernels};
 use std::path::Path;
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct DeltaArgs {
@@ -66,7 +65,14 @@ fn gdn_delta_chain() {
         .kernel("pf_gdn_delta", kernels::PF_GDN_DELTA, 32, &[])
         .unwrap();
     let mut st = Staging::new(&g, 64 << 20).unwrap();
-    let sizes = [32 * 128 * 128 * 4, t * 8192 * 4, t * 64 * 4, 256, 256, t * 4096 * 4];
+    let sizes = [
+        32 * 128 * 128 * 4,
+        t * 8192 * 4,
+        t * 64 * 4,
+        256,
+        256,
+        t * 4096 * 4,
+    ];
     let bufs: Vec<_> = sizes
         .iter()
         .map(|&n| g.buffer(Heap::Device, n.next_multiple_of(256)).unwrap())
@@ -127,7 +133,10 @@ fn mvr_chain() {
     let cols = env_u32("MVR_COLS", 3);
     assert!((1..=4).contains(&cols), "MVR_COLS = {cols}");
     let role = std::env::var("MVR_ROLE").unwrap_or_else(|_| "gate_up".into());
-    assert!(matches!(role.as_str(), "gate_up" | "down"), "MVR_ROLE = {role}");
+    assert!(
+        matches!(role.as_str(), "gate_up" | "down"),
+        "MVR_ROLE = {role}"
+    );
     let m = Model::open(
         Path::new(env!("HOME")).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"),
     )
@@ -141,7 +150,9 @@ fn mvr_chain() {
     let mut tensors = Vec::new();
     let mut upload = |st: &mut Staging, name: &str, k: u64, rows: u64| {
         let name = format!("blk.{layer}.{name}.weight");
-        let t = m.tensor(&name).unwrap_or_else(|| panic!("no tensor {name}"));
+        let t = m
+            .tensor(&name)
+            .unwrap_or_else(|| panic!("no tensor {name}"));
         assert_eq!((t.dims[0], t.dims[1], t.dims[2]), (k, rows, 256));
         let stride = t.ty.row_bytes(k) * rows;
         let buf = g
@@ -154,9 +165,15 @@ fn mvr_chain() {
         out
     };
     const CHAIN: u32 = 12;
-    let xy = g.buffer(Heap::Device, (4 * 8192 * 4 + 2 * 32 * 2048 * 4 + 4096) as u64).unwrap();
+    let xy = g
+        .buffer(
+            Heap::Device,
+            (4 * 8192 * 4 + 2 * 32 * 2048 * 4 + 4096) as u64,
+        )
+        .unwrap();
     let ids = g.buffer(Heap::Device, 4096).unwrap();
-    st.upload(&g, &xy, 0, &noise(4 * 8192, 1, 1.0, 0.0)).unwrap();
+    st.upload(&g, &xy, 0, &noise(4 * 8192, 1, 1.0, 0.0))
+        .unwrap();
     // dispatch d: eight experts per column, 8 / 13 / 17 / 21 distinct over 1..=4 columns (TODO B5), and
     // other experts of the layer in every dispatch of the chain
     let first = [0u32, 5, 9, 13];
@@ -191,15 +208,42 @@ fn mvr_chain() {
         let ga = upload(&mut st, "ffn_gate_exps", 2048, 512);
         let up = upload(&mut st, "ffn_up_exps", 2048, 512);
         for d in 0..CHAIN {
-            mv.record_batch(&mut r, ga.0, ga.1, 2048, 512, x, y, &bt(d, ga.2, 2048, 512, 8));
-            mv.record_batch(&mut r, up.0, up.1, 2048, 512, x, y + 32 * 512 * 4, &bt(d, up.2, 2048, 512, 8));
+            mv.record_batch(
+                &mut r,
+                ga.0,
+                ga.1,
+                2048,
+                512,
+                x,
+                y,
+                &bt(d, ga.2, 2048, 512, 8),
+            );
+            mv.record_batch(
+                &mut r,
+                up.0,
+                up.1,
+                2048,
+                512,
+                x,
+                y + 32 * 512 * 4,
+                &bt(d, up.2, 2048, 512, 8),
+            );
             r.barrier();
         }
         format!("gate + up ({:?})", ga.0)
     } else {
         let dn = upload(&mut st, "ffn_down_exps", 512, 2048);
         for d in 0..CHAIN {
-            mv.record_batch(&mut r, dn.0, dn.1, 512, 2048, x, y, &bt(d, dn.2, 512, 2048, 1));
+            mv.record_batch(
+                &mut r,
+                dn.0,
+                dn.1,
+                512,
+                2048,
+                x,
+                y,
+                &bt(d, dn.2, 512, 2048, 1),
+            );
             r.barrier();
         }
         format!("down ({:?})", dn.0)
@@ -212,7 +256,8 @@ fn mvr_chain() {
     let mut hash = 0xcbf2_9ce4_8422_2325u64;
     for part in 0..if role == "gate_up" { 2u64 } else { 1 } {
         let mut out = vec![0u8; floats * 4];
-        g.download(&xy, 4 * 8192 * 4 + part * 32 * 512 * 4, &mut out).unwrap();
+        g.download(&xy, 4 * 8192 * 4 + part * 32 * 512 * 4, &mut out)
+            .unwrap();
         for b in out {
             hash = (hash ^ b as u64).wrapping_mul(0x0000_0100_0000_01b3);
         }
