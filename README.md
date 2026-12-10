@@ -62,8 +62,6 @@ jq -n --rawfile doc rfc9110-18k.txt '{
   --data-binary @- | jq '.usage, .timings'
 ```
 
-Apply to prompt like this:
-
 ## Next steps
 * Porting and testing other model quants
 * Testing with 512 and 1M context windows
