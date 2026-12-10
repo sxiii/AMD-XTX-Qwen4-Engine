@@ -46,9 +46,10 @@ pub fn generate_in(
         (start, st.reused) = (0, 0);
     }
     plan.place(dec, start, np, cfg.prefill);
-    // whatever is in the context is likely to be produced again: make it draftable
+    // Whatever is in the context is likely to be produced again: make it draftable. The decoder holds
+    // [0..start) and its ring took those tokens when it fed them (DC11): only the new ones are added.
     let t_sl = Instant::now();
-    for &t in prompt {
+    for &t in &prompt[start..] {
         dec.shortlist_add(t);
     }
     st.pre_shortlist_s = t_sl.elapsed().as_secs_f64();

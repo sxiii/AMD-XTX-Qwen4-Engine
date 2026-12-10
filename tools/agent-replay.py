@@ -305,13 +305,15 @@ def main():
     lines.append("C: edit -> original pairs (DC9 re-reads)")
     for r in block_c(rp):
         lines.append(f"  {r['label']:<20} prompt_n {r.get('prompt_n', 0):>7} cache_n {r.get('cache_n', 0):>7} "
-                     f"resume {r.get('resume_src', '?'):<10} ckpts {r.get('ckpts', 0)} ckpt_ms {r.get('ckpt_ms', 0.0):.1f}")
+                     f"resume {r.get('resume_src', '?'):<10} ckpts {r.get('ckpts', 0)} ckpt_ms {r.get('ckpt_ms', 0.0):.1f} "
+                     f"swap_ms {r.get('swap_ms', 0.0):.1f}")
 
     lines.append("D: compaction + regrow past 104,448 (DC8 flips)")
     for r in block_d(rp):
         lines.append(f"  {r['label']:<20} prompt_n {r.get('prompt_n', 0):>7} cache_n {r.get('cache_n', 0):>7} "
                      f"resume {r.get('resume_src', '?'):<10} flips {r.get('tier_flips', 0)} "
-                     f"flip_ms {r.get('tier_flip_ms', 0.0):.1f} pre_ms {r.get('pre_ms', {})}")
+                     f"flip_ms {r.get('tier_flip_ms', 0.0):.1f} swap_ms {r.get('swap_ms', 0.0):.1f} "
+                     f"pre_ms {r.get('pre_ms', {})}")
 
     rp.f.close()
     path = os.path.join(args.out, "summary.txt")
