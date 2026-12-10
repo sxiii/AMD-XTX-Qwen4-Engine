@@ -10,52 +10,61 @@ However, soon enough I run the included model on this engine against itself and 
 
 | Sample | Decode Tokens / s | Prefill Tokens |
 |---|---|---|
-| RFC 9110 prompt, first 80 KB cut-out | 250-397 tok/s | 3320+ tok/s |
+| RFC 9110 prompt, first 80 KB cut-out | 299–311 tok/s | 4,414 tok/s |
 
 ## AMD Radeon RX 7900 XTX — Speculative Decoding Benchmark
 
-**Engine:** `amd-engine`  
+**Engine:** `amd-engine` (build `aea3d34`, clean tree)  
 **GPU:** AMD Radeon RX 7900 XTX (24 GB VRAM)  
-**Speculative decoding:** Spec2  
-**Benchmark runner:** `bench-endpoint`  
+**Speculative decoding:** MTP depth 2, margins 0.5 / 1  
+**Benchmark runner:** `bench-endpoint`, B7 protocol (`bench/PROTOCOL.md`), run `bench/results/B7-20261210-051932/`  
 **Seeds:** 5 per workload  
 **Temperature:** 1.0  
 **Maximum output tokens:** 512  
-**Warm-up:** Disabled  
-**Prompt caching:** Disabled (0 cached tokens)
+**Warm-up:** Disabled (no `novel.txt` workload present)  
+**Prompt caching:** Disabled (0 cached tokens)  
+**Prompts:** the reconstructed set of 2026-12-10 (`bench/workloads/`); numbers from before that date are not comparable
 
 ### Summary
 
-| Metric | Qwen Toolcall | Qwen Patch | Qwen Memory | **Long 128K** |
-|:--|--:|--:|--:|--:|
-| Prompt tokens | 10,534 | 12,549 | 8,405 | **127,998** | 
-| Decode speed — min (tok/s) | 360.3 | 300.2 | 267.5 | **272.8** |
-| Decode speed — P10 (tok/s) | 360.6 | 307.2 | 269.9 | **276.0** |
-| **Decode speed — median (tok/s)** | **380.3** | **328.0** | **274.2** | **285.9** |
-| Decode speed — P90 (tok/s) | 394.2 | 374.3 | 280.9 | **307.6** |
-| Decode speed — max (tok/s) | 397.8 | 381.4 | 280.9 | **318.1** |
-| Prefill speed — median (tok/s) | 3,953.1 | 3,935.1 | 3,917.7 | **3,806.3** |
-| TTFT — median (ms) | 2,671.4 | 3,195.7 | 2,152.9 | **33,635.8** |
-| Round time — median (ms) | 8.09 | 7.92 | 7.77 | **8.35** |
-| Cached prompt tokens | 0 | 0 | 0 | **0** |
+Median over 5 seeds; spread min / p10 / p90 / max in tok/s.
+
+| Workload | Prompt tokens | Decode min | P10 | **Median** | P90 | Max | Prefill median | TTFT median (ms) | Round median (ms) |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Copy (1.3K) | 1,328 | 390.5 | 416.5 | **456.0** | 456.8 | 457.2 | 4,472 | 303 | 8.30 |
+| Long (20K) | 20,043 | 276.9 | 279.4 | **284.6** | 292.1 | 292.5 | 4,537 | 4,425 | 7.78 |
+| Reason (410) | 410 | 329.0 | 332.9 | **347.5** | 352.6 | 353.9 | 3,490 | 125 | 7.71 |
+| Long 80K | 65,288 | 299.3 | 302.0 | **308.7** | 310.6 | 311.3 | 4,414 | 14,798 | 8.05 |
+| Long 128K | 127,998 | 284.3 | 284.7 | **299.2** | 305.6 | 308.8 | 4,347 | 29,456 | 8.36 |
+| Qwen Toolcall | 10,534 | 374.1 | 377.8 | **388.1** | 398.9 | 403.4 | 4,537 | 2,329 | 8.10 |
+| Qwen Patch | 12,549 | 325.0 | 326.4 | **336.0** | 346.2 | 348.6 | 4,516 | 2,786 | 7.95 |
+| Qwen Memory | 8,405 | 269.1 | 269.9 | **271.6** | 291.7 | 294.2 | 4,506 | 1,873 | 7.72 |
 
 ### Per-seed Decode Performance
 
 | Workload | Seed 1 | Seed 2 | Seed 3 | Seed 4 | Seed 5 |
-|:--|--:|--:|--:|--:|--:|
-| Qwen Toolcall | 360.3 | 380.3 | 397.8 | 361.0 | 388.9 |
-| Qwen Patch | 381.4 | 328.0 | 317.6 | 363.5 | 300.2 |
-| Qwen Memory | 280.8 | 267.5 | 274.2 | 273.5 | 280.9 |
-| Long 128K | 280.8	| 272.8 | 291.8	| 318.1	| 285.9	|
+|---|--:|--:|--:|--:|--:|
+| Copy | 456.0 | 390.5 | 455.5 | 457.2 | 456.2 |
+| Long | 284.6 | 276.9 | 291.4 | 292.5 | 283.2 |
+| Reason | 353.9 | 350.6 | 338.8 | 329.0 | 347.5 |
+| Long 80K | 311.3 | 299.3 | 309.5 | 306.0 | 308.7 |
+| Long 128K | 284.3 | 299.2 | 300.6 | 285.4 | 308.8 |
+| Qwen Toolcall | 388.1 | 374.1 | 383.3 | 403.4 | 392.0 |
+| Qwen Patch | 328.4 | 325.0 | 342.7 | 348.6 | 336.0 |
+| Qwen Memory | 294.2 | 271.1 | 271.6 | 269.1 | 287.8 |
 
 ### Speculative Decoding Acceptance
 
 | Workload | Accepted Draft Tokens | Proposed Draft Tokens | Acceptance Rate |
-|:--|--:|--:|--:|
-| Qwen Toolcall | 555 | 604 | **91.9%** |
-| Qwen Patch | 624 | 774 | **80.6%** |
-| Qwen Memory | 588 | 901 | **65.3%** |
-| Long 128K | 368 | 470 | **78.3%** |
+|---|--:|--:|--:|
+| Copy | 1,843 | 1,916 | **96.2%** |
+| Long | 1,337 | 1,907 | **70.1%** |
+| Reason | 1,578 | 1,814 | **87.0%** |
+| Long 80K | 1,500 | 1,836 | **81.7%** |
+| Long 128K | 1,499 | 1,874 | **80.0%** |
+| Qwen Toolcall | 444 | 483 | **91.9%** |
+| Qwen Patch | 587 | 725 | **81.0%** |
+| Qwen Memory | 505 | 752 | **67.2%** |
 
 ### Benchmark Commands
 
@@ -77,14 +86,13 @@ target/release/bench-endpoint \
 </details>
 
 ## Notes
-- Qwen Toolcall achieved the highest median decode speed at 380.3 tok/s.
-- Qwen Patch achieved 328.0 tok/s median decode speed.
-- Qwen Memory achieved 274.2 tok/s median decode speed.
-- Median prefill throughput remained consistently around 3.9K tok/s across all three workloads.
-- Draft acceptance varied significantly by workload, from 65.3% to 91.9%.
+- Copy reaches the highest median decode speed at 456.0 tok/s — repetitive text, 96.2 % draft acceptance, ~3.8 tokens per round.
+- Long (20K) is the slowest prompt at 284.6 tok/s median: its draft acceptance is 70.1 %, the lowest of the prose workloads, and that is the gap to the 300 tok/s milestone (M4).
+- Round time is nearly prompt-independent (7.7–8.4 ms); the decode-rate spread between workloads is draft acceptance, not kernel speed.
+- Median prefill throughput is 4.3K–4.5K tok/s from 8K to 128K tokens (3.5K on the 410-token prompt, where fixed cost dominates).
+- Draft acceptance varies by workload, from 67.2 % (Qwen Memory) to 96.2 % (Copy).
 - Output lengths varied between seeds because generation stopped naturally (tool_calls or stop); --n 512 is the maximum output length, not a fixed generation length.
-- These results represent short-generation workloads. Long-context performance has not yet been measured.
-- 
+- These numbers use the prompt set reconstructed on 2026-12-10; comparisons with earlier published numbers are invalid across that change.
 ## Test platform (sxiii)
 
 | Component | Tested setup |

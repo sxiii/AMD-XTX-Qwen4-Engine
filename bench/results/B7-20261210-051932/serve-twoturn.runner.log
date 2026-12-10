@@ -1,0 +1,36 @@
+note: no novel.txt workload; running without warm-up
+reason turn 1 seed 1: 410 + 0 cached prompt tokens, 8192 tokens at 304.3 tok/s (length), drafts 4688/6120, wall 27.05 s
+reason turn 2 seed 1: 28 + 8601 cached prompt tokens, 132 tokens at 279.3 tok/s (stop), drafts 69/97, wall 0.54 s
+reason turn 1 seed 2: 410 + 0 cached prompt tokens, 8192 tokens at 299.5 tok/s (length), drafts 4599/6105, wall 27.48 s
+reason turn 2 seed 2: 28 + 8601 cached prompt tokens, 512 tokens at 296.0 tok/s (length), drafts 284/377, wall 1.80 s
+reason turn 1 seed 3: 410 + 0 cached prompt tokens, 8192 tokens at 295.0 tok/s (length), drafts 4533/6132, wall 27.89 s
+reason turn 2 seed 3: 28 + 8601 cached prompt tokens, 512 tokens at 298.5 tok/s (length), drafts 286/374, wall 1.78 s
+reason turn 1 seed 4: 410 + 0 cached prompt tokens, 8192 tokens at 304.9 tok/s (length), drafts 4671/6041, wall 27.00 s
+reason turn 2 seed 4: 27 + 8601 cached prompt tokens, 395 tokens at 303.0 tok/s (stop), drafts 225/292, wall 1.37 s
+reason turn 1 seed 5: 410 + 0 cached prompt tokens, 8192 tokens at 294.8 tok/s (length), drafts 4538/6164, wall 27.92 s
+reason turn 2 seed 5: 28 + 8601 cached prompt tokens, 512 tokens at 279.3 tok/s (length), drafts 269/398, wall 1.90 s
+qwen-toolcall turn 1 seed 1: 10534 + 0 cached prompt tokens, 131 tokens at 388.7 tok/s (tool_calls), drafts 90/97, wall 2.69 s
+qwen-toolcall turn 2 seed 1: 902 + 10664 cached prompt tokens, 140 tokens at 285.7 tok/s (tool_calls), drafts 75/108, wall 0.72 s
+qwen-toolcall turn 1 seed 2: 10534 + 0 cached prompt tokens, 137 tokens at 373.7 tok/s (tool_calls), drafts 92/104, wall 2.72 s
+qwen-toolcall turn 2 seed 2: 902 + 10670 cached prompt tokens, 266 tokens at 302.0 tok/s (tool_calls), drafts 152/206, wall 1.11 s
+qwen-toolcall turn 1 seed 3: 10534 + 0 cached prompt tokens, 132 tokens at 383.2 tok/s (tool_calls), drafts 90/99, wall 2.69 s
+qwen-toolcall turn 2 seed 3: 902 + 10665 cached prompt tokens, 214 tokens at 359.6 tok/s (tool_calls), drafts 140/165, wall 0.82 s
+qwen-toolcall turn 1 seed 4: 10534 + 0 cached prompt tokens, 124 tokens at 403.0 tok/s (tool_calls), drafts 87/91, wall 2.66 s
+qwen-toolcall turn 2 seed 4: 902 + 10657 cached prompt tokens, 222 tokens at 302.1 tok/s (tool_calls), drafts 126/171, wall 0.97 s
+qwen-toolcall turn 1 seed 5: 10534 + 0 cached prompt tokens, 123 tokens at 392.2 tok/s (tool_calls), drafts 85/92, wall 2.66 s
+qwen-toolcall turn 2 seed 5: 902 + 10656 cached prompt tokens, 236 tokens at 304.9 tok/s (tool_calls), drafts 135/182, wall 1.01 s
+
+decode tok/s, min / p10 / median / p90 / max over 5 seeds; round ms p10 / median / p90:
+  reason t1          294.8 / 294.9 / 299.5 / 304.6 / 304.9   rounds 6.94 / 7.76 / 7.98 ms
+  reason t1          prefill tok/s 3442.7 / 3460.6 / 3493.5 / 3496.6 / 3497.9   TTFT ms 124.4 / 124.5 / 124.6 / 125.7 / 126.3   cached 0.0
+                     host µs per round: ple 11.5 · params 0.3 · write 1.4 · sync 0.2 · draft_submit 6.4 · draft_wait 721.2 · draft_host 0.3 · trunk_submit 7.0 · trunk_wait 6815.1 · trunk_host 0.2 · readback 9.5 · compare 0.2 · commit 0.1 · stream 1.9 · ckpt 49.2 · stamps 0.0 · other 0.5 · round 7624.8
+  reason t2          279.3 / 279.3 / 296.0 / 301.2 / 303.0   rounds 6.96 / 7.75 / 8.04 ms
+  reason t2          prefill tok/s 416.1 / 416.9 / 418.6 / 427.6 / 433.4   TTFT ms 68.9 / 70.7 / 74.2 / 74.5 / 74.7   cached 8601.0
+                     host µs per round: ple 12.1 · params 0.3 · write 1.4 · sync 0.4 · draft_submit 6.6 · draft_wait 720.3 · draft_host 0.3 · trunk_submit 7.0 · trunk_wait 6796.8 · trunk_host 0.2 · readback 9.3 · compare 0.2 · commit 0.1 · stream 2.0 · ckpt 19.5 · stamps 0.0 · other 1.4 · round 7577.9
+  qwen-toolcall t1   373.7 / 377.5 / 388.7 / 398.7 / 403.0   rounds 7.69 / 8.10 / 8.80 ms
+  qwen-toolcall t1   prefill tok/s 4481.3 / 4482.8 / 4485.5 / 4488.1 / 4488.9   TTFT ms 2353.2 / 2353.7 / 2355.1 / 2356.5 / 2357.3   cached 0.0
+                     host µs per round: ple 13.9 · params 0.3 · write 1.8 · sync 0.0 · draft_submit 7.8 · draft_wait 508.5 · draft_host 0.3 · trunk_submit 7.9 · trunk_wait 7673.0 · trunk_host 0.3 · readback 9.0 · compare 0.3 · commit 0.3 · stream 2.0 · ckpt 0.0 · stamps 0.0 · other 2.2 · round 8227.6
+  qwen-toolcall t2   285.7 / 292.2 / 302.1 / 337.7 / 359.6   rounds 6.97 / 7.77 / 8.58 ms
+  qwen-toolcall t2   prefill tok/s 3928.6 / 3932.2 / 3939.3 / 3950.8 / 3954.8   TTFT ms 235.6 / 235.7 / 236.2 / 237.0 / 237.2   cached 10664.0
+                     host µs per round: ple 12.8 · params 0.3 · write 1.5 · sync 0.3 · draft_submit 7.2 · draft_wait 627.2 · draft_host 0.3 · trunk_submit 7.4 · trunk_wait 7045.5 · trunk_host 0.3 · readback 9.0 · compare 0.3 · commit 0.2 · stream 2.2 · ckpt 9.2 · stamps 0.0 · other 1.7 · round 7725.4
+wrote bench/results/B7-20261210-051932/serve-twoturn.jsonl

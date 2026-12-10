@@ -625,6 +625,133 @@ here that the captures show to be arithmetic and nothing else.
 
 ---
 
+## B13 — The Strata-7900XTX fork's prefill kernels (read 2026-12-10, nothing run)
+
+Source: `~/Strata-7900XTX`, clone of `AlligatorDan/Strata-7900XTX` branch `q4-turbo-gfx1100` at
+`af944334f` (the clone D0 asks for; D0's build and measurement are still the user's). Read:
+`engine/src/kernels/cuda/qsa_prompt_attn.cu` (`pa_pair_union_kernel`, `prompt_attn_wmma_pair_kernel`,
+`prompt_attn_wmma_pair_v2_kernel`, `pa_quad_union_kernel`) and `engine/src/prefill/kernels.cu`
+(`gdn_wmma_prep_kernel`, `gdn_wmma_scan_kernel`, the `STRATA_GDN_CHUNKED` dispatch). HIP / CUDA-flavour
+source; our counterparts are `kernels/pf_attn_q8.comp` and `kernels/xp_gdn_chunk.comp` (Vulkan coopmat).
+The fork is MIT like upstream — algorithm reuse with attribution is allowed; the code shape below is what
+matters for D2 / D3.
+
+### B13.1 — `pa_pair_union_kernel` + `prompt_attn_wmma_pair_kernel` (QSA prefill, two queries per tile)
+
+Geometry: G = 8 query heads per KV head (Qwen4's 16 / 2), HD = 256, int8 Q8-style K/V cells with per-row
+per-warp f16 scales. Grid is (query pair, KV head); 256 threads, 4 warps, one warp per 64 dims
+(`dim0 = warp * 64`).
+
+**The union list** (`pa_pair_union_kernel`, one block per pair, 256 threads): the two queries' selected
+cell ids are sorted lists; the kernel merges them into one sorted union written to `u_buf`, each entry
+`(cell << 2) | mask` where mask bit 0 = q0 selected it, bit 1 = q1, both = 3. Two `PA_PAIR_MAX_CAP`
+(2052) int32 shared arrays hold the inputs; the merge is a binary-search-per-thread chunked walk plus a
+warp-scan compaction of each thread's output. A **dense-prefix fast path**: when the selection covers the
+whole prefix (`nkv <= n`), no ids are read or written at all — `u_len` is stored **negative** (−prefix
+length) and the attention kernel decodes implicit cells 0…n−1. Batched 2048 queries at a time
+(`PA_PAIR_BATCH_Q`), ~16.8 MiB of reusable union scratch.
+
+**The attention kernel**: q0's 8 heads are packed into WMMA rows 0–7 and q1's into rows 8–15 of one
+16×16×16 f16 tile (the table in the D file said "8 q heads in rows 0–7 and 8–15" — correct). Queries are
+prescaled by an independent power-of-two per query (`frexpf` → `ldexpf`), and a `SPLIT` template keeps a
+f16 hi + lo residual of each query — the same hi/lo trick as our `f16split.glsl`. int8 K cells enter as
+exact f16 through `i8x16_to_h16_fast` (XOR 0x8080, `dpp/perm` byte shuffles, bias −1152): integers exact,
+scales applied in f32 afterwards (`ksc` per cell per warp) — the same contract as our `pf_attn_q8`.
+**What a query that lacks a cell of the pair costs:** nothing beyond the load — the cell is in the union
+because the pair selected it, the K/V row is streamed once for both, and the cell is masked to −∞ in the
+missing query's softmax rows through the 2-bit mask (`S.mask`, per chunk of 32 cells). The cost is the
+other way round: every cell of the union is loaded once per KV head **for the pair**, so pair overlap is
+pure win and pair disjointness is neutral, not a penalty (F20's union-of-64-queries question stays open,
+but the pair form does not amplify it).
+
+**Streaming and shared memory:** K is streamed straight from global one `uint4` (16 int8) at a time, four
+VGPRs live, two 16-cell tiles per 32-cell chunk (`WCH = 32`); V is staged into LDS **transposed**
+(`S.vt[warp][cell/4][dim]`, four consecutive cells packed per dim — bank-conflict-free `ds_read_b32`),
+staged with shuffle + `perm` instructions rather than a shared-memory transpose pass. The softmax is
+**online** across the chunk loop (running max `mrow`, `lsum`, rescale `alpha` per row — flash-attention
+form, all 16 rows at once, all 4 warps active), so there is no two-pass and no `attn_combine` over chunks
+as in our kernel. The output gate (sigmoid of a gate query, `qf`) is fused into the epilogue (`GATE`
+template). Shared memory: the v1 struct is 20,032 B; **v2 (`pair_mode == 2`, `SmemWPairV2`) aliases the
+K-product scratch (`part` + `mask`) with the softmax→p·v scratch (`p` + `vt`) through a union: 10,496 B
+total (10.25 KiB), which the comment says buys 6 CTAs per WGP on RDNA3's 64 KiB LDS** — under N2/D2's
+32 KB bar with room to spare. There is also a quad variant (4 queries, `pa_quad_union_kernel`) with the
+same shape.
+
+**Differences from `pf_attn_q8.comp` (ours):**
+
+| | ours (`pf_attn_q8.comp`) | fork's pair kernel |
+| --- | --- | --- |
+| rows of the 16-row tile | one query's 8 heads as hi \| lo halves | two queries' 8 heads each |
+| cells read | per query (each workgroup its column's selection) | the pair's **union**, mask bits route cells to softmaxes |
+| softmax | two passes per 64-cell chunk, `attn_combine` merges chunks | online across the union, one block per (pair, KV head) |
+| K streaming | staged operand tiles in LDS (`ab`) | K straight from global, 4 VGPRs live; only V staged (transposed) |
+| shared memory | 54 KB | 10.25 KiB (v2, aliased) |
+| dense prefix | reads ids | negative-length fast path, zero id traffic |
+| gate | separate | fused in the epilogue |
+
+Measured here: 37.8 ms against 39 ms for the f32 kernel at 2,048 tokens (old 7.7). The fork's form is
+strictly less work per query pair; D2's host-side question (union size against 2,048 cells at 6K / 32K /
+126K from `f9_traffic`'s recorded selections) decides whether the pair overlap pays at our depths.
+
+### B13.2 — `gdn_wmma_prep_kernel` + `gdn_wmma_scan_kernel` (GDN prefill, chunked, state in accumulators)
+
+Chunk = **16 tokens** (one WMMA tile, `GW_CK = 16`); the scan is one block per value head
+(`grid HV`), `GW_NW = S/16 = 8` waves, **one wave per 16 value columns**, and the state lives **in the
+waves' f32 WMMA accumulators** (`gw_f8 s[8]` per lane) for the whole prompt.
+
+**Prep (state-independent, fully parallel):** block per (key head, chunk), a wave per value head of that
+key head (`GW_VPK = HV/HK = 2`). Per chunk it computes the Gram matrices K Kᵀ and Q Kᵀ as WMMA products
+(f16 operands), the cumulative gate sums by a 16-lane shuffle scan, then writes per chunk and value head,
+as f16 row-major at `tp[(chunk·HV + vh)·512]` (1 KB): **T = (I + A)⁻¹** — the inverse is **not** on matrix
+instructions; it is a per-lane serial forward substitution, 16 steps, in f32 (lane c solves column c) —
+and **P**, the strictly/causally-masked `exp(sg_t − sg_c)·QKᵀ`. That is the whole "T is inverted per
+chunk on matrix instructions" claim in the D table: the *products* feeding A are WMMA; the inversion is
+cheap serial code because a chunk is only 16 tokens.
+
+**Scan (the recurrence):** per 16-token chunk — stage k, q (f16, padded rows `GW_KP = S + 8`) and the
+chunk's T/P into LDS; `X = K·S₀` and `QS = Q·S₀` as WMMA products with **the state converted from
+accumulator to B-operand in registers** (`gw_acc_to_b`: f32 pairs → f16, `permlanex16` + `perm`
+interleave — no round trip through memory); `y = b·(v − e·X)`; `D = T·Y` (WMMA); `o = e·QS + P·D`
+(WMMA); the state update `S ← (decay)·S₀ + kᵀ·(decay·D)` as one more WMMA product against the transposed
+k (`skt`) staged in LDS. **The norm (sum of o² across the 8 waves through LDS) and the z gate
+(`sigmoid(z)`, fused) run in the scan**, and the output is written as f16 directly. Loads of a later
+chunk are issued before the products (`GW_AHEAD = 3` chunks of cache-touch loads whose results are
+consumed later — the "next chunk's loads issued before the products" claim); the barrier between phases
+is `s_barrier` + `lgkmcnt(0)`, **not** `__syncthreads()`, precisely so the in-flight global loads of the
+next chunk are not waited on. LDS is single-buffered and aliased. **The state returns to memory once, at
+the end of the whole kernel** (after the chunk loop; the address is recomputed there on purpose so it is
+not held in VGPRs across the loop).
+
+There is also a `STRATA_GDN_CHUNKED = 5` opt-in: the same split with **32-token** chunks (`GW32_CK = 32`,
+`gdn_wmma_prep32_kernel`), halving chunk iterations, LDS barriers and state conversions while reusing
+each state B-fragment across 4 WMMAs — D3's box says 16-token chunks; the fork has already measured a
+32-token variant, so D3's CPU reference and bar should be checked against both.
+
+**Differences from `xp_gdn_chunk.comp` (ours, F21):**
+
+| | ours (F21, not integrated) | fork |
+| --- | --- | --- |
+| chunk | 64 tokens | 16 (opt-in 32) |
+| T / the substitution | coefficients and forward substitution inside the scan's stages | T = (I+A)⁻¹ and P precomputed per chunk in a parallel prep kernel; the substitution is 16 serial steps in prep |
+| state during the prompt | through memory between stages (scratch) | in the waves' f32 WMMA accumulators, one store at the end |
+| norm / z gate | separate stages | fused into the scan, f16 output direct |
+| barriers | dispatch-per-stage | `s_barrier` + `lgkmcnt(0)` inside one kernel, loads of chunk c+3 issued during chunk c |
+
+F21 measured level with `pf_gdn_delta` at 2,048 tokens and was not integrated; the fork's form removes
+exactly the parts F21 kept (substitution in the scan, state through memory). D3's bar (below 1,300 µs per
+layer against 1,920 µs) and its CPU reference (`gdn_chunked.rs`) stand; the fork adds the 32-token
+variant and the accumulator→B-operand conversion (`gw_acc_to_b` pattern) as the two concrete things to
+reproduce. Our kernels are Vulkan coopmat, the fork's are HIP with gfx11 intrinsics
+(`__builtin_amdgcn_wmma_f32_16x16x16_f16_w32`, `permlanex16`) — the algorithm transfers, the code does
+not.
+
+**What this changes for D2 / D3:** D2's 32 KB bar is comfortably met by the aliased v2 form (10.25 KiB),
+and the pair form makes union overlap neutral rather than penalising; the dense-prefix fast path is free
+work at the prompt start we do not have. D3's prep/scan split is confirmed as the fork's shape, with the
+inversion serial-per-lane (not matrix) and a 32-token variant already in the fork to measure against.
+
+---
+
 # Synthesis — what the references imply for the engine
 
 1. **Bytes per token (derived, UD-IQ4_XS):** routed experts 8 × 3.15 M × 40 ≈ 1.01 B weights at ~4.3 bpw ≈ 0.55 GB; shared experts 126 M at Q8_0 ≈ 0.13 GB; hyper-connection mixers ≈ 338 M weights at Q8_0/Q6_K ≈ 0.32 GB; GDN projections (30 × ~34 M at Q5_K/Q8_0) ≈ 0.79 GB; QSA projections (10 × ~27 M at Q8_0) ≈ 0.29 GB; LM head 508 M at Q6_K ≈ 0.42 GB (once per sampled position). Roughly 2.5 GB per single-token pass → a bandwidth bound of ~380 tok/s at the card's nominal 960 GB/s before speculation. This is my arithmetic from tensor shapes and nominal bits-per-weight, **not a measurement**; the dense share (≈ 75–80 %) is what makes multi-token verify windows pay, as Strata and arXiv:2610.38981 describe.
@@ -659,5 +786,5 @@ Official: https://huggingface.co/Qwen/Qwen4-35B-A3B · https://huggingface.co/Qw
 Reference code: https://github.com/huggingface/transformers/pull/51678 · https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen4_moe/modeling_qwen4_moe.py · https://github.com/ggml-org/llama.cpp/pull/33626 · /pull/27742 · /pull/27941 · /pull/29761 · /pull/31185 · https://github.com/ggml-org/llama.cpp/blob/master/src/models/qwen4exp.cpp · https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF
 Serving engines: https://vllm.ai/blog/2026-12-04-qwen4-35b-a3b · https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B · https://vllm.ai/blog/2026-11-18-flydsl-monokernels · https://www.lmsys.org/blog/2026-08-26-qwen-flash-next · https://docs.sglang.io/cookbook/autoregressive/Qwen/Qwen4-35B-A3B · https://lmsys.org/blog/2026-11-05-muse-spark-open-ultrafast/ · https://github.com/ROCm/aiter · https://github.com/ROCm/FlyDSL
 GGUF: https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF · https://unsloth.ai/docs/models/qwen4 · https://github.com/unslothai/unsloth/pull/21281 · https://github.com/ml-explore/mlx-lm/pull/2128
-Single-model engines: https://github.com/Niko1221/Strata (PR /pull/7790, /pull/7812, issues /issues/7808, /issues/7773, docs/AMD_HIP.md, docs/DETAILS.md, docs/paper/Strata-Paper.pdf) · https://huggingface.co/jesdga/Qwen3.8-Flash-Next-Basalt · https://github.com/jesdga95/basalt · https://prismix.dev/news/bb0f0693cafc · https://github.com/shisa-ai/hipEngine (docs/RDNA3-TUNING-GUIDE.md, docs/reference/MEGAKERNEL.md, docs/ROOFLINE.md, docs/reference/HIP-vs-VULKAN.md, docs/KERNELS.md) · https://community.frame.work/t/hipengine-fast-native-qwen-3-6-inference-for-rdna3-including-strix-halo/82803 · https://github.com/antirez/ds4 (docs/QWEN38_FLASH_NEXT.md)
+Single-model engines: https://github.com/Niko1221/Strata (PR /pull/7790, /pull/7812, issues /issues/7808, /issues/7773, docs/AMD_HIP.md, docs/DETAILS.md, docs/paper/Strata-Paper.pdf) · https://github.com/AlligatorDan/Strata-7900XTX branch q4-turbo-gfx1100 at af944334f (local clone ~/Strata-7900XTX; read 2026-12-10 in B13, nothing run) · https://huggingface.co/jesdga/Qwen3.8-Flash-Next-Basalt · https://github.com/jesdga95/basalt · https://prismix.dev/news/bb0f0693cafc · https://github.com/shisa-ai/hipEngine (docs/RDNA3-TUNING-GUIDE.md, docs/reference/MEGAKERNEL.md, docs/ROOFLINE.md, docs/reference/HIP-vs-VULKAN.md, docs/KERNELS.md) · https://community.frame.work/t/hipengine-fast-native-qwen-3-6-inference-for-rdna3-including-strix-halo/82803 · https://github.com/antirez/ds4 (docs/QWEN38_FLASH_NEXT.md)
 Papers: https://arxiv.org/abs/2412.06464 (Gated DeltaNet) · https://arxiv.org/abs/2409.19606 (Hyper-Connections) · https://arxiv.org/abs/2601.07372 (Engram) · https://arxiv.org/abs/2610.38981 (speculation on sparse MoE) · https://arxiv.org/abs/2609.04244 (MonoMoE) · https://arxiv.org/abs/2611.00495 (megakernel residency) · https://cohere.com/blog/megakernels

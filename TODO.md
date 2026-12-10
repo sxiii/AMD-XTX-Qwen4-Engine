@@ -65,6 +65,17 @@ uncommitted 8.2 work; what is already built is listed under "Already built" and 
   old against new on one build, the same text on 25 / 25) pooled copy 301.2 → 304.2, long 295.3 → 298.9,
   reason 284.9 → 289.7, qwen-toolcall 357.5 → 363.1, qwen-patch 316.8 → 322.9 tok/s (+1.0 … +1.9 %);
   median reason 285.6 / 294.6 → 299.4 / 297.2. No B7 protocol run of this build.
+- **B7 protocol on the current build (2026-12-10 05:19–05:33, `bench/results/B7-20261210-051932/`;
+  build `aea3d34`, clean tree; the first run on the reconstructed prompt set now in `bench/workloads/`,
+  so numbers before 2026-12-10 are not comparable; no warm-up — `novel.txt` is gone and the runner
+  continues unwarmed).** Median decode tok/s: **copy 456.0, long 284.6, reason 347.5**, 80K depth 308.7,
+  128K depth 299.2, qwen-toolcall 388.1, qwen-patch 336.0, qwen-memory 271.6. Draft acceptance 96.2 /
+  70.1 / 87.0 / 81.7 / 80.0 / 91.9 / 81.0 / 67.2 % — the spread between workloads at a nearly constant
+  7.7–8.4 ms round is acceptance, not kernel speed. Prefill 4,537 prompt tok/s on `long`, 4,347 at 128K.
+  Plain decode (`spec0`) 191.3 / 191.3 / 199.6, 80K 187.5. Depth ablation on the same run: depth 1
+  copy 446.9 / long 260.8 / reason 291.9; depth 2 without margins 455.1 / 285.9 / 346.2; depth 3 452.3 /
+  268.8 / 360.8 — depth 3 buys +4.2 % on `reason` and pays −6.0 % on `long`. **M4: copy and reason are
+  past 300; `long` at 284.6 is the open gap** (3.52 → 3.33 ms per token).
 - Before the update: decode through the endpoint, frozen baseline B7 (131072 ctx, Q8_0 K/V, depth 2 with margins 0.5 / 1, level
   `high`, 5 seeds, empty VRAM): **copy 246.1, long 240.3, reason 242.1 tok/s** (median; llama.cpp 136 / 143 /
   147); 80K depth 230.5, 128K depth 202.2; Qwen Code turns 217–243. Plain decode 175 / 164 / 176 (54 % of the roof).
@@ -83,7 +94,7 @@ uncommitted 8.2 work; what is already built is listed under "Already built" and 
 | --- | --- | --- |
 | M1 parity ≥ 140, M2 ≥ 200 | | reached on every prompt in the clean protocol run B7 (M2 even at 128K depth) |
 | M3 ≥ 250 | | reached through the endpoint with the MTP update (M1: 269.0 / 270.1 / 260.8); before it only in-process (B7: 240–246) |
-| **M4 ≥ 300** | **3.33 ms per token; M1's slowest prompt (reason, 260.8) 3.83 → 0.50 ms to remove (−13.1 %)** | open; qwen-toolcall alone is at 303.9 |
+| **M4 ≥ 300** | **3.33 ms per token; on the reconstructed prompts `long` (284.6) is 3.52 → 3.33 ms to remove (−5.2 %), its draft acceptance 70.1 % the lowest of the three** | open; copy 456.0 and reason 347.5 pass (B7-20261210-051932) |
 
 Pass condition: the **median** over seeds 1–5 (512 tokens, temp 1.0, 131072 configured context) reaches the
 target **on each** of copy, long and reason. 300 is a goal, not a promise.
@@ -647,6 +658,41 @@ a single round; old 6.6). Do not rebuild it; the per-round signal is the top-2 m
   position inside a group; both answer shapes give the same single call with the same arguments and
   `finish_reason` `tool_calls`. Card check (in C3's session): the refactored loop gives `tok_hash`,
   rounds and accepted drafts equal to B10's saved run on all 6 requests.
+
+- [ ] S5 `card` M4 close on `long`: the last workload under 300 (B7-20261210-051932 median 284.6,
+  acceptance 70.1 % — the lowest of the three M4 prompts; round time 7.78 ms, trunk_wait ≈ 6.8 ms).
+  K11 (2026-12-10) measured zero gain from the decode kernel, so per the stop rule the next bottleneck
+  is the round itself or draft quality at depth, in this order:
+  (a) **adaptive depth** — the depth ablation on B7-20261210-051932 shows depth 3 wins on reason
+  (360.8, +4.2 %) and loses on long (268.8, −6.0 %); a controller that drafts deeper where the draft
+  head's top-2 margin says acceptance is high could hold reason's gain without long's loss. The shape
+  already exists: `Depth::Margins3([m1, m2, m3])` verifies draft 3 only when all three margins pass —
+  per-round depth selection by margin, no new type needed (S1 left `Adaptive` to S3, which closed
+  without building one). What is missing is the m3 that separates reason from long. The B7 spec runs
+  left **no round log** (only the serve run passed `--round-log`), so the gate can't be tuned from
+  disk. Card: restart the server with `--round-log bench/results/<run>/rounds.jsonl`, run
+  `bench-endpoint --prompts copy,long,reason --expect-prompt-tokens 1328,20043,410` (the spec runs'
+  exact protocol, 5 seeds), then replay margin-gated depth 3 offline (S3's replay pattern; its
+  results dir is gone, the box text is the spec). The margin separation is already visible in the
+  serve log: median draft-2 margin 9.22 on reason vs 2.52 on long — a gate keyed on it is the
+  expected mechanism, and (b) says what it keys on.
+  (b) **draft quality at 20K depth** — **answered from disk 2026-12-10 (no GPU; B7 serve round log,
+  source=mtp rounds bucketed by prompt_n, serve and twoturn windows split at the twoturn env time).**
+  The 87.0 % → 70.1 % fall is **not** context-length degradation: pos-1 acceptance is 87.5 % on
+  reason (410 tok), 74.4 % on long (20K RFC 9110 prose), then **rises** to 83.1 % / 82.0 % on
+  long80k / long128k (65K / 128K of llama.cpp C++ source) — acceptance tracks the text's
+  redundancy, not the context length. No H-section box. Two real effects: (i) within one request
+  (twoturn reason, 8K generated) pos-1 falls 81.5 % over the first 1K generated tokens to a ~75 %
+  plateau by 2K and stays flat to 8K — mild saturation, not decay; (ii) long's specific weakness is
+  **draft 2**: gate-2 pass 65.2 % (vs 73–85 % elsewhere), pos-2 acceptance given pass 63.9 % (the
+  worst bucket), median draft-2 margin 2.52 (vs 9.22 reason) — the margin already carries the
+  signal, consistent with S3's closed verdict. Reconciliation for the record: the row's `draft_n`
+  counts drafts **verified** (reason serve: 1,814) and `draft_n_accepted` drafts confirmed; the
+  round log's `drafted` counts created (1,960 ≈ 982 rounds × 2), so the row's 87.0 % is
+  confirmed/verified while confirmed/created is 80.5 %.
+  (c) if (a) and (b) leave `long` under 300: profile `trunk_wait` per stage on `long` vs `reason`
+  (the round log's per-kernel timings) and take whatever stage differs. Bar: median ≥ 300 on copy,
+  long and reason in one B7 protocol run, quality unchanged (q91b gate if any number format moves).
 
 ## C — CPU suffix drafter (guide p. 5, P0) — nothing of it exists
 

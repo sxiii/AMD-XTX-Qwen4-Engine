@@ -66,12 +66,12 @@ fn plan_sizes() {
     }
 }
 
-/// The prefill scratch by region at chunk sizes 64 … 2048 (TODO B9, without the GPU): which part of
+/// The prefill scratch by region at chunk sizes 64 … 16,384 (TODO B9, D4; without the GPU): which part of
 /// it does not shrink with the chunk.
 /// `cargo test -p engine --release --test memory prefill_regions -- --nocapture`
 #[test]
 fn prefill_regions() {
-    let sizes = [64u32, 256, 512, 1024, 2048];
+    let sizes = [64u32, 256, 512, 1024, 2048, 4096, 8192, 16384];
     let plans: Vec<_> = sizes
         .iter()
         .map(|&t| Decoder::prefill_plan(131072, t))

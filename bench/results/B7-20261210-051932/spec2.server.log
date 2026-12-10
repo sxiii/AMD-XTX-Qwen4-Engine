@@ -1,0 +1,30 @@
+amd-engine-server: listening on http://127.0.0.1:18090
+engine: model loaded in 2.42 s
+engine: memory (MiB)            device       BAR      host
+engine:   weights                19221.9     333.4          
+engine:   step buffer                          0.1          
+engine:   decode scratch             2.5                    
+engine:   GDN states                62.8                    
+engine:   K/V caches              1440.0                    
+engine:   MTP K/V cache            144.0                    
+engine:   window scratch            16.2                    
+engine:   draft shortlist           78.8       0.2          
+engine:   prefill scratch          232.3                    
+engine:   prefill step + PLE                   8.0          
+engine:   = listed               21198.5     341.8       0.0
+engine:   process holds          21198.5     341.8       0.0
+engine:     high-water           21198.5     341.8     128.0
+engine:   heap size              24560.0   24560.0   32098.4
+engine:   budget                 24040.2   24040.2   31460.7
+engine:   usage (driver)         21541.6   21541.6       0.1
+engine:   free                    2498.6    2498.6   31460.6
+engine:   checkpoints held 0; park copies 12.7 KB per position + its checkpoints
+engine:   prefill scratch, chunks of 1024 tokens: 232.3 MiB
+engine:     decoded weights | mixer input tiles        49.0
+engine:     mixer down partials | mixed                24.0
+engine:     residual                                   32.0
+engine:     small                                       1.6
+engine:     family region                             123.6
+engine:     exact-mode inputs                           2.1
+engine:     family region = largest of: GDN 80.2, attention 99.4, MoE 123.6, PLE 72.3, MTP 122.5
+engine: n-gram table locked in RAM after 0.3 s
