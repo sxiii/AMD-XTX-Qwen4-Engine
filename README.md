@@ -3,7 +3,7 @@
 
 So fast, that it as well might be MAD!... Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first try (no joke). 
 
-Tested on 3 models - "Normal" Qwen4-35B-A3B-UD (Unsloth), as well as Obliterated (PersonneAdmin) and Heretic-v2 (OS-Software) versions.
+Tested on 3 models - "Normal" Qwen4-35B-A3B-UD (Unsloth), as well as Obliterated (PersonneAdmin) and Heretic-v2 (OS-Software) versions. Scroll [down for model links](https://github.com/sxiii/MAD-Engine#test-platform-sxiii).
 
 Originally this is a fork of [AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine). 
 
