@@ -3143,6 +3143,17 @@ hwmon `power1_average` / `temp*_input` / `fan1_input` / `freq1_input`) — reads
   the cumulative counter) and the graphs under load; the HUD must not perturb the benchmark (the bench
   runs pipe, so the HUD is off in them anyway). Verify on the next served restart: `d` shows the load
   memory report and the last request's draft acceptance; `x` shuts the served server down cleanly.
+- [x] U3 `host` Scale the HUD to the user's terminal (2026-12-10, user: the fixed 78-column frame was
+  tiny next to their ~3× screen). The frame now fills the terminal's width (`ioctl TIOCGWINSZ` every
+  redraw, so a live resize is picked up immediately) and `+` / `-` / `0` set the share (30–100 %, `0`
+  fills it); the bars scale with the frame. The sparklines became area charts: the histories keep up to
+  512 samples (~100 s at 5 Hz) and a third chart — the live decode rate — joins them, all three sharing
+  whatever height the terminal has left after the frame (capped at 10 rows each, and the open debug /
+  help panels reserve their header rows so they are never clipped). 2026-12-10: clippy silent,
+  `cargo test -p server` green, and the pty re-run on a 232×70 window shows the frame at 230 columns,
+  the zoom hotkeys moving it to 184 and back, a live resize to 80×24 followed exactly (debug panel
+  intact at that size too) and back, `x` exits 0 with termios restored. The rate chart stays empty
+  until a real decode — U2.
 
 ## R — Recurrent state (guide p. 10, P1–P2)
 

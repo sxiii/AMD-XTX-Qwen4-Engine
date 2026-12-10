@@ -4,7 +4,9 @@
 //!
 //! The engine thread reports into [`HudState`] through [`update`]; this thread samples it, the GPU
 //! counters and the clock, and redraws the screen at ~10 Hz in the terminal's alternate buffer —
-//! one stable screen, nothing spammed into the scroll. Hotkeys: `d` debug panel, `g` graphs,
+//! one stable screen, nothing spammed into the scroll. The frame scales with the terminal: it fills
+//! its width (the `+` / `-` / `0` hotkeys set the share) and the history windows — GPU busy %, card
+//! power, decode rate — take the height that is left. Hotkeys: `d` debug panel, `g` history windows,
 //! `h` help, `q` hide / show (the server keeps running), `x` graceful shutdown.
 //!
 //! It runs when the server has a terminal (or `--hud` forces it); the llama-swap route pipes the
@@ -246,6 +248,10 @@ fn run(state: Arc<Mutex<HudState>>, shutdown: Sender<()>, stop: Arc<AtomicBool>)
     let mut help = false;
     let mut visible = true;
     let mut frame = 0u32;
+    // the frame's share of the terminal's width (TODO U3): `+` / `-` move it, `0` fills the width
+    let mut zoom = 1.0f64;
+    // the decode rate's history, for the rate chart: one sample every second frame, like the card's
+    let mut rate_chart: VecDeque<f64> = VecDeque::new();
     while !stop.load(Ordering::Relaxed) {
         // one read blocks at most 100 ms: the tick of the screen
         if tty {
@@ -262,6 +268,9 @@ fn run(state: Arc<Mutex<HudState>>, shutdown: Sender<()>, stop: Arc<AtomicBool>)
                         help = !help;
                         debug = false;
                     }
+                    b'+' | b'=' => zoom = (zoom + 0.1).min(1.0),
+                    b'-' => zoom = (zoom - 0.1).max(0.3),
+                    b'0' => zoom = 1.0,
                     b'q' => {
                         visible = !visible;
                         if !visible && tty {
@@ -322,16 +331,21 @@ fn run(state: Arc<Mutex<HudState>>, shutdown: Sender<()>, stop: Arc<AtomicBool>)
             live = 0.0;
             rate_hist.clear();
         }
-        // the GPU histories: every second frame, 60 samples ≈ 12 s (nvtop's idea, our width)
-        if frame.is_multiple_of(2) && let Some(g) = &gpu {
-            let s = g.sample();
-            if let Some(b) = s.busy {
-                busy_hist.push_back(b);
-                busy_hist.truncate(60);
-            }
-            if let Some((w, _)) = s.power {
-                power_hist.push_back(w.round() as u16);
-                power_hist.truncate(60);
+        // the histories: every second frame (~5 Hz), one column per sample at the frame's width;
+        // the rate chart keeps the idle zeros too, so the bursts read against the silence
+        if frame.is_multiple_of(2) {
+            rate_chart.push_back(live);
+            rate_chart.truncate(512);
+            if let Some(g) = &gpu {
+                let s = g.sample();
+                if let Some(b) = s.busy {
+                    busy_hist.push_back(b);
+                    busy_hist.truncate(512);
+                }
+                if let Some((w, _)) = s.power {
+                    power_hist.push_back(w.round() as u16);
+                    power_hist.truncate(512);
+                }
             }
         }
         if visible && tty {
@@ -343,12 +357,14 @@ fn run(state: Arc<Mutex<HudState>>, shutdown: Sender<()>, stop: Arc<AtomicBool>)
                 gpu_sample.as_ref(),
                 &busy_hist,
                 &power_hist,
+                &rate_chart,
                 live,
                 started.elapsed(),
                 debug,
                 graphs,
                 help,
                 frame,
+                zoom,
             );
         }
     }
@@ -380,7 +396,6 @@ struct Snap {
 
 // ── the screen ────────────────────────────────────────────────────────────────
 
-const W: usize = 76; // the frame's inner width; the screen reads best at 80+ columns
 const RST: &str = "\x1b[0m";
 const DIM: &str = "\x1b[2m";
 const BOLD: &str = "\x1b[1m";
@@ -389,6 +404,18 @@ const MAG: &str = "\x1b[35m";
 const GRN: &str = "\x1b[32m";
 const YLW: &str = "\x1b[33m";
 const RED: &str = "\x1b[31m";
+
+/// The terminal's size, queried every redraw — a resize is picked up at once. 80×24 when unknown.
+fn term_size() -> (usize, usize) {
+    let mut ws = std::mem::MaybeUninit::<libc::winsize>::uninit();
+    if unsafe { libc::ioctl(1, libc::TIOCGWINSZ, ws.as_mut_ptr()) } == 0 {
+        let ws = unsafe { ws.assume_init() };
+        if ws.ws_row > 0 && ws.ws_col > 0 {
+            return (ws.ws_row as usize, ws.ws_col as usize);
+        }
+    }
+    (24, 80)
+}
 
 /// The visible width of a string: the ANSI color escapes do not take columns.
 fn vis(s: &str) -> usize {
@@ -410,14 +437,14 @@ fn vis(s: &str) -> usize {
     n
 }
 
-/// One screen row: a left column and a right one, both inside the frame.
-fn two(l: &str, r: &str) -> String {
-    let pad = W.saturating_sub(vis(l) + vis(r) + 2).max(1);
+/// One screen row: a left column and a right one, both inside the frame of width `w`.
+fn two(l: &str, r: &str, w: usize) -> String {
+    let pad = w.saturating_sub(vis(l) + vis(r) + 2).max(1);
     format!("{l}{}{r}", " ".repeat(pad))
 }
 
-fn top(a: &str, b: &str) -> String {
-    format!("{CYAN}{a}{}{b}{RST}", "─".repeat(W))
+fn top(a: &str, b: &str, w: usize) -> String {
+    format!("{CYAN}{a}{}{b}{RST}", "─".repeat(w))
 }
 
 fn comma(n: u64) -> String {
@@ -482,16 +509,26 @@ fn bar(frac: f64, width: usize) -> String {
     )
 }
 
-/// The nvtop idea at our width: one glyph per sample, `max` at the top of the scale.
-fn spark(vals: &[u64], max: u64) -> String {
-    const GLYPHS: [char; 8] = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
-    let max = max.max(1);
-    let mut s = String::new();
-    for &v in vals {
-        let idx = ((v.saturating_mul(8) / max) as usize).min(7);
-        s.push(GLYPHS[idx]);
+/// One history window as `h` rows of filled cells, the newest sample rightmost — the nvtop idea at
+/// the frame's width and whatever height the terminal has left. Fewer samples than columns: the
+/// window's left part stays empty until the history fills it.
+fn area(vals: &[f64], max: f64, h: usize, color: &str, w: usize) -> Vec<String> {
+    let max = max.max(1e-9);
+    let mut cols = vec![0usize; w];
+    let n = vals.len().min(w);
+    for i in 0..n {
+        let frac = (vals[vals.len() - n + i] / max).clamp(0.0, 1.0);
+        cols[i + (w - n)] = (frac * h as f64).round() as usize;
     }
-    s
+    (0..h)
+        .map(|r| {
+            let row: String = cols
+                .iter()
+                .map(|&c| if h - 1 - r < c { '█' } else { ' ' })
+                .collect();
+            format!("  {color}{row}{RST}")
+        })
+        .collect()
 }
 
 fn rate_color(v: f64) -> &'static str {
@@ -512,22 +549,27 @@ fn draw(
     gpu: Option<&Sample>,
     busy_hist: &VecDeque<u8>,
     power_hist: &VecDeque<u16>,
+    rate_chart: &VecDeque<f64>,
     live: f64,
     uptime: Duration,
     debug: bool,
     graphs: bool,
     help: bool,
     frame: u32,
+    zoom: f64,
 ) -> std::io::Result<()> {
-    let mut l: Vec<String> = Vec::with_capacity(32);
-    l.push(top("╭", "╮"));
+    // the frame fills the terminal's width (`zoom` of it) and the graphs take the height left
+    let (rows, cols) = term_size();
+    let w = ((((cols.saturating_sub(2)) as f64) * zoom).round() as usize).clamp(20, cols);
+    let mut l: Vec<String> = Vec::with_capacity(64);
+    l.push(top("╭", "╮", w));
     let clk = clock();
     let title = "  ◈ AMD-ENGINE · CONTROL CENTER";
     l.push(format!(
         "{title}{}{DIM}{clk}{RST}",
-        " ".repeat(W.saturating_sub(vis(title) + clk.chars().count()))
+        " ".repeat(w.saturating_sub(vis(title) + clk.chars().count()))
     ));
-    l.push(top("├", "┤"));
+    l.push(top("├", "┤", w));
     // engine status + the running request's throughput
     let (chip, chip_col) = match snap.phase {
         Phase::Idle if snap.model_loaded => ("● online · idle", GRN),
@@ -552,9 +594,10 @@ fn draw(
     l.push(two(
         &format!("  {DIM}ENGINE{RST}   {bold}{chip_col}{chip}{RST}"),
         &format!("{DIM}{}{RST}", snap.config),
+        w,
     ));
     if snap.phase == Phase::Error && let Some(e) = &snap.error {
-        let e: String = e.chars().take(W - 10).collect();
+        let e: String = e.chars().take(w.saturating_sub(10)).collect();
         l.push(format!("  {RED}✕ {e}{RST}"));
     }
     // the live speed, then the session's cumulative tokens
@@ -576,6 +619,7 @@ fn draw(
     l.push(two(
         &format!("  {DIM}SPEED{RST}    {speed}"),
         &format!("{DIM}uptime {}{RST}", hms(uptime)),
+        w,
     ));
     l.push(two(
         &format!(
@@ -588,6 +632,7 @@ fn draw(
             comma(snap.requests_done),
             snap.requests_failed
         ),
+        w,
     ));
     // the request in flight: how far it has got
     match snap.phase {
@@ -597,11 +642,10 @@ fn draw(
             } else {
                 0.0
             };
-            let cells = 24;
             l.push(two(
                 &format!(
                     "  {DIM}REQUEST{RST}  {} {:.0}%",
-                    bar(frac, cells),
+                    bar(frac, (w / 4).clamp(20, 80)),
                     frac * 100.0
                 ),
                 &format!(
@@ -609,6 +653,7 @@ fn draw(
                     comma(snap.req_tokens),
                     comma(snap.req_max)
                 ),
+                w,
             ));
         }
         _ => l.push(format!(
@@ -617,26 +662,29 @@ fn draw(
         )),
     }
     // the card
-    l.push(top("├", "┤"));
+    l.push(top("├", "┤", w));
     match gpu {
         Some(s) => {
             let name = gpu_name.unwrap_or("GPU");
             let pw = match s.power {
                 Some((w, c)) => format!(
                     "{BOLD}{:.0} W{RST} {DIM}/ {:.0} W{RST}",
-                    w,
-                    c
+                    w, c
                 ),
                 None => format!("{DIM}power —{RST}"),
             };
-            l.push(two(&format!("  {DIM}GPU{RST}      {name}"), &pw));
+            l.push(two(
+                &format!("  {DIM}GPU{RST}      {name}"),
+                &pw,
+                w,
+            ));
             match s.vram {
                 Some((u, t)) => {
                     let frac = u / t;
                     l.push(two(
                         &format!(
                             "  {DIM}VRAM{RST}     {} {:.1}/{:.1} GiB",
-                            bar(frac, 20),
+                            bar(frac, (w / 5).clamp(16, 64)),
                             u,
                             t
                         ),
@@ -647,6 +695,7 @@ fn draw(
                                 None => "busy —".into(),
                             }
                         ),
+                        w,
                     ));
                 }
                 None => l.push(format!("  {DIM}VRAM{RST}     —")),
@@ -667,27 +716,47 @@ fn draw(
                 card.push_str(&format!(" {DIM}· {m} MHz{RST}"));
             }
             l.push(card);
-            if graphs {
-                let busy: Vec<u64> = busy_hist.iter().map(|&b| b as u64).collect();
-                let cap = s.power.map(|(_, c)| c as u64).unwrap_or(400);
-                let p: Vec<u64> = power_hist.iter().map(|&w| w as u64).collect();
-                let last_busy = busy.last().copied().unwrap_or(0);
-                l.push(format!(
-                    "  {DIM}LOAD{RST}     {} {DIM}{last_busy} % · 12 s{RST}",
-                    spark(&busy, 100)
-                ));
-                if !p.is_empty() {
-                    let last_p = *p.last().unwrap_or(&0);
-                    l.push(format!(
-                        "  {DIM}POWER{RST}    {} {DIM}{last_p} W{RST}",
-                        spark(&p, cap)
-                    ));
-                }
-            }
         }
         None => l.push(format!("  {DIM}GPU{RST}      no amdgpu card found")),
     }
-    l.push(top("╰", "╯"));
+    // the history windows: GPU busy %, card power, decode rate — each a label row plus whatever
+    // height the terminal has left after the frame (three charts share it, capped at 10 rows);
+    // the panels opened below reserve their header rows, so they are never clipped away
+    if graphs {
+        let chart_w = w.saturating_sub(2).max(1);
+        let secs = chart_w as f64 / 5.0; // the histories sample ~5 Hz
+        let rate: Vec<f64> = rate_chart.iter().copied().collect();
+        let n = 2 + usize::from(!power_hist.is_empty()); // busy + rate, power when it exists
+        let reserve = usize::from(debug) * 3 + usize::from(help) * 9;
+        let h = ((rows.saturating_sub(14 + reserve) / n).saturating_sub(1)).clamp(1, 10);
+        l.push(top("├", "┤", w));
+        if gpu.is_some() {
+            let busy: Vec<f64> = busy_hist.iter().map(|&b| b as f64).collect();
+            let last = busy.last().copied().unwrap_or(0.0);
+            l.push(format!(
+                "  {DIM}GPU LOAD{RST}    busy % — now {last:.0} % · window {:.0} s",
+                secs
+            ));
+            l.extend(area(&busy, 100.0, h, CYAN, chart_w));
+        }
+        if !power_hist.is_empty() {
+            let cap = gpu.and_then(|s| s.power.map(|(_, c)| c)).unwrap_or(400.0);
+            let p: Vec<f64> = power_hist.iter().map(|&w| w as f64).collect();
+            let last = p.last().copied().unwrap_or(0.0);
+            l.push(format!(
+                "  {DIM}CARD POWER{RST}  watts — now {last:.0} W / cap {cap:.0} W · window {:.0} s",
+                secs
+            ));
+            l.extend(area(&p, cap, h, MAG, chart_w));
+        }
+        let peak = rate.iter().cloned().fold(0.0f64, f64::max);
+        l.push(format!(
+            "  {DIM}DECODE RATE{RST} tok/s — now {live:.0} · peak {peak:.0} · window {:.0} s",
+            secs
+        ));
+        l.extend(area(&rate, (peak * 1.15).max(50.0), h, rate_color(live), chart_w));
+    }
+    l.push(top("╰", "╯", w));
     let key = |on: bool, k: &str, label: &str| {
         if on {
             format!("{MAG}{BOLD}[{k}]{RST} {label}")
@@ -696,15 +765,16 @@ fn draw(
         }
     };
     l.push(format!(
-        "  {}   {}   {}   {}   {}",
+        "  {}   {}   {}   {}   {}   {DIM}[+ - 0]{RST} zoom {:.0} %",
         key(debug, "d", "debug"),
         key(graphs, "g", "graphs"),
         key(help, "h", "help"),
         key(false, "q", "hide"),
         key(false, "x", "stop"),
+        zoom * 100.0,
     ));
     if debug {
-        l.push(top("├", "┤"));
+        l.push(top("├", "┤", w));
         l.push(format!("  {MAG}{BOLD}DEBUG{RST}"));
         match &snap.last_request {
             Some(g) => {
@@ -743,16 +813,19 @@ fn draw(
         }
     }
     if help {
-        l.push(top("├", "┤"));
+        l.push(top("├", "┤", w));
         l.push(format!("  {MAG}{BOLD}HELP{RST}"));
         l.push(format!("  {DIM}d{RST}  debug panel — the load-time memory report, the last request, events"));
-        l.push(format!("  {DIM}g{RST}  GPU load / power history (12 s)"));
+        l.push(format!("  {DIM}g{RST}  the history windows — GPU load, card power, decode rate"));
         l.push(format!("  {DIM}h{RST}  this help"));
         l.push(format!("  {DIM}q{RST}  hide / show the HUD (the server keeps running)"));
         l.push(format!("  {DIM}x{RST}  stop the server (graceful; Ctrl-C too)"));
+        l.push(format!("  {DIM}+ - 0{RST} scale the frame to the terminal's width (0 fills it)"));
         l.push(format!("  {DIM}speed colours: ≥ 300 green · ≥ 150 yellow · below cyan{RST}"));
     }
-    let mut buf = String::with_capacity(4096);
+    // a small terminal clips the panels rather than scrolling them away
+    l.truncate(rows.max(1));
+    let mut buf = String::with_capacity(8192);
     for (i, line) in l.iter().enumerate() {
         buf.push_str("\x1b[");
         buf.push_str(&(i + 1).to_string());
