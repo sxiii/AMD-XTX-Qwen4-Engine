@@ -13,6 +13,8 @@ tools/tensor-dump/tensor-dump-vk
 bench/results/*/sel-*.bin
 # the run's own data files (bench-endpoint JSONL rows): local only, their metadata is tracked
 bench/results/*/*.jsonl
+# bench-endpoint runs written to the repo root (README's --out example): data files, local only
+/bench-local-*.jsonl
 # RGP captures of tools/console-exp-trace.sh (TODO F24): 16-43 MB each; their *.walk.txt is tracked
 bench/results/*/*.rgp
 # Claude Code worktrees and scratch
