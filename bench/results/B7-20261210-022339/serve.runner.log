@@ -1,0 +1,1 @@
+bench-endpoint: workload "copy": none of /home/sn/ai-models/AMD-XTX-Qwen4-Engine/crates/benchrun/../../bench/workloads/copy.json, /home/sn/ai-models/AMD-XTX-Qwen4-Engine/crates/benchrun/../../bench/workloads/copy.txt, ~/Tiel/prompts/copy.txt

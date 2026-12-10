@@ -1,6 +1,6 @@
-//! Endpoint benchmark runner (TODO B1; replaces `~/Tiel/bench_request.py` + its shell loop): the request
-//! shape of `bench/PROTOCOL.md` against any OpenAI endpoint (the engine, llama-swap, llama-server),
-//! results as JSONL with the environment block of [`benchrun`].
+//! Endpoint benchmark runner (TODO B1; replaces `~/Tiel/bench_request.py` + its shell loop):
+//! the request shape of `bench/PROTOCOL.md` against any OpenAI endpoint (the engine,
+//! llama-swap, llama-server), results as JSONL with the environment block of [`benchrun`].
 //!
 //!   cargo run -p benchrun --release --bin bench-endpoint -- [--url http://127.0.0.1:8080]
 //!       [--model amd-engine] [--prompts copy,long,reason] [--seeds 5] [--n 512] [--temp 1.0]
@@ -8,14 +8,18 @@
 //!       [--expect-prompt-tokens 1307,19505,407] [--warm]
 //!       [--two-turn [--n1 8192] [--tool-result FILE] [--followup TEXT]]
 //!
-//! `--two-turn` (TODO B7): per seed a cold turn 1 with `--n1` tokens of room, then turn 2 on the warm
-//! prefix (`two_turn.rs`); both turns are reported apart. `--expect-prompt-tokens` checks turn 1.
-//! `--warm` (TODO M2): `cache_prompt: true`, so every seed after a workload's first reuses the prompt and
-//! the run is nearly all decode; `--expect-prompt-tokens` then checks cached + new tokens.
+//! `--two-turn` (TODO B7): per seed a cold turn 1 with `--n1` tokens of room,
+//! then turn 2 on the warm prefix (`two_turn.rs`); both turns are reported apart.
+//! `--expect-prompt-tokens` checks turn 1.
 //!
-//! See `bench/PROTOCOL.md` for request settings and `bench/workloads/README.md` for prompt lookup.
-//! The first JSONL line captures the server config from `/v1/models` and hashes every workload.
-//! The closing line summarizes prefill, committed decode, and the server's round latency.
+//! `--warm` (TODO M2): `cache_prompt: true`, so every seed after a workload's
+//! first reuses the prompt and the run is nearly all decode; `--expect-prompt-tokens`
+//! then checks cached + new tokens.
+//!
+//! See `bench/PROTOCOL.md` for request settings and `bench/workloads/README.md`
+//! for prompt lookup. The first JSONL line captures the server config from
+//! `/v1/models` and hashes every workload. The closing line summarizes prefill,
+//! committed decode, and the server's round latency.
 
 mod acc;
 mod two_turn;
@@ -76,6 +80,7 @@ pub struct Workload {
 fn workload(name: &str) -> Workload {
     let home = std::path::PathBuf::from(std::env::var("HOME").unwrap());
     let own = repo().join("bench/workloads");
+
     for path in [
         own.join(format!("{name}.json")),
         own.join(format!("{name}.txt")),
@@ -84,22 +89,27 @@ fn workload(name: &str) -> Workload {
         let Ok(text) = std::fs::read_to_string(&path) else {
             continue;
         };
+
         let body = if path.extension().is_some_and(|e| e == "json") {
             let v: Value = serde_json::from_str(&text)
                 .unwrap_or_else(|e| die(format!("{}: {e}", path.display())));
+
             if !v["messages"].is_array() {
                 die(format!("{}: no `messages` array", path.display()));
             }
+
             v
         } else {
             Value::String(text)
         };
+
         return Workload {
             name: name.to_string(),
             path: std::fs::canonicalize(&path).unwrap_or(path),
             body,
         };
     }
+
     die(format!(
         "workload {name:?}: none of {0}/{name}.json, {0}/{name}.txt, ~/Tiel/prompts/{name}.txt",
         own.display()
@@ -108,6 +118,7 @@ fn workload(name: &str) -> Workload {
 
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
+
     const VALUES: [&str; 12] = [
         "--url",
         "--model",
@@ -122,7 +133,9 @@ fn main() {
         "--tool-result",
         "--followup",
     ];
+
     const FLAGS: [&str; 3] = ["--no-warmup", "--two-turn", "--warm"];
+
     let mut i = 0;
     while i < a.len() {
         if VALUES.contains(&a[i].as_str()) && i + 1 < a.len() {
@@ -138,18 +151,23 @@ fn main() {
             ));
         }
     }
+
     let arg = |k: &str, d: &str| {
         a.iter()
             .position(|x| x == k)
             .map_or(d.to_string(), |i| a[i + 1].clone())
     };
+
     let url = arg("--url", "http://127.0.0.1:8080");
     let url = url.trim_end_matches('/').to_string();
+
     let model = arg("--model", "amd-engine");
+
     let prompts: Vec<String> = arg("--prompts", "copy,long,reason")
         .split(',')
         .map(String::from)
         .collect();
+
     let expected = a
         .iter()
         .position(|x| x == "--expect-prompt-tokens")
@@ -163,22 +181,29 @@ fn main() {
                         .unwrap_or_else(|| die(format!("invalid expected prompt count {s:?}")))
                 })
                 .collect();
+
             if counts.len() != prompts.len() {
                 die("provide one expected token count per prompt".into());
             }
+
             counts
         });
+
     let seeds: u32 = arg("--seeds", "5")
         .parse()
         .unwrap_or_else(|_| die("--seeds: a number".into()));
+
     let n: u32 = arg("--n", "512")
         .parse()
         .unwrap_or_else(|_| die("--n: a number".into()));
+
     let temp: f64 = arg("--temp", "1.0")
         .parse()
         .unwrap_or_else(|_| die("--temp: a number".into()));
+
     let warmup = !a.iter().any(|x| x == "--no-warmup");
     let reuse = a.iter().any(|x| x == "--warm");
+
     let two = a.iter().any(|x| x == "--two-turn").then(|| two_turn::Opts {
         n1: arg("--n1", "8192")
             .parse()
@@ -196,24 +221,39 @@ fn main() {
             "Thanks. Explain the most important step of your answer again in two sentences.",
         ),
     });
+
     let out = arg(
         "--out",
         &repo()
             .join(format!("bench/results/endpoint-{}.jsonl", stamp()))
             .to_string_lossy(),
     );
+
     let works: Vec<Workload> = prompts.iter().map(|p| workload(p)).collect();
-    let warm = workload("novel");
+
+    // FIX: do not load the developer-local "novel.txt" when --no-warmup is set.
+    // Previously workload("novel") was called unconditionally, even though the
+    // warm-up HTTP request itself was disabled.
+    let warm = if warmup {
+        Some(workload("novel"))
+    } else {
+        None
+    };
 
     let body = |w: &Workload, n: u32, seed: u32, cache: bool| {
         let mut b = match &w.body {
-            Value::String(prompt) => json!({"messages": [{"role": "user", "content": prompt}]}),
+            Value::String(prompt) => {
+                json!({"messages": [{"role": "user", "content": prompt}]})
+            }
             req => req.clone(),
         };
+
         let o = b.as_object_mut().unwrap();
+
         for k in ["_workload", "stream", "stream_options"] {
             o.remove(k);
         }
+
         for (k, v) in [
             ("model", json!(model)),
             ("max_tokens", json!(n)),
@@ -225,10 +265,13 @@ fn main() {
         ] {
             o.insert(k.into(), v);
         }
+
         b
     };
+
     let post = |b: &Value| -> Result<(Value, f64), String> {
         let t0 = Instant::now();
+
         let mut r = ureq::post(format!("{url}/v1/chat/completions"))
             .config()
             .timeout_global(Some(Duration::from_secs(900)))
@@ -236,17 +279,24 @@ fn main() {
             .build()
             .send_json(b)
             .map_err(|e| e.to_string())?;
+
         let status = r.status();
         let v: Value = r.body_mut().read_json().map_err(|e| e.to_string())?;
+
         if !status.is_success() {
             return Err(format!("HTTP {status}: {v}"));
         }
+
         Ok((v, t0.elapsed().as_secs_f64()))
     };
 
     let gpu_before = benchrun::gpu_now();
-    let warmup_result = warmup.then(|| post(&body(&warm, 64, 1, false)));
-    // after the warm-up: the engine loads its model on the first request, so its config is now known
+
+    // FIX: warm-up request is only constructed when the warm-up workload exists.
+    let warmup_result = warm.as_ref().map(|w| post(&body(w, 64, 1, false)));
+
+    // After the warm-up: the engine loads its model on the first request,
+    // so its config is now known.
     let run = json!({
         "runner": "bench-endpoint",
         "label": a.iter().position(|x| x == "--label").map(|i| a[i + 1].clone()),
@@ -264,19 +314,27 @@ fn main() {
         })).collect::<Vec<_>>(),
         "seeds": (1..=seeds).collect::<Vec<_>>(),
         "n": n,
-        "sampling": {"temperature": temp, "top_p": 0.95, "top_k": 20, "cache_prompt": two.is_some() || reuse},
+        "sampling": {
+            "temperature": temp,
+            "top_p": 0.95,
+            "top_k": 20,
+            "cache_prompt": two.is_some() || reuse
+        },
         "two_turn": two.as_ref().map(|o| json!({
             "n1": o.n1,
             "tool_result_bytes": o.tool_result.len(),
             "followup": o.followup,
         })),
-        "warmup": warmup.then_some("novel.txt, 64 tokens, seed 1"),
-        // the block's own `gpu` is read after the warm-up, i.e. with the engine loaded
+        "warmup": warm.as_ref().map(|_| "novel.txt, 64 tokens, seed 1"),
+        // The block's own `gpu` is read after the warm-up, i.e. with the engine loaded.
         "gpu_before_warmup": gpu_before,
     });
+
     let model_path = std::env::var_os("AMD_ENGINE_MODEL").map_or_else(default_model, Into::into);
+
     let mut j =
         Jsonl::create(&out, &model_path, run).unwrap_or_else(|e| die(format!("{out}: {e}")));
+
     match warmup_result {
         Some(Ok((_, s))) => eprintln!("warm-up: {s:.2} s"),
         Some(Err(error)) => {
@@ -287,15 +345,20 @@ fn main() {
     }
 
     let mut summary = Vec::new();
+
     for (i, w) in works.iter().enumerate() {
         let name = &w.name;
+
         if let Some(o) = &two {
             let mut rows = Vec::new();
             let expect = expected.as_ref().map(|e| e[i]);
+
             let r = two_turn::run(w, seeds, o, expect, &body, &post, &mut |v| rows.push(v));
+
             for v in rows {
                 j.row(v).unwrap();
             }
+
             match r {
                 Ok(acc) => summary.extend(acc.iter().map(Acc::summary)),
                 Err(e) => {
@@ -304,27 +367,40 @@ fn main() {
                     die(e);
                 }
             }
+
             continue;
         }
+
         let mut acc = Acc::new(name, None);
+
         for seed in 1..=seeds {
             let (v, wall) = match post(&body(w, n, seed, reuse)) {
                 Ok(r) => r,
                 Err(e) => {
-                    j.row(json!({"prompt": name, "seed": seed, "error": e, "gpu": gpu_now()}))
-                        .unwrap();
+                    j.row(json!({
+                        "prompt": name,
+                        "seed": seed,
+                        "error": e,
+                        "gpu": gpu_now()
+                    }))
+                    .unwrap();
+
                     j.end(json!({"error": e, "stage": "request"})).unwrap();
                     die(format!("{name} seed {seed}: {e}"));
                 }
             };
+
             j.row(acc.add(seed, &v, wall)).unwrap();
+
             let t = &v["timings"];
             let (new, cached) = (t["prompt_n"].as_u64(), t["cache_n"].as_u64());
+
             let counted = if reuse {
                 new.zip(cached).map(|(n, c)| n + c)
             } else {
                 new.filter(|_| cached == Some(0))
             };
+
             if let Some(expected) = &expected
                 && counted != Some(expected[i])
             {
@@ -335,13 +411,17 @@ fn main() {
                     t["prompt_n"],
                     t["cache_n"]
                 );
+
                 j.end(json!({"error": error})).unwrap();
                 die(error);
             }
         }
+
         summary.push(acc.summary());
     }
+
     acc::print(&summary, seeds);
+
     let path = j.end(json!({"summary": summary})).unwrap();
     eprintln!("wrote {}", path.display());
 }
