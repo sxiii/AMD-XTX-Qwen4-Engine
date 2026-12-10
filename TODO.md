@@ -754,8 +754,8 @@ a single round; old 6.6). Do not rebuild it; the per-round signal is the top-2 m
   `llm up`. Read the per-dispatch labels and the family ablation at both depths: the
   410 → 19,715 growth on one text is the depth effect (attention / indexer / K/V reads),
   reason's own row the text effect; whichever family differs is the stage to take. Wall
-  numbers are cleanest after the F22 dumps finish (their CPU load inflates host walls,
-  not the GPU spans).
+  numbers are clean: the F22 dumps finished 2026-12-10 (their CPU load would have
+  inflated host walls, not the GPU spans).
 
 ## C — CPU suffix drafter (guide p. 5, P0) — nothing of it exists
 
