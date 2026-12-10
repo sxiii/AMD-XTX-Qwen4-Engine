@@ -1,4 +1,5 @@
 # AMD-Engine
+<img width="1280" height="634" alt="image" src="https://github.com/user-attachments/assets/801551e5-b1af-44bf-b452-179df4f3d4b0" />
 
 Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first try (no joke). 
 
