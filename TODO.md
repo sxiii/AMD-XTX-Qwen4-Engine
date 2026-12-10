@@ -271,10 +271,17 @@ measurement decides.
   (`KV_SLOTS` at a fixed ring), DC2's slot promotions on agent text, T3b's `simulate.py` on DC1's decode
   selections at 200K / 246K for 4,096 / 8,192 slots (8,192 does not fit beside the desktop). Bar: promote +
   slot reads ≥ 5 % of a round at 246K, or 8,192 slots halve the misses.
-- [ ] DC8 **Form flips on the critical path.** Crossing 104,448, and back at ≤ 100,352, runs `rerecord_all`
+- [x] DC8 **Form flips on the critical path.** Crossing 104,448, and back at ≤ 100,352, runs `rerecord_all`
   inside `tier_before` (`decode/tier.rs:185-190`) with an eager plain-step re-record; a cut back across the
   band (restore, compaction) flips twice in one request; a handed park / unpark re-records too. Untimed.
   Bar: ≥ 20 ms per flip (DC2's flip timings) → re-record lazily, wider hysteresis.
+  Ticked with DC2's run (`DC2-20261211-001531`): 9 turns flip, each exactly once, flip_ms 0.2–0.7 (max
+  0.7 at prompt 107,562); the compaction at 222,051 flips once going back across the band, not twice,
+  flip_ms 0.3; the regrow re-cross at prompt 108,011 flips once, flip_ms 0.3 — all an order of magnitude
+  under the 20 ms bar, so no lazy re-record and no wider hysteresis. The handed park / unpark re-record
+  rides in `swap_ms`: the first handover of block A's 256K live sequence costs 823.5 ms (the host-block
+  allocation; T5 estimated 0.5 s), every later park / unpark 24.5–35.6 ms with up to 21 checkpoints
+  (ckpt_ms up to 105.8); `pre_ms.resume` peaks at 837.0 ms on that same first handover.
 - [ ] DC9 **Checkpoints: few restore points near the end, none at the header.** Prompt every 2,048 tokens,
   prompt end, generation every 256; 24 slots × 66 MB; eviction joins the two smallest gaps and protects only
   this request's pin and the newest (`spec/session.rs:170-186`) — a reply's checkpoints push out prompt
@@ -286,16 +293,28 @@ measurement decides.
   30,438 tokens in 7.4 s, ≈ 7K of them avoidable (the next request's restart at 6,144 was Qwen Code
   rewriting its first user message). Test: DC2 (C), (D), resume points against `ckpt_sim.py`. Bar: ≥ 4K extra
   tokens in a case agents hit → keep a checkpoint at the end of the system message and the previous pins.
-- [ ] DC10 **Shelf / park.** One shelf place for a sequence longer than the ring; its first handover allocates
+- [x] DC10 **Shelf / park.** One shelf place for a sequence longer than the ring; its first handover allocates
   2.9 GiB of host blocks (0.5 s, T5); every `cache_prompt: false` request — all bench tools — parks prompts and
   can push a live agent sequence off; a failed park loses the sequence (`spec/resume.rs:74-75`). Bar (DC2 C, D):
   a park that drops a sequence or costs ≥ 0.2 s after the first → keep the spare blocks; benchmarks never
   against the serving instance (route rule).
-- [ ] DC11 **O(prompt) host work before every first token.** `shortlist_add` loops over the whole prompt, not
+  Ticked with DC2's run: 9 turns park, none dropped (`parked` true on all 9). The first handover — block
+  A's 256K live sequence going to host when block B starts — costs 823.5 ms, the one-time host-block
+  allocation (T5 estimated 0.5 s). Every park after it costs 24.5–35.6 ms, an order of magnitude under the
+  0.2 s bar; park+unpark combinations (branching off a parked sequence) land at 26.6–35.6 ms even with 21
+  checkpoints to copy (ckpt_ms 105.8). No spare blocks needed.
+- [x] DC11 **O(prompt) host work before every first token.** `shortlist_add` loops over the whole prompt, not
   the new tokens, with a linear `dirty.contains` over ≤ 8,192 slots and BAR writes (`spec/generate.rs:42-45`,
   `decode/shortlist.rs:88-113`); the suffix index is rebuilt over the whole prompt and joined before the first
   round (*est.* ≈ 28 ms at 250K). Records hint ≤ 7 ms at 128K. Bar: `pre_ms` or the TTFT floor a(D) (DC2)
   ≥ 10 ms at 250K → only the new tokens, an incremental index.
+  Bar met on DC2's run: the TTFT floor a(241K) = 34.4 ms ≥ 10 ms. The host phases themselves are small:
+  `pre_ms.shortlist` peaks at 0.654 ms on the 256,389-token turn (~2.5 ns/token, ≈ 0.7 ms at 250K), the
+  suffix-index join at 0.01–0.08 ms — the build (*est.* ≈ 28 ms at 250K) runs beside the chunk prefill and
+  is finished by the join. Fixed in 23b319a: the loop now covers `prompt[start..]` only, so a resumed
+  request pays O(prompt_n) instead of O(prompt) — a 245K resume with ~5K new tokens drops ~245K
+  `shortlist_add` calls. The rest of the ~34 ms floor is GPU-side (chunk submission and the first round),
+  DC3 / DC4 territory.
 - [ ] DC12 **`Fence fallback timer expired on ring comp_1.x`** during deep prefills: the tool-calling set's
   60K case in both runs (20:14:46, 20:26:40, G1) and G2c's coding session (21:14:48, `G2c-20261209/kernel.log`);
   each can be a ≤ 0.5 s stall, never matched to a submission. Test: DC1 / DC2 trace stamps against
