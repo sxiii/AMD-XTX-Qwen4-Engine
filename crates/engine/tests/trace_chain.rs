@@ -276,3 +276,163 @@ fn mvr_chain() {
     st.destroy(&g);
     mv.destroy(&g);
 }
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ChunkArgs {
+    s: u64,
+    qkv: u64,
+    ba: u64,
+    dt_bias: u64,
+    a: u64,
+    o: u64,
+    scr: u64,
+    n: u32,
+    ba_stride: u32,
+    n_all: u32,
+    pad: u32,
+}
+unsafe impl Args for ChunkArgs {}
+
+/// TODO F21: the GDN delta rule in chunks of 64 tokens on matrix products (`xp_gdn_chunk.comp`, f16
+/// operands) against the sequential kernel (`pf_gdn_delta`), on the same synthetic chunk and the same
+/// non-zero state: outputs and final state compared (the chunked form is another number format: its
+/// distance is printed and bounded, not zero), then both timed. `GDN_TOKENS=2048`, `GDN_LIVE` = tokens
+/// that advance the state (default all), `GDN_A` = strength of the decay.
+#[test]
+#[ignore = "needs the GPU"]
+fn gdn_chunk_chain() {
+    let t = env_u32("GDN_TOKENS", 2048) as u64;
+    assert_eq!(t % 64, 0);
+    let live = env_u32("GDN_LIVE", t as u32);
+    let ns = t / 64;
+    let g = Gpu::new().unwrap();
+    let seq = g.kernel("pf_gdn_delta", kernels::PF_GDN_DELTA, 32, &[]).unwrap();
+    let ck: Vec<gpu::Kernel> = (0..4)
+        .map(|st| g.kernel("xp_gdn_chunk", kernels::XP_GDN_CHUNK, 32, &[st]).unwrap())
+        .collect();
+    let mut st = Staging::new(&g, 64 << 20).unwrap();
+    let scr_bytes = ns * 2_883_584 + 1_048_576;
+    // state (two copies), qkv, ba, dt_bias, a, o (two), scratch
+    let sizes = [32 * 128 * 128 * 4, 32 * 128 * 128 * 4, t * 8192 * 4, t * 64 * 4, 256, 256, t * 4096 * 4, t * 4096 * 4, scr_bytes];
+    let bufs: Vec<_> = sizes
+        .iter()
+        .map(|&n| g.buffer(Heap::Device, n.next_multiple_of(256)).unwrap())
+        .collect();
+    let put = |st: &mut Staging, b: &gpu::Buffer, data: &[u8]| {
+        for (j, piece) in data.chunks(32 << 20).enumerate() {
+            st.upload(&g, b, (j as u64) << 25, piece).unwrap();
+            st.flush(&g).unwrap();
+        }
+    };
+    // keys and queries of about unit length over 128, small values, a state that is not zero
+    let s0 = noise(32 * 128 * 128, 3, 0.1, 0.0);
+    put(&mut st, &bufs[0], &s0);
+    put(&mut st, &bufs[1], &s0);
+    put(&mut st, &bufs[2], &noise((t * 8192) as usize, 12, 0.18, 0.0));
+    put(&mut st, &bufs[3], &noise((t * 64) as usize, 13, 2.0, 0.0));
+    put(&mut st, &bufs[4], &noise(64, 14, 0.5, 0.0));
+    // `GDN_A`: mean of the per-head factor a of the log decay (−0.5: a state that decays by e^-30 or so
+    // over 64 tokens; the model reaches e^-5953, where the accumulated decay is zero in any float)
+    let a_mean: f32 = std::env::var("GDN_A").map_or(-0.5, |v| v.parse().unwrap());
+    put(&mut st, &bufs[5], &noise(64, 15, 0.2, a_mean));
+    let sargs = DeltaArgs {
+        s: bufs[0].addr,
+        qkv: bufs[2].addr,
+        ba: bufs[3].addr,
+        dt_bias: bufs[4].addr,
+        a: bufs[5].addr,
+        o: bufs[6].addr,
+        n: live,
+        ba_stride: 64,
+        n_all: t as u32,
+        pad: 0,
+    };
+    let cargs = ChunkArgs {
+        s: bufs[1].addr,
+        qkv: bufs[2].addr,
+        ba: bufs[3].addr,
+        dt_bias: bufs[4].addr,
+        a: bufs[5].addr,
+        o: bufs[7].addr,
+        scr: bufs[8].addr,
+        n: live,
+        ba_stride: 64,
+        n_all: t as u32,
+        pad: 0,
+    };
+    let chunked = |r: &mut gpu::Recorder<'_>| {
+        for (stage, grid) in [[128, 1, 1], [16, ns as u32, 1], [32, ns as u32, 1], [2, 32, 1]].into_iter().enumerate() {
+            r.dispatch(&ck[stage], grid, &cargs);
+            r.barrier();
+        }
+    };
+    g.once(|r| {
+        r.fill(&bufs[6], 0, bufs[6].size, 0x7fc0_0000);
+        r.fill(&bufs[7], 0, bufs[7].size, 0x7fc0_0000);
+        r.barrier();
+        r.dispatch(&seq, [4, 32, 1], &sargs);
+        chunked(r);
+    })
+    .unwrap();
+    let read = |b: &gpu::Buffer, n: u64| -> Vec<f32> {
+        let mut raw = vec![0u8; (n * 4) as usize];
+        g.download(b, 0, &mut raw).unwrap();
+        raw.chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect()
+    };
+    let rel = |a: &[f32], b: &[f32]| {
+        let (mut d, mut n) = (0f64, 0f64);
+        for (x, y) in a.iter().zip(b) {
+            d += (*x as f64 - *y as f64).powi(2);
+            n += (*y as f64).powi(2);
+        }
+        (d / n).sqrt()
+    };
+    let (os, oc) = (read(&bufs[6], t * 4096), read(&bufs[7], t * 4096));
+    let (ss, sc) = (read(&bufs[0], 32 * 128 * 128), read(&bufs[1], 32 * 128 * 128));
+    assert!(oc.iter().chain(&sc).all(|v| v.is_finite()), "the chunked form wrote something that is not a number");
+    let lo = (live as usize) * 4096;
+    let (eo, es) = (rel(&oc[..lo], &os[..lo]), rel(&sc, &ss));
+    // per sub-chunk of 64 tokens: where an error would enter
+    let per: Vec<String> = (0..ns.min(4) as usize)
+        .map(|c| format!("{:.1e}", rel(&oc[c * 64 * 4096..(c + 1) * 64 * 4096], &os[c * 64 * 4096..(c + 1) * 64 * 4096])))
+        .collect();
+    println!(
+        "gdn_chunk: {t} tokens ({live} live), a = {a_mean}: chunked against sequential, relative L2: outputs {eo:.2e} (first chunks {}), final state {es:.2e}; padding outputs zero: {}",
+        per.join(" "),
+        oc[lo..].iter().all(|v| *v == 0.0)
+    );
+    assert!(eo < 5e-3 && es < 5e-3, "outputs {eo:e}, state {es:e}");
+    let time = |f: &dyn Fn(&mut gpu::Recorder<'_>)| {
+        let mut r = g.record(true).unwrap();
+        f(&mut r);
+        let c = r.finish().unwrap();
+        median(&g, &c, 1.0)
+    };
+    let (sm, s_min) = time(&|r| {
+        r.dispatch(&seq, [4, 32, 1], &sargs);
+        r.barrier();
+    });
+    let (cm, c_min) = time(&chunked);
+    println!(
+        "gdn_chunk: sequential median {sm:.0} us (min {s_min:.0}), chunked {cm:.0} us (min {c_min:.0}) per layer = {:.1} against {:.1} ms per prefill chunk of 30 layers",
+        cm * 30.0 / 1e3,
+        sm * 30.0 / 1e3
+    );
+    // the stages of the chunked form, each alone
+    for (stage, grid) in [[128, 1, 1], [16, ns as u32, 1], [32, ns as u32, 1], [2, 32, 1]].into_iter().enumerate() {
+        let (m, _) = time(&|r| {
+            r.dispatch(&ck[stage], grid, &cargs);
+            r.barrier();
+        });
+        println!("gdn_chunk:   stage {stage}: {m:.0} us");
+    }
+    for b in bufs {
+        g.free(b);
+    }
+    st.destroy(&g);
+    g.destroy_kernel(seq);
+    for k in ck {
+        g.destroy_kernel(k);
+    }
+}
