@@ -192,7 +192,7 @@ fn footprint_one() {
     let Ok(cfg) = std::env::var("MEM_CONFIG") else {
         return;
     };
-    let mp = Path::new(env!("HOME")).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
     let m = gguf::Model::open(&mp).unwrap();
     let g = Gpu::new().unwrap();
     let gtt0 = gtt_used();

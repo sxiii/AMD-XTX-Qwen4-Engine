@@ -26,7 +26,7 @@
 //! heap, after the model is loaded, has more than MIB free (at least 256); the rest is copied from host
 //! memory for every image that is encoded. A value above the free heap keeps all of them in host memory.
 //!
-//! The model (`AMD_ENGINE_MODEL`, default the GGUF in `~/Downloads`) is opened at start for the
+//! The model (`AMD_ENGINE_MODEL`, default the GGUF in `~/ai-models/qwen4/UD-IQ4_XS`) is opened at start for the
 //! tokenizer and the chat template; it is loaded into VRAM by the first chat request, and only if the
 //! card has room (the same budget check as every engine run). Nothing touches the GPU before that.
 
@@ -36,7 +36,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-const DEFAULT_MODEL: &str = "Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf";
+const DEFAULT_MODEL: &str = "ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf";
 
 fn die(msg: String) -> ! {
     eprintln!("amd-engine-server: {msg}");

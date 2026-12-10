@@ -5,7 +5,7 @@
 //!   cargo run -p benchrun --release --bin bench-endpoint -- [--url http://127.0.0.1:8080]
 //!       [--model amd-engine] [--prompts copy,long,reason] [--seeds 5] [--n 512] [--temp 1.0]
 //!       [--no-warmup] [--label TEXT] [--out bench/results/endpoint-STAMP.jsonl]
-//!       [--expect-prompt-tokens 1307,19505,407] [--warm]
+//!       [--expect-prompt-tokens 1328,20043,410] [--warm]
 //!       [--two-turn [--n1 8192] [--tool-result FILE] [--followup TEXT]]
 //!
 //! `--two-turn` (TODO B7): per seed a cold turn 1 with `--n1` tokens of room,
@@ -77,7 +77,7 @@ pub struct Workload {
     pub body: Value,
 }
 
-fn workload(name: &str) -> Workload {
+fn workload_opt(name: &str) -> Option<Workload> {
     let home = std::path::PathBuf::from(std::env::var("HOME").unwrap());
     let own = repo().join("bench/workloads");
 
@@ -103,17 +103,20 @@ fn workload(name: &str) -> Workload {
             Value::String(text)
         };
 
-        return Workload {
+        return Some(Workload {
             name: name.to_string(),
             path: std::fs::canonicalize(&path).unwrap_or(path),
             body,
-        };
+        });
     }
 
-    die(format!(
-        "workload {name:?}: none of {0}/{name}.json, {0}/{name}.txt, ~/Tiel/prompts/{name}.txt",
-        own.display()
-    ))
+    None
+}
+
+fn workload(name: &str) -> Workload {
+    workload_opt(name).unwrap_or_else(|| die(format!(
+        "workload {name:?}: none of bench/workloads/{name}.json, bench/workloads/{name}.txt, ~/Tiel/prompts/{name}.txt"
+    )))
 }
 
 fn main() {
@@ -231,11 +234,16 @@ fn main() {
 
     let works: Vec<Workload> = prompts.iter().map(|p| workload(p)).collect();
 
-    // FIX: do not load the developer-local "novel.txt" when --no-warmup is set.
-    // Previously workload("novel") was called unconditionally, even though the
-    // warm-up HTTP request itself was disabled.
+    // The warm-up uses the developer-local "novel.txt" when it exists; without it the run
+    // proceeds unwarmed (the first measured request pays the page-cache warm-up).
     let warm = if warmup {
-        Some(workload("novel"))
+        match workload_opt("novel") {
+            Some(w) => Some(w),
+            None => {
+                eprintln!("note: no novel.txt workload; running without warm-up");
+                None
+            }
+        }
     } else {
         None
     };

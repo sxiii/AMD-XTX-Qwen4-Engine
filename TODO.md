@@ -331,8 +331,10 @@ Nothing below this section counts as a gain unless it is measured against B7.
   every turn. (Its provider entry's `baseUrl` beats `--openai-base-url`; a project `.qwen/settings.json`
   redirects it.) Recapture is identical apart from a workdir hash (±1 token). (b) `long128k`
   (`tools/build-long128k.py`: llama.cpp memory / KV cache / context source at 7466702 via `git show`, cut to
-  127,998 rendered tokens, 3,074 of room at 131072); 1K / 16K / 64K are `copy` 1,307, `long` 19,505
-  (instead of a new 16K file: the llama.cpp baseline has it) and `long80k` 65,291. `bench-endpoint
+  127,998 rendered tokens, 3,074 of room at 131072); 1K / 16K / 64K are `copy` 1,328, `long` 20,043
+  (the llama.cpp baseline has it) and `long80k` 65,288 — the counts are the 2026-12-10 reconstruction of the
+  lost `~/Tiel/prompts/` originals (1,307 / 19,505 / 65,291), so pre-2026-12-10 numbers are not on the same
+  tokens. `bench-endpoint
   --prompts` finds names in `bench/workloads/` (`.json` = replay with the protocol's sampling over it,
   `stream` dropped; `.txt` = one user message) before `~/Tiel/prompts/`, and records path, size and SHA-256
   of each in `run.workloads` (checked against the mock). `--test http bench_workloads`: the server takes

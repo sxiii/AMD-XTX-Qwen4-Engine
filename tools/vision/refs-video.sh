@@ -4,9 +4,9 @@
 # The frames reach mtmd through its decoder interface (vision-dump --video), not through ffmpeg.
 set -e
 cd "$(dirname "$0")/../.."
-D="$HOME/Downloads"
+D="$HOME/ai-models/qwen4/UD-IQ4_XS"
 M="$D/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
-P="$D/Qwen4-35B-A3B-mmproj-BF16.gguf"
+P="$HOME/ai-models/UD-IQ4_XS/mmproj-BF16.gguf"
 R=refs/video
 V=tools/tensor-dump/vision-dump
 python3 -I tools/vision/clips.py $R/clip

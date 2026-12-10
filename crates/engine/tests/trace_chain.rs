@@ -138,7 +138,7 @@ fn mvr_chain() {
         "MVR_ROLE = {role}"
     );
     let m = Model::open(
-        Path::new(env!("HOME")).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"),
+        Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"),
     )
     .unwrap();
     let g = Gpu::new().unwrap();

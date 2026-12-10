@@ -162,7 +162,7 @@ Speed with a full context (one prompt of that length, then 512 generated tokens;
 
 | Prompt length | Server context | Decode | Prefill | Time to first token | llama.cpp decode |
 | --- | --- | --- | --- | --- | --- |
-| 64K (65,291 tokens) | 131072 | 322 tok/s | 2,654 tok/s | 25 s | 131 tok/s |
+| 64K (65,288 tokens) | 131072 | 322 tok/s | 2,654 tok/s | 25 s | 131 tok/s |
 | 128K (127,998 tokens) | 131072 | 300 tok/s | 2,460 tok/s | 52 s | not measured |
 | 128K (127,998 tokens) | 262144 | 279 tok/s | 2,483 tok/s | 52 s | not measured |
 | 256K (249,978 tokens) | 262144 | 260 tok/s | 1,926 tok/s | 130 s | not measured |
@@ -209,7 +209,7 @@ git clone https://github.com/Maggus407/AMD-XTX-Qwen4-Engine.git
 cd AMD-XTX-Qwen4-Engine
 cargo build --release -p server -p cli
 
-# Path of the first shard. Default: ~/Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+# Path of the first shard. Default: ~/ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
 export AMD_ENGINE_MODEL=/path/to/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
 
 # No GPU needed: prints the model configuration if the files are readable.

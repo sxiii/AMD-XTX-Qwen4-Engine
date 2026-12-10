@@ -8,7 +8,7 @@ use std::path::Path;
 
 #[test]
 fn batch_equals_incremental_and_chunked() {
-    let mp = Path::new(env!("HOME")).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
     if !mp.exists() {
         return eprintln!("model absent, skipped");
     }

@@ -33,9 +33,9 @@ restore_level() {
         systemctl stop amdgpu-perf-high.service || true
     fi
 }
-D=$HOME/Downloads
+D=$HOME/ai-models/qwen4/UD-IQ4_XS
 export AMD_ENGINE_MODEL=${AMD_ENGINE_MODEL:-$D/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf}
-MMPROJ=$D/Qwen4-35B-A3B-mmproj-BF16.gguf
+MMPROJ=$HOME/ai-models/UD-IQ4_XS/mmproj-BF16.gguf
 unset PF_MAX_TOK PF_F16 PF_EXACT PF_ATTN_WMMA PF_MOE_MV
 unset PF_DENSE_CORRECTION PF_EXPERT_CORRECTION PF_MTP_BATCH PF_INT2 PF_INT2_OFF
 out=bench/results/V8-$(date +%Y%m%d-%H%M%S)
@@ -80,7 +80,7 @@ start_server() { # name, ctx, args
     wait_up "$out/$name.server.log" 30
 }
 text() { # name
-    "$runner" --url "$url" --prompts copy,long,reason --expect-prompt-tokens 1307,19505,407 \
+    "$runner" --url "$url" --prompts copy,long,reason --expect-prompt-tokens 1328,20043,410 \
         --label "V8 $1" --out "$out/$1.jsonl" 2>&1 | tee "$out/$1.runner.log"
 }
 images() { # name, model

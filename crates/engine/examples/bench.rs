@@ -1,6 +1,6 @@
 //! In-process benchmark runner (TODO 4.12, `bench/PROTOCOL.md` "Before the server exists").
 //!
-//! Same prompts (`~/Tiel/prompts`), chat template (thinking on, effort default = high), sampling (temp 1.0,
+//! Same prompts (repo `bench/workloads/`), chat template (thinking on, effort default = high), sampling (temp 1.0,
 //! top_p 0.95, top_k 20, seeds 1–5 through llama.cpp's mt19937 stream), 512 generated tokens with a stop at
 //! end-of-generation tokens, one warm-up request (`novel.txt`, 64 tokens). There is no prefill path yet:
 //! the prompt goes through the decode step one token at a time, and its rate is reported separately.
@@ -582,14 +582,13 @@ fn main() {
         .map(|o| !o.stdout.is_empty())
         .unwrap();
 
-    let home = env!("HOME");
     let model_path = benchrun::default_model();
     let w = model::Weights::open(&model_path).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
     let tpl = template::ChatTemplate::from_gguf(&w.model).unwrap();
     let chat = |file: &str| {
         let text =
-            std::fs::read_to_string(Path::new(home).join("Tiel/prompts").join(file)).unwrap();
+            std::fs::read_to_string(benchrun::repo().join("bench/workloads").join(file)).unwrap();
         let msgs = serde_json::json!([{"role": "user", "content": text}]);
         // no effort → the template's default (high), as the baseline requests
         let p = tpl
@@ -862,7 +861,7 @@ fn main() {
 
     if two_turn {
         let file = |f: &str| {
-            std::fs::read_to_string(Path::new(home).join("Tiel/prompts").join(f)).unwrap()
+            std::fs::read_to_string(benchrun::repo().join("bench/workloads").join(f)).unwrap()
         };
         let tool = file("doc.txt");
         let mut tsv = head.clone();

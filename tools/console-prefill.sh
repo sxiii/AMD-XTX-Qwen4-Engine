@@ -78,7 +78,7 @@ check() {
     fi
     sleep 4
 }
-cat "$HOME/Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf" >/dev/null
+cat "$HOME/ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf" >/dev/null
 
 fits=()
 for size in 1024 $sizes; do

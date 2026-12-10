@@ -17,7 +17,7 @@ fn as_bytes<T>(v: &[T]) -> &[u8] {
 #[ignore = "needs the GPU"]
 fn matvec_all_types() {
     let m = Model::open(
-        Path::new(env!("HOME")).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"),
+        Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"),
     )
     .unwrap();
     // first tensor of every (type, K) pair among the matrices of shard 1
@@ -164,7 +164,7 @@ fn mv_sweep() {
     use engine::weights::load;
     use gpu::Heap;
     let mp = std::path::Path::new(env!("HOME"))
-        .join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+        .join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
     let m = gguf::Model::open(&mp).unwrap();
     let g = gpu::Gpu::new().unwrap();
     let (dw, _) = load(&g, &m, 1 << 30).unwrap();
@@ -226,7 +226,7 @@ fn mv_cols() {
     use engine::weights::load;
     use gpu::Heap;
     let mp = std::path::Path::new(env!("HOME"))
-        .join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+        .join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
     let m = gguf::Model::open(&mp).unwrap();
     let g = gpu::Gpu::new().unwrap();
     let (dw, _) = load(&g, &m, 1 << 30).unwrap();
@@ -583,7 +583,7 @@ fn mv_one(
 #[test]
 fn mvd_q5_k_host() {
     let m = Model::open(
-        Path::new(env!("HOME")).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"),
+        Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"),
     )
     .unwrap();
     let t = (m.tensors().iter())
@@ -677,7 +677,7 @@ fn mvd_q8_0_layers() {
     use engine::matvec::{Batch, dense_rows_kernel};
     use gguf::GgmlType;
     let m = Model::open(
-        Path::new(env!("HOME")).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"),
+        Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"),
     )
     .unwrap();
     let d = dense_rows_kernel(GgmlType::Q8_0, 4096, 2048).expect("MVD turns mvd_q8_0 off");
@@ -774,7 +774,7 @@ fn mvd_q8_0_layers() {
 #[test]
 fn mvd_q8_0_host() {
     let m = Model::open(
-        Path::new(env!("HOME")).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"),
+        Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"),
     )
     .unwrap();
     let t = m.tensor("blk.0.ssm_out.weight").unwrap();
@@ -963,7 +963,7 @@ fn mv_virtual_lanes() {
     use engine::weights::load;
     use gguf::GgmlType;
     let mp = std::path::Path::new(env!("HOME"))
-        .join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+        .join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
     let m = gguf::Model::open(&mp).unwrap();
     let g = gpu::Gpu::new().unwrap();
     let (dw, _) = load(&g, &m, 1 << 30).unwrap();
@@ -1158,7 +1158,7 @@ fn mvr_forms_same_bits() {
     use engine::weights::load;
     use gguf::GgmlType;
     let mp = std::path::Path::new(env!("HOME"))
-        .join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+        .join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
     let m = gguf::Model::open(&mp).unwrap();
     let g = gpu::Gpu::new().unwrap();
     let (dw, _) = load(&g, &m, 1 << 30).unwrap();

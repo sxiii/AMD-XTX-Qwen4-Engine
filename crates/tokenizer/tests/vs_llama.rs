@@ -5,7 +5,7 @@ use std::process::Command;
 fn paths() -> Option<(PathBuf, PathBuf)> {
     let h = Path::new(env!("HOME"));
     let bin = h.join("llama.cpp-qwen4/build-ref/bin/llama-tokenize");
-    let model = h.join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let model = h.join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
     (bin.exists() && model.exists()).then_some((bin, model))
 }
 
@@ -71,9 +71,11 @@ fn corpus() -> Vec<String> {
     v.push("ababa".repeat(3277));
     // the real bench prompts
     for p in ["copy", "reason", "long", "novel", "doc"] {
-        if let Ok(s) =
-            std::fs::read_to_string(Path::new(env!("HOME")).join(format!("Tiel/prompts/{p}.txt")))
-        {
+        if let Ok(s) = std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../bench/workloads")
+                .join(format!("{p}.txt")),
+        ) {
             v.push(s);
         }
     }

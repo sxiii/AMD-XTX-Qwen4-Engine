@@ -49,7 +49,7 @@ fn paths() -> Option<(PathBuf, PathBuf)> {
     let h = Path::new(env!("HOME"));
     let mp = std::env::var("AMD_ENGINE_MODEL")
         .map(PathBuf::from)
-        .unwrap_or_else(|_| h.join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"));
+        .unwrap_or_else(|_| h.join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"));
     let tool = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools/tensor-dump/tensor-dump");
     (mp.exists() && tool.exists()).then_some((mp, tool))
 }

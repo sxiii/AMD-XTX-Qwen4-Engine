@@ -23,7 +23,7 @@ fn root() -> PathBuf {
 }
 
 fn home(file: &str) -> String {
-    format!("{}/Downloads/{file}", std::env::var("HOME").unwrap())
+    format!("{}/ai-models/UD-IQ4_XS/{file}", std::env::var("HOME").unwrap())
 }
 
 /// The oracle's sequence: layout, llama.cpp's image rows, its logits behind the last cell.
@@ -109,7 +109,7 @@ fn vision_decoder<'g>(
 fn image_prompt() {
     let (Ok(w), Ok(mm)) = (
         model::Weights::open(home("Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf")),
-        gguf::Model::open(home("Qwen4-35B-A3B-mmproj-BF16.gguf")),
+        gguf::Model::open(home("mmproj-BF16.gguf")),
     ) else {
         return eprintln!("model or mmproj absent, skipped");
     };

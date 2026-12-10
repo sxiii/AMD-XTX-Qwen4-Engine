@@ -13,8 +13,8 @@ compare 1:1 with the baseline.
 | GPU clocks | `power_dpm_force_performance_level = high` (set by `amdgpu-perf-high.service`, which `llm up` starts and `llm down` stops) |
 | CPU | `energy_performance_preference = balance_performance` |
 | Request | `POST /v1/chat/completions`, one user message = the prompt file, `max_tokens 512`, `temperature 1.0`, `top_p 0.95`, `top_k 20`, `seed = rep number (1, 2, …)`, `cache_prompt false`. No `reasoning_effort` sent → template default `high` (thinking on) |
-| Warm-up | one request with `prompts/novel.txt`, 64 tokens, discarded |
-| Prompts | `~/Tiel/prompts/`: `copy.txt` (1,307 tokens), `long.txt` (19,505 tokens, "20K"), `reason.txt` (407 tokens), `long80k.txt` (65,291 tokens; the "80K depth" check) |
+| Warm-up | one request with `bench/workloads/novel.txt` if present (else the run starts unwarmed), 64 tokens, discarded |
+| Prompts | `bench/workloads/`: `copy.txt` (1,328 tokens), `long.txt` (20,043 tokens, "20K"), `reason.txt` (410 tokens), `long80k.txt` (65,288 tokens; the "80K depth" check); `~/Tiel/prompts/` is kept as a fallback. Reconstructed 2026-12-10 after the originals were lost; counts are the rendered counts of the new files, so comparisons across the prompt change are invalid |
 | Metrics | server `timings.predicted_per_second` (decode tok/s), `timings.prompt_per_second` (prefill tok/s), `draft_n`, `draft_n_accepted` |
 | Result | decode 136 / 143 / 147 tok/s (copy / long / reason), 131 at 80K depth; prefill ~2,200 tok/s |
 
@@ -55,7 +55,8 @@ Since 2026-12-07 (TODO M1) the run to compare against is `bench/results/B7-20261
 with Qwen's updated MTP block (shard 1 SHA-256 `9ac1d6d2…`). `B7-20261207-184119/` is the same build on the
 old block (`AMD_ENGINE_MODEL=~/Downloads/Qwen4-35B-A3B-mtp-20261204/…-00001-of-00002.gguf`), and
 `B7-20261207-150000/` the original baseline on the old block. A run records its shard hashes in the
-environment line; check them before comparing.
+environment line; check them before comparing. Since the 2026-12-10 prompt reconstruction that baseline is
+no longer comparable on the same tokens; re-run `tools/bench-b7.sh` to re-baseline before any speed comparison.
 
 `bench-endpoint --warm` (TODO M2) sends `cache_prompt: true`: after a workload's first seed the prompt is
 reused and a request is nearly all decode. For comparisons between rounds or configurations on the same

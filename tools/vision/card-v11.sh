@@ -23,9 +23,9 @@ if ((used > 3072)); then
     echo "$used MiB of VRAM in use: a model is loaded. Run 'llm down' first." >&2
     exit 1
 fi
-D=$HOME/Downloads
+D=$HOME/ai-models/qwen4/UD-IQ4_XS
 export AMD_ENGINE_MODEL=${AMD_ENGINE_MODEL:-$D/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf}
-MMPROJ=$D/Qwen4-35B-A3B-mmproj-BF16.gguf
+MMPROJ=$HOME/ai-models/UD-IQ4_XS/mmproj-BF16.gguf
 unset PF_MAX_TOK PF_F16 PF_EXACT PF_ATTN_WMMA PF_MOE_MV
 unset PF_DENSE_CORRECTION PF_EXPERT_CORRECTION PF_MTP_BATCH PF_INT2 PF_INT2_OFF
 unset VIT_ATTN_KT VIT_ATTN_HEADS VIT_CASE
@@ -100,7 +100,7 @@ start_server vision-131072 131072
 images vision-131072
 grep "vision tower" "$out/vision-131072.server.log"
 memory "131072 loaded, after the images"
-"$runner" --url "$url" --prompts copy,long,reason --expect-prompt-tokens 1307,19505,407 \
+"$runner" --url "$url" --prompts copy,long,reason --expect-prompt-tokens 1328,20043,410 \
     --label "V11 text" --out "$out/text.jsonl" 2>&1 | tee "$out/text.runner.log"
 memory "131072 after the text"
 stop_server

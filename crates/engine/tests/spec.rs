@@ -96,7 +96,7 @@ fn spec_equals_plain() {
     // serving policy; "" = MTP drafts only
     let suffix_modes = std::env::var("SPEC_SUFFIX").unwrap_or("3,auto".into());
     let home = env!("HOME");
-    let mp = Path::new(home).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = Path::new(home).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
     let w = model::Weights::open(&mp).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
     let tpl = template::ChatTemplate::from_gguf(&w.model).unwrap();
@@ -104,8 +104,8 @@ fn spec_equals_plain() {
     let chat = |name: &str| {
         let (file, cut) = name.split_once('@').unwrap_or((name, ""));
         let mut text = std::fs::read_to_string(
-            Path::new(home)
-                .join("Tiel/prompts")
+            benchrun::repo()
+                .join("bench/workloads")
                 .join(format!("{file}.txt")),
         )
         .unwrap();
@@ -457,12 +457,12 @@ fn next_turn(
 #[ignore = "needs the GPU"]
 fn two_turns() {
     let home = env!("HOME");
-    let mp = Path::new(home).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = Path::new(home).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
     let w = model::Weights::open(&mp).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
     let tpl = template::ChatTemplate::from_gguf(&w.model).unwrap();
     let file =
-        |f: &str| std::fs::read_to_string(Path::new(home).join("Tiel/prompts").join(f)).unwrap();
+        |f: &str| std::fs::read_to_string(benchrun::repo().join("bench/workloads").join(f)).unwrap();
     let one = |s: &str| tok.encode(s, true)[0];
     let eog = [one("<|im_end|>"), one("<|endoftext|>")];
     let g = Gpu::new().unwrap();
@@ -613,12 +613,12 @@ fn two_turns() {
 #[ignore = "needs the GPU"]
 fn slots() {
     let home = env!("HOME");
-    let mp = Path::new(home).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = Path::new(home).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
     let w = model::Weights::open(&mp).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
     let tpl = template::ChatTemplate::from_gguf(&w.model).unwrap();
     let file =
-        |f: &str| std::fs::read_to_string(Path::new(home).join("Tiel/prompts").join(f)).unwrap();
+        |f: &str| std::fs::read_to_string(benchrun::repo().join("bench/workloads").join(f)).unwrap();
     let one = |s: &str| tok.encode(s, true)[0];
     let eog = [one("<|im_end|>"), one("<|endoftext|>")];
     let chat = |user: &str| {

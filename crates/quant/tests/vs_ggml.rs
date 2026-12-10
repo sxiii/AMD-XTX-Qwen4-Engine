@@ -19,7 +19,7 @@ struct TypeTraits {
 fn every_tensor_type_bit_exact() {
     let home = env!("HOME");
     let lib_path = Path::new(home).join("llama.cpp-qwen4/build-ref/bin/libggml-base.so");
-    let model_path = Path::new(home).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let model_path = Path::new(home).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
     if !lib_path.exists() || !model_path.exists() {
         return eprintln!("reference library or model absent, skipped");
     }

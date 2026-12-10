@@ -55,11 +55,11 @@ fn median(mut v: Vec<f64>) -> f64 {
 #[test]
 #[ignore = "needs the GPU"]
 fn window_ab() {
-    let mp = Path::new(env!("HOME")).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
     let w = model::Weights::open(&mp).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
     let text =
-        std::fs::read_to_string(Path::new(env!("HOME")).join("Tiel/prompts/long.txt")).unwrap();
+        std::fs::read_to_string(benchrun::repo().join("bench/workloads/long.txt")).unwrap();
     let ids: Vec<u32> = tok.encode(&text, true).into_iter().take(12000).collect();
     assert_eq!(ids.len(), 12000, "prompt too short");
     let g = Gpu::new().unwrap();

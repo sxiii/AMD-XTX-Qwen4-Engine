@@ -3,9 +3,9 @@
 # CPU only; the text model is mapped, not copied. Output: refs/vision/<case>/ (gitignored).
 set -e
 cd "$(dirname "$0")/../.."
-D="$HOME/Downloads"
+D="$HOME/ai-models/qwen4/UD-IQ4_XS"
 M="$D/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
-P="$D/Qwen4-35B-A3B-mmproj-BF16.gguf"
+P="$HOME/ai-models/UD-IQ4_XS/mmproj-BF16.gguf"
 R=refs/vision
 V=tools/tensor-dump/vision-dump
 python3 -I tools/vision/images.py $R/img

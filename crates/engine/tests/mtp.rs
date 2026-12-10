@@ -33,7 +33,7 @@ fn argmax(v: &[f32]) -> usize {
 #[test]
 #[ignore = "needs the GPU"]
 fn mtp_vs_reference() {
-    let mp = Path::new(env!("HOME")).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
     let w = model::Weights::open(&mp).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
     let ids = tok.encode(
@@ -122,11 +122,11 @@ fn cache_append_equals_full() {
     use engine::attn::AttnCache;
     use engine::sample::SampleParams;
     use engine::spec::{Config, Depth, generate};
-    let mp = Path::new(env!("HOME")).join("Downloads/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
+    let mp = Path::new(env!("HOME")).join("ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf");
     let w = model::Weights::open(&mp).unwrap();
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
     let text =
-        std::fs::read_to_string(Path::new(env!("HOME")).join("Tiel/prompts/copy.txt")).unwrap();
+        std::fs::read_to_string(benchrun::repo().join("bench/workloads/copy.txt")).unwrap();
     let ids: Vec<u32> = tok.encode(&text, true).into_iter().take(301).collect();
     let eog = [tok.token_id("<|im_end|>").unwrap()];
     let g = Gpu::new().unwrap();

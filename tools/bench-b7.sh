@@ -36,7 +36,7 @@ restore_level() {
     fi
 }
 
-export AMD_ENGINE_MODEL=${AMD_ENGINE_MODEL:-/home/sn/ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf}
+export AMD_ENGINE_MODEL=${AMD_ENGINE_MODEL:-$HOME/ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf}
 unset PF_MAX_TOK PF_F16 PF_EXACT PF_ATTN_WMMA PF_MOE_MV
 unset PF_DENSE_CORRECTION PF_EXPERT_CORRECTION PF_MTP_BATCH PF_INT2 PF_INT2_OFF
 out=bench/results/B7-$(date +%Y%m%d-%H%M%S)
@@ -53,8 +53,8 @@ sha256sum "$server" "$runner" > "$out/binaries.sha256"
 echo "Warming the PLE shard in the host file cache"
 cat "${AMD_ENGINE_MODEL%-00001-of-00002.gguf}-00002-of-00002.gguf" >/dev/null
 
-declare -A tokens=([reason]=407 [copy]=1307 [long]=19505 [long80k]=65291 [long128k]=127998
-    [qwen-toolcall]=10542 [qwen-patch]=12557 [qwen-memory]=8413)
+declare -A tokens=([reason]=410 [copy]=1328 [long]=20043 [long80k]=65288 [long128k]=127998
+    [qwen-toolcall]=10534 [qwen-patch]=12549 [qwen-memory]=8405)
 counts() {
     local p list=()
     IFS=, read -ra ps <<<"$1"
