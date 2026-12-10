@@ -212,8 +212,8 @@ measurement decides.
   parked / unparked / swap ms, tier flips and their ms, `pre_ms` {resume, shortlist, suffix join}, slot
   promotions (delta of each cache's `attn_promote` `hand` counter) — the engine has most of it
   (`spec/stats.rs:31-37`), `server/src/worker.rs` `GenStats` drops it.
-  Card run on the desktop 2026-12-11, `bench/results/DC2-20261211-000443/` (RX 7900 XTX, seed 1, 259
-  turns; served 262144 / Q8_0 / spec 2 / margins 0.5,1 / prefill f16, PF_MAX_TOK=2048). All server timings
+  Card run on the desktop 2026-12-11 via `runserver.sh`, `bench/results/DC2-20261211-001531/` (RX 7900 XTX,
+  seed 1, 259 turns; served 262144 / Q8_0 / spec 2 / margins 0.5,1 / prefill f16, PF_MAX_TOK=2048). All server timings
   land: resume source cycles live → checkpoint → parked inside one session, ckpt_ms 0.0–105.8, tier flips
   and `pre_ms` {resume, shortlist, suffix}; slot-promo deltas ride along in `replay.jsonl`. Block A
   (append-only, `max_tokens 1`, per-band least-squares TTFT = a + b · n over the uncached n): @64K
