@@ -3,6 +3,8 @@
 
 So fast, that it as well might be MAD!... Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first try (no joke). 
 
+Tested on 3 models - "Normal" Qwen4-35B-A3B-UD (Unsloth), as well as Obliterated (PersonneAdmin) and Heretic-v2 (OS-Software) versions.
+
 Originally this is a fork of [AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine). 
 
 However, soon enough I run the included model on this engine against itself and right now it reaches close to 470 tok/s on some tests. And it's continuing on work and improvement on itself at this pace. Crazy! So latest versions include a lot of changes from Qwen4-35B-A3B-ABLITERATED-IQ4_XS. Works with both "normal" Qwen4 (Unsloth) and Abliterated one. Tried the same quants.
@@ -107,6 +109,7 @@ target/release/bench-endpoint \
 | Engine | Custom |
 | Model & Quant | [Unsloth Qwen4-35B-A3B-UD-IQ4_XS](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main/UD-IQ4_XS) |
 | Model & Quant | [Qwen4-35B-A3B-OBLITERATED-UD-IQ4_XS](https://huggingface.co/PersonneAdmin/Qwen4-35B-A3B-OBLITERATED-GGUF) |
+| Model & Quant | [Qwen4-35B-A3B-Uncensored-Heretic-v2-UD-IQ4_XS](https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v2-GGUF) |
 | Long-prompt test | RFC 9110 prompt, 20,092 tokens |
 
 ## Download & run test data
