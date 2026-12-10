@@ -175,8 +175,31 @@ measurement decides.
   the drift probe at start and end, `long250k` cold × 2 for the marginal prefill curve, `prefill_profile`
   per kernel at 102K / 110K / 164K / 205K / 246K, `round_profile` 64K → 246K with `ATTN_SCORE_WIN=1` at
   ~200K / ~246K and `KV_SLOTS=0` against 4,096 at a fixed `KV_HOT=106496`; records the PCIe link and GTT
-  and closes with `journalctl -k -o short-monotonic`. The numbers land in `bench/results/DC-<stamp>/` when
-  `tools/dc1.sh` runs on the desktop (RX 7900 XTX); none are on record yet.
+  and closes with `journalctl -k -o short-monotonic`. Run on the desktop 2026-12-10,
+  `bench/results/DC-20261210-220651/` (RX 7900 XTX; PCIe 16.0 GT/s ×16, GTT 31.3 GiB, VRAM and GTT back
+  to baseline, no amdgpu kernel message; 870 s). Served config: prefill chunk PF_MAX_TOK=2048, ring
+  hot=106,496 cells, Q8_0 (544 B/cell), 4,096 slots, prefill scratch 419.4 MiB beside a 19.2 GiB weight
+  load. Marginal prefill (`long250k`, served 2,048-token chunks): ~5,470 tok/s on the first chunk →
+  ~4,870 at 100K → ~3,050 at 131K → ~1,340 at 246K, the drop sitting at the ring's shallow limit
+  (104,448 = hot − 2048); TTFT 91.1 s for 249,978 tokens (2,743 tok/s avg), decode 272–282 tok/s, rounds
+  8.24–9.56 ms. In-process `prefill_profile` (1,024-token chunks) per kernel at the sampled depths: the
+  dense / MoE part is flat with depth (`gemm_expgu_iq4_xs` ~40 ms, `pf_gdn_delta` ~26, `gemm_exp_q4_k`
+  ~22, `qkvz` ~17.8 per chunk) while `pf_attn_pair` is the grower — 26.7 ms at 101K → 191 / 259 at 164K →
+  179–289 at 205K → 149–339 at 246K (160 dispatches) — and `pf_attn_score` 11.4 → 21.4 ms; the indexer
+  top-k flips from `attn_topk` to the sliced `attn_topk_wide1/2` past the shallow limit. A recall chunk
+  (re-feed the first 1,024 tokens after the 246K walk) costs 855–897 ms = 1,141–1,197 tok/s vs 362 ms
+  (2,829 tok/s) for a fresh chunk at 245,760 — the cold-share upper bound for an agent re-reading an early
+  file. Decode round climb (no reset, widths 2 / 3 / 4, `long250k`): wall per round 6,948 µs at 64K →
+  7,446 at 131K → 7,580 at 200K → 7,560 at 246K on 2 columns (8,902 / 10,951 on 3 / 4 at 246K), window
+  GPU 6,499 → 7,096 µs, draft GPU 412 → 466 µs, host overhead ~140–150 µs (1.9–2.1 %), ~3.10–3.26 GB per
+  round at 417–469 GB/s. The attn family is the grower: 1,262 µs (18.2 %) at 64K → 2,296 µs (30.4 %) at
+  246K; the score kernel flips `attn_score` → `attn_score_win` past the shallow limit (465 → 718 µs) and
+  `ATTN_SCORE_WIN=1` is a no-op at 200K / 246K (the default already scores there windowed). `KV_SLOTS=4096`
+  beats `0` by 3.7–10.7 % per round at depth (7,471 vs 7,760 µs at 131K / 2col; 10,934 vs 12,241 at
+  246K / 4col); `attn_sparse` 838–2,093 µs without slots → 658–713 with. Drift bracket (`long`, 3 seeds,
+  across the ~14.5-min run): decode 305–328 tok/s and rounds 7.07–8.05 ms at the start, 305–327 /
+  7.09–8.06 at the end; prefill 5,157–5,208 → 5,103–5,128 tok/s (−1.1 %), TTFT 3,754–3,791 → 3,812–3,831
+  ms — thermal / clock drift over the run is modest.
 - [ ] DC2 `host` → `card` **Agent-session replayer** `tools/agent-replay.py` (standard library, HTTP from
   `soak.py`): Qwen Code's system prompt + 10 tools (`bench/workloads/qwen-toolcall.json`), scripted
   assistant turns, tool results cut from `long` / `long80k` / `long250k` with G2c's sizes (read_file median
