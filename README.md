@@ -6,9 +6,8 @@ Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first
 
 | Sample | Decode Tokens / s | Prefill Tokens |
 |---|---|---|
-| RFC 9110 prompt, first 80 KB cut-out | 297-397 tok/s | 3320+ tok/s |
+| RFC 9110 prompt, first 80 KB cut-out | 250-397 tok/s | 3320+ tok/s |
 
-## More detailed results (update)
 ## AMD Radeon RX 7900 XTX — Speculative Decoding Benchmark
 
 **Engine:** `amd-engine`  
