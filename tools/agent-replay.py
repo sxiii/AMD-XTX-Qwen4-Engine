@@ -122,6 +122,17 @@ class Replay:
         return self.row("calibrate", tim, secs, t_first, usage)
 
     def push_assistant(self, msg):
+        # The server continues the final assistant message and refuses a list that ends in two
+        # assistant messages; fold this reply into the previous one when they are adjacent.
+        if self.msgs and self.msgs[-1].get("role") == "assistant":
+            prev = self.msgs[-1]
+            rc = (prev.get("reasoning_content") or "") + (msg["reasoning_content"] or "")
+            if rc:
+                prev["reasoning_content"] = rc
+            prev["content"] = (prev.get("content") or "") + (msg["content"] or "") or None
+            if msg["tool_calls"]:
+                prev["tool_calls"] = (prev.get("tool_calls") or []) + msg["tool_calls"]
+            return
         keep = {"role": "assistant", "content": msg["content"] or None}
         if msg["reasoning_content"]:
             keep["reasoning_content"] = msg["reasoning_content"]
