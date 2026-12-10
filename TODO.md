@@ -3021,6 +3021,14 @@ Done 2026-12-10: F14 — the mixer's up product and its last part in one kernel 
 4,551–4,586 prompt tok/s on `long`, 4,292–4,316 → 4,395–4,431 on `long128k`. Its first form, with the grid
 along the tokens, was 43 % faster alone and 1.5 % slower through the endpoint.
 
+Done 2026-12-10: F27 — the MTP tail (`--mtp-tail K` / `PF_MTP_TAIL`, the last K prompt positions only) is
+a net loss at every k and stays off: the skipped chunks save ≈ 2 ms each — under 1 % of a 14.8 s long80k
+prefill, not the bet's ≈ 9 ms, most of the MTP pass runs with the dense / attention group — while draft
+acceptance falls to 66.5 % from 81.7 % on long80k (k = 1,024) and recovers only to 70.1 % at k = 8,192:
+the drafts' indexer attends over the whole cache, so old holes keep picking blocks. The distribution never
+moved (the same text per seed at every k). `bench/results/mtp-tail-20261210-082925`; the flag stays, inert
+at its 0 default.
+
 ## D — What the Strata-7900XTX fork does that we have not tried (2026-12-10, for 2026-12-11)
 
 The boxes D0–D6 are in **`todo/2026-12-11-strata-7900xtx.md`**: a HIP fork of Strata that reports 8,625

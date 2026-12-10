@@ -1,0 +1,36 @@
+note: no novel.txt workload; running without warm-up
+copy seed 1: 1328 + 0 cached prompt tokens, 512 tokens at 456.5 tok/s (length), drafts 375/381, wall 12.13 s
+copy seed 2: 1328 + 0 cached prompt tokens, 512 tokens at 390.9 tok/s (length), drafts 345/392, wall 1.61 s
+copy seed 3: 1328 + 0 cached prompt tokens, 512 tokens at 455.5 tok/s (length), drafts 374/380, wall 1.42 s
+copy seed 4: 1328 + 0 cached prompt tokens, 512 tokens at 457.2 tok/s (length), drafts 375/383, wall 1.42 s
+copy seed 5: 1328 + 0 cached prompt tokens, 512 tokens at 456.4 tok/s (length), drafts 374/380, wall 1.42 s
+long seed 1: 20043 + 0 cached prompt tokens, 512 tokens at 284.7 tok/s (length), drafts 277/406, wall 6.23 s
+long seed 2: 20043 + 0 cached prompt tokens, 447 tokens at 277.1 tok/s (stop), drafts 235/357, wall 6.04 s
+long seed 3: 20043 + 0 cached prompt tokens, 512 tokens at 291.2 tok/s (length), drafts 280/379, wall 6.19 s
+long seed 4: 20043 + 0 cached prompt tokens, 512 tokens at 292.6 tok/s (length), drafts 281/379, wall 6.18 s
+long seed 5: 20043 + 0 cached prompt tokens, 492 tokens at 283.2 tok/s (stop), drafts 264/386, wall 6.17 s
+reason seed 1: 410 + 0 cached prompt tokens, 512 tokens at 354.0 tok/s (length), drafts 322/358, wall 1.56 s
+reason seed 2: 410 + 0 cached prompt tokens, 512 tokens at 350.8 tok/s (length), drafts 320/360, wall 1.58 s
+reason seed 3: 410 + 0 cached prompt tokens, 512 tokens at 339.0 tok/s (length), drafts 312/363, wall 1.63 s
+reason seed 4: 410 + 0 cached prompt tokens, 512 tokens at 329.2 tok/s (length), drafts 306/374, wall 1.67 s
+reason seed 5: 410 + 0 cached prompt tokens, 512 tokens at 348.1 tok/s (length), drafts 318/359, wall 1.59 s
+long80k seed 1: 65288 + 0 cached prompt tokens, 512 tokens at 311.1 tok/s (length), drafts 303/361, wall 16.47 s
+long80k seed 2: 65288 + 0 cached prompt tokens, 512 tokens at 299.3 tok/s (length), drafts 293/366, wall 16.54 s
+long80k seed 3: 65288 + 0 cached prompt tokens, 512 tokens at 309.5 tok/s (length), drafts 302/366, wall 16.48 s
+long80k seed 4: 65288 + 0 cached prompt tokens, 512 tokens at 306.0 tok/s (length), drafts 299/367, wall 16.50 s
+long80k seed 5: 65288 + 0 cached prompt tokens, 512 tokens at 308.8 tok/s (length), drafts 303/376, wall 16.48 s
+
+decode tok/s, min / p10 / median / p90 / max over 5 seeds; round ms p10 / median / p90:
+  copy               390.9 / 416.8 / 456.4 / 456.9 / 457.2   rounds 7.61 / 8.31 / 8.40 ms
+  copy               prefill tok/s 1864.5 / 2907.6 / 4473.7 / 4477.5 / 4477.5   TTFT ms 303.1 / 303.1 / 303.3 / 553.2 / 719.7   cached 0.0
+                     host µs per round: ple 16.7 · params 0.3 · write 2.1 · sync 0.1 · draft_submit 7.9 · draft_wait 337.7 · draft_host 0.9 · trunk_submit 7.9 · trunk_wait 7705.7 · trunk_host 3.1 · readback 8.4 · compare 0.2 · commit 0.2 · stream 2.5 · ckpt 0.0 · stamps 0.0 · other 2.0 · round 8095.7
+  long               277.1 / 279.5 / 284.7 / 292.0 / 292.6   rounds 7.02 / 7.77 / 8.01 ms
+  long               prefill tok/s 4529.4 / 4530.2 / 4532.1 / 4533.2 / 4533.3   TTFT ms 4428.8 / 4428.9 / 4430.0 / 4431.8 / 4432.6   cached 0.0
+                     host µs per round: ple 12.2 · params 0.3 · write 1.6 · sync 0.6 · draft_submit 7.4 · draft_wait 721.3 · draft_host 0.3 · trunk_submit 7.5 · trunk_wait 6842.2 · trunk_host 0.3 · readback 9.7 · compare 0.3 · commit 0.1 · stream 2.0 · ckpt 0.0 · stamps 0.0 · other 1.8 · round 7607.5
+  reason             329.2 / 333.1 / 348.1 / 352.7 / 354.0   rounds 6.85 / 7.70 / 7.84 ms
+  reason             prefill tok/s 3487.2 / 3489.3 / 3496.5 / 3498.6 / 3499.5   TTFT ms 124.4 / 124.4 / 124.5 / 124.7 / 124.7   cached 0.0
+                     host µs per round: ple 10.7 · params 0.3 · write 1.6 · sync 0.5 · draft_submit 6.6 · draft_wait 712.1 · draft_host 0.3 · trunk_submit 7.2 · trunk_wait 6827.5 · trunk_host 0.2 · readback 9.9 · compare 0.2 · commit 0.1 · stream 1.9 · ckpt 0.0 · stamps 0.0 · other 0.4 · round 7579.4
+  long80k            299.3 / 302.0 / 308.8 / 310.4 / 311.1   rounds 7.22 / 8.05 / 8.21 ms
+  long80k            prefill tok/s 4407.1 / 4407.3 / 4408.3 / 4408.9 / 4409.0   TTFT ms 14815.5 / 14815.9 / 14818.1 / 14821.5 / 14822.0   cached 0.0
+                     host µs per round: ple 11.5 · params 0.3 · write 1.5 · sync 0.2 · draft_submit 6.4 · draft_wait 763.9 · draft_host 0.3 · trunk_submit 7.1 · trunk_wait 7066.2 · trunk_host 0.3 · readback 9.9 · compare 0.2 · commit 0.2 · stream 1.9 · ckpt 0.0 · stamps 0.0 · other 0.4 · round 7870.3
+wrote bench/results/mtp-tail-20261210-082925/mtp-tail-k0.jsonl
