@@ -669,13 +669,34 @@ a single round; old 6.6). Do not rebuild it; the per-round signal is the top-2 m
   already exists: `Depth::Margins3([m1, m2, m3])` verifies draft 3 only when all three margins pass —
   per-round depth selection by margin, no new type needed (S1 left `Adaptive` to S3, which closed
   without building one). What is missing is the m3 that separates reason from long. The B7 spec runs
-  left **no round log** (only the serve run passed `--round-log`), so the gate can't be tuned from
-  disk. Card: restart the server with `--round-log bench/results/<run>/rounds.jsonl`, run
-  `bench-endpoint --prompts copy,long,reason --expect-prompt-tokens 1328,20043,410` (the spec runs'
-  exact protocol, 5 seeds), then replay margin-gated depth 3 offline (S3's replay pattern; its
-  results dir is gone, the box text is the spec). The margin separation is already visible in the
-  serve log: median draft-2 margin 9.22 on reason vs 2.52 on long — a gate keyed on it is the
-  expected mechanism, and (b) says what it keys on.
+   left **no round log** (only the serve run passed `--round-log`), so the gate can't be tuned from
+   disk. The margin separation is already visible in the serve log: median draft-2 margin 9.22 on
+   reason vs 2.52 on long — a gate keyed on it is the expected mechanism, and (b) says what it keys
+   on.
+   **Host half done 2026-12-10 (no GPU): `bench/s5_replay.py`, verified against B7.** S3's replay
+   pattern: a replayed round costs the width-3 draft call (the depth-3 log's per-round `draft_ms` —
+   Margins3 always creates three drafts, the gate only cuts the verified window) plus a per-prompt
+   `verify_ms(w)` (widths 1/2: medians of the serve log's own rounds — engine source is unchanged
+   since aea3d34, c703180 touched only tests; width 3: the depth-3 log), and commits
+   `min(accepted, w) + 1` tokens per MTP round (prefix property, S4), suffix rounds as logged; the
+   sweep varies (m1, m2) × m3 (0 … 4) plus a per-round-width oracle. Verified on the half checkable
+   from disk — replaying the serving gate on B7's serve round log: 40/40 bench requests match the
+   bench rows exactly (Σ round_ms = predicted_ms, Σ(accepted+1) = predicted_n, 0 mismatches) and the
+   replayed per-prompt medians land within 1 tok/s of measured (long 285.6 vs 284.6, reason 348.1 vs
+   347.5). Two log quirks it handles: `t` is per request and B7's last serve request completed
+   0.467 s after the twoturn process launched (10 s grace on the `--split` cut), and the ~30 s
+   background probes (prompt_n=25) are excluded. Sweep mode smoke-tested on a synthetic depth-3 log.
+   Card (the 18090 server must be stopped first — it holds ~23.2 GB):
+   `target/release/amd-engine-server --port 18090 --ctx 131072 --kv q8 --spec 3 --round-log
+   bench/results/S5-<ts>/rounds-d3.jsonl` (`--spec 3` without margins = Fixed(3): every round
+   verifies all three drafts, so each draft's true acceptance and margin get logged), then the spec
+   runs' exact protocol — `target/release/bench-endpoint --url http://127.0.0.1:18090 --prompts
+   copy,long,reason --expect-prompt-tokens 1328,20043,410 --label "S5 depth3" --out
+   bench/results/S5-<ts>/depth3.jsonl` — then `python3 bench/s5_replay.py
+   bench/results/B7-20261210-051932/serve.rounds.jsonl --rows
+   bench/results/B7-20261210-051932/serve.jsonl --split "2026-12-10T05:25:26+01:00" --depth3
+   bench/results/S5-<ts>/rounds-d3.jsonl`. The depth-3 run's own bench rows cross-check the replay's
+   fixed-3 baseline.
   (b) **draft quality at 20K depth** — **answered from disk 2026-12-10 (no GPU; B7 serve round log,
   source=mtp rounds bucketed by prompt_n, serve and twoturn windows split at the twoturn env time).**
   The 87.0 % → 70.1 % fall is **not** context-length degradation: pos-1 acceptance is 87.5 % on
