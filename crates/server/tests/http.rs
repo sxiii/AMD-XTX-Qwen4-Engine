@@ -156,6 +156,15 @@ fn rig_with(
                 parked: false,
                 unparked: true,
                 swap_s: 0.002,
+                ckpt_n: 0,
+                ckpt_s: 0.0,
+                resume_src: engine::spec::ResumeSrc::Live,
+                tier_flips: 0,
+                tier_flip_s: 0.0,
+                pre_resume_s: 0.01,
+                pre_shortlist_s: 0.02,
+                pre_suffix_s: 0.0,
+                slot_promos: vec![0, 0],
             }));
         }
     });

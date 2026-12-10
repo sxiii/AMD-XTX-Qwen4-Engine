@@ -357,6 +357,8 @@ impl<'g> Decoder<'g> {
             awaiting: 0,
             host: HostTimes::default(),
             elog: None,
+            tier_flips: 0,
+            tier_flip_s: 0.0,
             win_last: (0, 0),
             cmd_flush: None,
             h_src: HSrc::Zero,

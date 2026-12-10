@@ -101,6 +101,20 @@ pub struct GenStats {
     pub parked: bool,
     pub unparked: bool,
     pub swap_s: f64,
+    /// Checkpoints taken (prompt and generation) and their seconds (DC2).
+    pub ckpt_n: usize,
+    pub ckpt_s: f64,
+    /// Where the prompt started from (DC2): reset, the live sequence's end, a checkpoint, a parked one.
+    pub resume_src: engine::spec::ResumeSrc,
+    /// Form flips of the tiered recordings and their seconds (DC2).
+    pub tier_flips: usize,
+    pub tier_flip_s: f64,
+    /// Host seconds before the first token, in parts (DC2): resume, shortlist, suffix join.
+    pub pre_resume_s: f64,
+    pub pre_shortlist_s: f64,
+    pub pre_suffix_s: f64,
+    /// Slots `attn_promote` gave out per cache during the request (DC2).
+    pub slot_promos: Vec<u32>,
 }
 
 #[derive(Debug, Clone)]

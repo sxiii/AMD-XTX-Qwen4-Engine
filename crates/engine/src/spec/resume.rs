@@ -136,5 +136,14 @@ pub(super) fn resume(
     }
     sess.clear();
     st.reused = start;
+    st.resume_src = if st.unparked {
+        ResumeSrc::Parked
+    } else if start == 0 {
+        ResumeSrc::Reset
+    } else if at_end {
+        ResumeSrc::Live
+    } else {
+        ResumeSrc::Checkpoint
+    };
     Ok(start)
 }

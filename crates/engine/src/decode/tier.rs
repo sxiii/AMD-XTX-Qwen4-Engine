@@ -188,6 +188,8 @@ impl<'g> Decoder<'g> {
         if shallow != a.shallow {
             a.shallow = shallow;
             self.rerecord_all()?;
+            self.tier_flips += 1;
+            self.tier_flip_s += t_rr.elapsed().as_secs_f64();
         }
         let rerecord_s = t_rr.elapsed().as_secs_f64();
         let t_copy = std::time::Instant::now();
@@ -284,6 +286,12 @@ impl<'g> Decoder<'g> {
         for b in self.host_spare.drain(..) {
             self.gpu.free(b);
         }
+    }
+
+    /// (form flips, wall seconds) of the tiered recordings since the decoder was built (DC2): a flip is
+    /// a change between the plain and the ring kernel forms, re-recorded by [`Decoder::rerecord_all`].
+    pub fn tier_flip_stats(&self) -> (usize, f64) {
+        (self.tier_flips, self.tier_flip_s)
     }
 }
 

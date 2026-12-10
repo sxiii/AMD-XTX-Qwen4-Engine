@@ -2,6 +2,32 @@
 
 use super::*;
 
+/// Where a request's prompt started from (DC2): the state the decoder was brought to before the first
+/// prompt token. See [`resume`](super::resume).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum ResumeSrc {
+    /// The decoder was reset: nothing of the old sequence is at hand.
+    #[default]
+    Reset,
+    /// The live sequence ends at the resume point: only the tokens after it are decoded.
+    Live,
+    /// The sequence was cut back to a checkpoint inside the common prefix.
+    Checkpoint,
+    /// A parked sequence was brought back (whole, or up to the branch point).
+    Parked,
+}
+
+impl ResumeSrc {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ResumeSrc::Reset => "reset",
+            ResumeSrc::Live => "live",
+            ResumeSrc::Checkpoint => "checkpoint",
+            ResumeSrc::Parked => "parked",
+        }
+    }
+}
+
 /// Counters of one generation.
 #[derive(Default, Clone, Debug)]
 pub struct Stats {
@@ -35,6 +61,8 @@ pub struct Stats {
     pub parked: bool,
     pub unparked: bool,
     pub swap_s: f64,
+    /// Where the prompt started from (DC2): reset, the live sequence's end, a checkpoint, a parked one.
+    pub resume_src: ResumeSrc,
     /// Wall seconds of each round (or plain step) of the generation phase, in order (TODO B2): the
     /// per-round latency whose spread the benchmarks report.
     pub round_s: Vec<f32>,
@@ -49,6 +77,18 @@ pub struct Stats {
     /// (TODO C3; included in `rounds`, `drafted`, `accepted`).
     pub suffix_rounds: usize,
     pub suffix_accepted: usize,
+    /// Form flips of the tiered recordings (shallow ↔ deep) during the request and their wall seconds
+    /// (DC2).
+    pub tier_flips: usize,
+    pub tier_flip_s: f64,
+    /// Host seconds before the first token, in parts (DC2): bringing the decoder to the resume point,
+    /// the shortlist ring over the prompt, the suffix index join.
+    pub pre_resume_s: f64,
+    pub pre_shortlist_s: f64,
+    pub pre_suffix_s: f64,
+    /// Slots `attn_promote` gave out per cache during the request (delta of each cache's `hand`
+    /// counter, DC2); one entry per cache with a slot cache, empty without one.
+    pub slot_promos: Vec<u32>,
     /// Every round and plain step of the generation phase, with [`Config::round_log`] (TODO B6).
     pub log: Vec<RoundLog>,
 }
@@ -97,6 +137,39 @@ pub struct RoundLog {
     pub draft_ms: f32,
     pub verify_ms: f32,
     pub round_ms: f32,
+}
+
+impl RoundLog {
+    /// All fields at once: the two call sites of `generate_in` build one per round (DC2). `counts` =
+    /// (drafted, verified, accepted, match_k); the three wall seconds become the `*_ms` fields.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        pos: u32,
+        source: DraftSource,
+        counts: (u8, u8, u8, u8),
+        region: Option<suffix::Region>,
+        margins: Vec<f32>,
+        short_miss: bool,
+        draft_s: f64,
+        trunk_s: f64,
+        round_s: f32,
+    ) -> Self {
+        let (drafted, verified, accepted, match_k) = counts;
+        Self {
+            pos,
+            source,
+            drafted,
+            verified,
+            accepted,
+            match_k,
+            region,
+            margins,
+            short_miss,
+            draft_ms: (1e3 * draft_s) as f32,
+            verify_ms: (1e3 * trunk_s) as f32,
+            round_ms: 1e3 * round_s,
+        }
+    }
 }
 
 /// One round sampled by the expert log (TODO B5).

@@ -10,7 +10,7 @@ use crate::tower::{self, Tower, VisionOptions};
 use crate::worker::{Failure, GenStats, Job};
 use engine::decode::Decoder;
 use engine::sample::{Mt19937, SampleParams};
-use engine::spec::{self, Session};
+use engine::spec::{self, Config as C, Session};
 use gpu::Gpu;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -222,23 +222,20 @@ fn serve(
         pin = Some(std::thread::spawn(move || {
             let t = Instant::now();
             let r = w.model.lock(&w.ple_table.t);
-            match &r {
+            let msg = match &r {
                 Ok(()) => {
                     let secs = t.elapsed().as_secs_f64();
                     eprintln!("engine: n-gram table locked in RAM after {secs:.1} s");
-                    hud::update(&hud_pin, |s| {
-                        hud::event(s, format!("n-gram table locked in RAM after {secs:.1} s"))
-                    });
+                    format!("n-gram table locked in RAM after {secs:.1} s")
                 }
                 Err(e) => {
                     eprintln!(
                         "engine: n-gram table not locked ({e}); raise LimitMEMLOCK for this service"
                     );
-                    hud::update(&hud_pin, |s| {
-                        hud::event(s, format!("n-gram table not locked ({e})"))
-                    });
+                    format!("n-gram table not locked ({e})")
                 }
-            }
+            };
+            hud::update(&hud_pin, |s| hud::event(s, msg));
             r.is_ok()
         }));
     }
@@ -256,11 +253,8 @@ fn serve(
                 },
             },
         };
-        let Job {
-            req,
-            mut sink,
-            cancel,
-        } = job;
+        let Job { req, sink, cancel } = job;
+        let mut sink = sink;
         if cancel.load(Ordering::Relaxed) {
             sink.finish(Ok(GenStats::default()));
             continue;
@@ -293,12 +287,7 @@ fn serve(
         let t_req = std::time::Instant::now();
         let (mut cold_parked, mut cold_park_s) = (false, 0.0);
         let (session, ckpt_every, ckpt_gen, park) = if req.cache_prompt {
-            (
-                &mut sess,
-                spec::Config::CKPT_EVERY,
-                spec::Config::CKPT_GEN,
-                spec::Config::PARK,
-            )
+            (&mut sess, C::CKPT_EVERY, C::CKPT_GEN, C::PARK)
         } else {
             // This request resets the decoder: park the live sequence first so a later
             // cache_prompt:true request resumes it instead of re-prefilling (SWAP_MIN gate inside).
@@ -390,6 +379,15 @@ fn serve(
                     parked: s.parked || cold_parked,
                     unparked: s.unparked,
                     swap_s: s.swap_s + cold_park_s,
+                    ckpt_n: s.ckpts,
+                    ckpt_s: s.ckpt_s,
+                    resume_src: s.resume_src,
+                    tier_flips: s.tier_flips,
+                    tier_flip_s: s.tier_flip_s,
+                    pre_resume_s: s.pre_resume_s,
+                    pre_shortlist_s: s.pre_shortlist_s,
+                    pre_suffix_s: s.pre_suffix_s,
+                    slot_promos: s.slot_promos.clone(),
                 };
                 sink.finish(Ok(stats.clone()));
                 hud::update(&opt.hud, |s| {

@@ -286,6 +286,9 @@ pub struct Decoder<'g> {
     host: HostTimes,
     /// Expert-overlap telemetry ([`Decoder::set_expert_log`]); `None` = off.
     elog: Option<experts::ExpertLog<'g>>,
+    /// Cumulative tier-recording form flips (shallow ↔ deep, DC2) and their wall seconds.
+    tier_flips: usize,
+    tier_flip_s: f64,
 }
 
 /// Host time inside the decoder that [`gpu::HostClock`] does not show (TODO B4). Cumulative over the
@@ -386,7 +389,6 @@ impl<'g> Decoder<'g> {
         k.mv.destroy(g);
         k.hc.destroy(g);
         k.hcf.destroy(g);
-
         k.gdn.destroy(g);
         k.moe.destroy(g);
         k.attn.destroy(g);
