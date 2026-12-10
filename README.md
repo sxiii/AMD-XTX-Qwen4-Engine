@@ -1,11 +1,11 @@
-# AMD-Engine
+# MAD Engine
 <img width="1280" height="634" alt="image" src="https://github.com/user-attachments/assets/801551e5-b1af-44bf-b452-179df4f3d4b0" />
 
-Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first try (no joke). 
+So fast, that it as well might be MAD!... Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first try (no joke). 
 
 Originally this is a fork of [AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine). 
 
-However, soon enough I run the included model on this engine against itself and right now it reaches close to 470 tok/s on some tests. And it's continuing on work and improvement on itself at this pace. Crazy! So latest versions include a lot of changes from Qwen4-35B-A3B-ABLITERATED-IQ4_XS.
+However, soon enough I run the included model on this engine against itself and right now it reaches close to 470 tok/s on some tests. And it's continuing on work and improvement on itself at this pace. Crazy! So latest versions include a lot of changes from Qwen4-35B-A3B-ABLITERATED-IQ4_XS. Works with both "normal" Qwen4 (Unsloth) and Abliterated one. Tried the same quants.
 
 ## Test results
 
