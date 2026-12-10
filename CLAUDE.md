@@ -19,9 +19,10 @@ on exactly one GPU (Radeon RX 7900 XTX, gfx1100) on this machine. Rust host, han
 
 ## Publishing
 
-The public repository is a separate clone (`~/AMD-Engine-public`) with its own history; this repository has no
-remote. "Push" means `tools/publish/publish.sh -m "summary" [--push]`: it exports HEAD without `bench/results/`
-and `tools/publish/`, replaces the login name, and refuses to go on if a personal term, an e-mail address or new
-desktop details are left (`tools/publish/{hard,soft}.txt`). Never copy files there by hand and never push from
-here. Keep machine-specific detail (desktop programs, monitors, host and user names) out of tracked files; raw
-logs belong under `bench/results/`, which stays private.
+The repo pushes straight to its remotes: `origin` is the public GitHub repo
+(github.com/sxiii/AMD-XTX-Qwen4-Engine; master tracks it), `upstream` is
+Maggus407/AMD-XTX-Qwen4-Engine, the fork source, merged in when upstream moves. Commit on master;
+if `origin/master` moved (the README sometimes gets edited on GitHub), `git pull --rebase` before
+pushing. Under `bench/results/` only the small run metadata is tracked (server-args.txt,
+binaries.sha256, `*.runner.log`, `*.server.log`); the data files (`*.jsonl`) and the selection dumps
+(`sel-*.bin`, gitignored) stay local.
