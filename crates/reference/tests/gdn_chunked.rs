@@ -13,7 +13,7 @@
 //! today), the chunked form in f64 (the algebra), in f32, and with every matrix-product operand rounded
 //! to f16 (f32 sums) — outputs and final state, for C = 16 / 32 / 64.
 //! `cargo test -p reference --release --test gdn_chunked -- --ignored --nocapture`
-use reference::{Logits, Opts, Reference, State, Trace, ops::Act};
+use reference::{KvFmt, Logits, Opts, Reference, State, Trace, ops::Act};
 use std::path::Path;
 
 const SD: usize = 128;
@@ -251,7 +251,10 @@ fn chunked_against_sequential() {
         })
         .collect();
     tr.last_layer = Some(last);
-    let r = Reference::new(&w, Opts { act: Act::F32, kv_f16: true });
+    let r = Reference::new(&w, Opts {
+        act: Act::F32,
+        kv: KvFmt::F16,
+    });
     r.forward(&mut State::new(&w), &toks, Logits::Last, &mut tr);
     let (hk, hv) = (w.cfg.ssm_groups, w.cfg.ssm_dt_rank);
     println!("{} tokens; relative L2 error against the sequential rule in f64, worst of the value heads looked at (outputs / final state)", toks.len());
@@ -331,7 +334,10 @@ fn decay_per_chunk() {
     let mut tr = Trace::all();
     tr.only = (0..=last).map(|il| format!("gate-{il}")).collect();
     tr.last_layer = Some(last);
-    let r = Reference::new(&w, Opts { act: Act::F32, kv_f16: true });
+    let r = Reference::new(&w, Opts {
+        act: Act::F32,
+        kv: KvFmt::F16,
+    });
     r.forward(&mut State::new(&w), &toks, Logits::Last, &mut tr);
     let hv = w.cfg.ssm_dt_rank;
     println!("{} tokens; Σ log decay over windows of 64 tokens (0 = no decay): per layer the strongest window, the median, and exp of the strongest", toks.len());

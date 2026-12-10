@@ -1,6 +1,6 @@
 //! Phase 3.11: MTP block vs llama.cpp (`tools/tensor-dump/mtp-dump` output).
 //!   mtp DIR ID,ID,... [--llama-cpu]
-use reference::{Logits, MtpState, Opts, Reference, State, Trace, dump, ops::Act};
+use reference::{KvFmt, Logits, MtpState, Opts, Reference, State, Trace, dump, ops::Act};
 
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
@@ -9,7 +9,7 @@ fn main() {
     let emul = a.iter().any(|x| x == "--llama-cpu");
     let opts = Opts {
         act: if emul { Act::LlamaCpu } else { Act::F32 },
-        kv_f16: emul,
+        kv: if emul { KvFmt::F16 } else { KvFmt::F32 },
     };
     let mp = std::env::var("AMD_ENGINE_MODEL").unwrap_or_else(|_| {
         format!(

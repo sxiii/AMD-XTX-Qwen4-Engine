@@ -2,7 +2,7 @@
 //! M-RoPE positions, PLE with `<|image_pad|>`, pooled indexer keys at the block's first member. Oracle:
 //! `tools/vision/refs.sh` (llama.cpp CPU, f16 K/V). The image rows are llama.cpp's own, so this checks the
 //! text side alone. Skipped when the dumps or the model are missing.
-use reference::{Cells, Logits, Opts, Reference, State, Trace, dump, ops::Act};
+use reference::{Cells, KvFmt, Logits, Opts, Reference, State, Trace, dump, ops::Act};
 use std::path::{Path, PathBuf};
 use vision::{Grid, Layout, prep};
 
@@ -75,7 +75,11 @@ fn case(w: &model::Weights, name: &str, img: (u32, u32), act: Act) -> Option<(f6
         w,
         Opts {
             act,
-            kv_f16: act == Act::LlamaCpu,
+            kv: if act == Act::LlamaCpu {
+                KvFmt::F16
+            } else {
+                KvFmt::F32
+            },
         },
     );
     let mut st = State::new(w);
@@ -170,7 +174,7 @@ fn layers_after_image() {
         &w,
         Opts {
             act: Act::LlamaCpu,
-            kv_f16: true,
+            kv: KvFmt::F16,
         },
     );
     let mut st = State::new(&w);

@@ -1,7 +1,7 @@
 //! Greedy generation vs llama.cpp (`tensor-dump --gen N` output). Each step is fed llama.cpp's token, so
 //! all N steps are compared even after a divergence; a step disagrees when our argmax differs.
 //!   generate DIR ID,ID,... [--llama-cpu] [--kv-f16] [--n N]
-use reference::{Logits, Opts, Reference, State, Trace, dump, ops::Act};
+use reference::{KvFmt, Logits, Opts, Reference, State, Trace, dump, ops::Act};
 
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
@@ -13,7 +13,11 @@ fn main() {
         } else {
             Act::F32
         },
-        kv_f16: a.iter().any(|x| x == "--kv-f16"),
+        kv: if a.iter().any(|x| x == "--kv-f16") {
+            KvFmt::F16
+        } else {
+            KvFmt::F32
+        },
     };
     let steps: Vec<(u32, f32, u32, f32)> = std::fs::read_to_string(dir.join("gen.txt"))
         .unwrap()

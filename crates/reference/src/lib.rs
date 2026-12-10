@@ -14,6 +14,8 @@ pub mod vit;
 mod attn;
 mod cells;
 pub use cells::*;
+mod kv;
+pub use kv::KvFmt;
 mod gdn;
 mod moe;
 mod mtp;
@@ -32,15 +34,15 @@ const DW: usize = D * HC;
 #[derive(Debug, Clone, Copy)]
 pub struct Opts {
     pub act: Act,
-    /// Round cached K, V and indexer keys to fp16 (llama.cpp's default cache type).
-    pub kv_f16: bool,
+    /// The number format of the K/V cache (TODO F22).
+    pub kv: KvFmt,
 }
 
 impl Default for Opts {
     fn default() -> Self {
         Opts {
             act: Act::F32,
-            kv_f16: false,
+            kv: KvFmt::F32,
         }
     }
 }
@@ -227,11 +229,13 @@ impl<'w> Reference<'w> {
     }
 
     fn kv_round(&self, x: &mut [f32]) {
-        if self.opts.kv_f16 {
-            for v in x {
-                *v = ops::round_f16(*v);
-            }
-        }
+        kv::round(self.opts.kv, x)
+    }
+
+    /// The indexer keys and the pooled keys: f16 in every format but F32 (the engine's indexer cache
+    /// is f16 whatever the K/V format).
+    fn kv_round_idx(&self, x: &mut [f32]) {
+        kv::round_idx(self.opts.kv, x)
     }
 
     /// Run one chunk of cells (text tokens and image embeddings with their positions).

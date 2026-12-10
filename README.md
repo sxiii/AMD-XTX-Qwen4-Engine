@@ -173,6 +173,10 @@ development machine (131072 context, Q8_0 K/V cache, MTP speculation depth 2, 5-
 
 Context sizes: 65536, 131072, or 262144 (the last keeps older K/V history in host memory).
 
+The K/V cache is Q8_0. An experimental 4-bit form is measured on the CPU reference only (TODO F22):
+the `logits` example of `crates/reference` takes `--kv-f16 | --kv-q8 | --kv-q4 | --kv-q4_0`; there is
+no server flag and no kernel until its error and VRAM numbers exist.
+
 Speed with a full context (one prompt of that length, then 512 generated tokens; 2 seeds each):
 
 | Prompt length | Server context | Decode | Prefill | Time to first token | llama.cpp decode |

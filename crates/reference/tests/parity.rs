@@ -7,7 +7,7 @@
 //!   B. f32 oracle + teacher forcing: the per-layer distance caused by llama.cpp's Q8 activation rounding.
 //!   C. f32 oracle free-running: end-to-end agreement of the last-token distribution.
 //! Skipped when the model or the tool binary is absent. Tolerances: see TODO-history.md Phase 3.1.
-use reference::{Logits, Opts, Reference, State, Trace, dump, ops::Act};
+use reference::{KvFmt, Logits, Opts, Reference, State, Trace, dump, ops::Act};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -109,7 +109,11 @@ fn run(
         w,
         Opts {
             act,
-            kv_f16: act == Act::LlamaCpu,
+            kv: if act == Act::LlamaCpu {
+                KvFmt::F16
+            } else {
+                KvFmt::F32
+            },
         },
     );
     let mut st = State::new(w);

@@ -19,7 +19,7 @@
 //! Prints, per attention layer, how recent the selected blocks are and what a ring or an LRU cache of
 //! blocks would hit, and the entropy of the K/V cells as Q8_0; writes the cells to OUT/{k,v}-L.q8.
 use rayon::prelude::*;
-use reference::{Logits, Opts, Reference, State, Trace, dump, ops, ops::Act};
+use reference::{KvFmt, Logits, Opts, Reference, State, Trace, dump, ops, ops::Act};
 
 const D: usize = 2048;
 const SPLITS: [usize; 4] = [256, 512, 1024, 1536];
@@ -88,7 +88,7 @@ fn head(a: &[String]) {
         &w,
         Opts {
             act: Act::F32,
-            kv_f16: false,
+            kv: KvFmt::F32,
         },
     );
     let (mut hs, mut ref_logits) = (Vec::<f32>::new(), Vec::<f32>::new());
@@ -389,7 +389,7 @@ fn qsa(a: &[String]) {
         &w,
         Opts {
             act: Act::LlamaCpu,
-            kv_f16: true,
+            kv: KvFmt::F16,
         },
     );
     let mut st = State::new(&w);
@@ -623,7 +623,7 @@ fn trace(a: &[String]) {
         &w,
         Opts {
             act: Act::LlamaCpu,
-            kv_f16: true,
+            kv: KvFmt::F16,
         },
     );
     let mut st = State::new(&w);

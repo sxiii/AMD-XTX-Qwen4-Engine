@@ -17,7 +17,10 @@ import json, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "refs/q91b")
 CLI = os.path.join(ROOT, "target/release/amd-engine")
-COMMIT = "be1d63d"
+# The corpora were first cut at be1d63d (2026-12-07, TODO 9.1b); that history is gone — the public
+# repo starts at 9eec06a (2026-12-08). The closest fixed snapshot of the same day, so the rebuild is
+# byte-identical to the 9.1b corpora unless decode.rs or the agent's files moved in between.
+COMMIT = "9eec06a"
 
 
 def show(path):

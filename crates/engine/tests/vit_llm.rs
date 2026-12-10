@@ -12,7 +12,7 @@ use engine::spec::{Config, Depth, ImageCells, Session, generate_in};
 use engine::vit::{Home, Vit};
 use engine::weights::load;
 use gpu::Gpu;
-use reference::{Cells, Logits, Opts, Reference, State, Trace, dump, ops::Act};
+use reference::{Cells, KvFmt, Logits, Opts, Reference, State, Trace, dump, ops::Act};
 use std::path::{Path, PathBuf};
 use vision::{Layout, prep};
 
@@ -131,7 +131,7 @@ fn image_prompt() {
         &w,
         Opts {
             act: Act::F32,
-            kv_f16: true,
+            kv: KvFmt::F16,
         },
     );
     let mut text_logits = None;
@@ -474,7 +474,7 @@ fn video_prompt() {
                 next_pos: c.l.next,
                 images: &images,
             };
-            Reference::new(&w, Opts { act, kv_f16: true })
+            Reference::new(&w, Opts { act, kv: KvFmt::F16 })
                 .forward_cells(&mut State::new(&w), &cells, Logits::Last, &mut Trace::off())
                 .logits
         };

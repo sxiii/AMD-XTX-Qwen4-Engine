@@ -8,6 +8,7 @@
 //! Skipped when the dumps, the mmproj or the model are missing.
 use reference::dump::{self, diff};
 use reference::ops::Act;
+use reference::KvFmt;
 use reference::vit::Vit;
 use reference::{Cells, Logits, Opts, Reference, State, Trace};
 use std::path::{Path, PathBuf};
@@ -295,7 +296,11 @@ fn run(
         w,
         Opts {
             act,
-            kv_f16: act == Act::LlamaCpu,
+            kv: if act == Act::LlamaCpu {
+                KvFmt::F16
+            } else {
+                KvFmt::F32
+            },
         },
     );
     let mut st = State::new(w);
@@ -446,7 +451,7 @@ fn layers_after_video() {
         &w,
         Opts {
             act: Act::LlamaCpu,
-            kv_f16: true,
+            kv: KvFmt::F16,
         },
     );
     let mut st = State::new(&w);
@@ -560,8 +565,12 @@ fn prefix_sensitivity() {
     };
     let v = w.cfg.vocab;
     let mut outs = Vec::new();
-    for (act, kv_f16) in [(Act::LlamaCpu, true), (Act::F32, false), (Act::F32, true)] {
-        let r = Reference::new(&w, Opts { act, kv_f16 });
+    for (act, kv) in [
+        (Act::LlamaCpu, KvFmt::F16),
+        (Act::F32, KvFmt::F32),
+        (Act::F32, KvFmt::F16),
+    ] {
+        let r = Reference::new(&w, Opts { act, kv });
         let mut st = State::new(&w);
         outs.push(
             r.forward(&mut st, ids, Logits::All, &mut Trace::off())

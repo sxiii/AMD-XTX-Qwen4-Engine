@@ -9,7 +9,7 @@
 use engine::decode::Decoder;
 use engine::weights::load;
 use gpu::Gpu;
-use reference::{Logits, MtpState, Opts, Reference, State, Trace, ops::Act};
+use reference::{KvFmt, Logits, MtpState, Opts, Reference, State, Trace, ops::Act};
 use std::path::Path;
 
 fn rel_l2(a: &[f32], b: &[f32]) -> f64 {
@@ -46,7 +46,7 @@ fn mtp_vs_reference() {
         &w,
         Opts {
             act: Act::F32,
-            kv_f16: true,
+            kv: KvFmt::F16,
         },
     );
     let out = r.forward(&mut State::new(&w), &ids, Logits::Last, &mut Trace::off());

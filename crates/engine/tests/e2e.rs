@@ -10,7 +10,7 @@ use engine::decode::Decoder;
 use engine::sample::{N_VOCAB, SampleParams};
 use engine::weights::load;
 use gpu::Gpu;
-use reference::{Logits, Opts, Reference, State, Trace, ops::Act};
+use reference::{KvFmt, Logits, Opts, Reference, State, Trace, ops::Act};
 use std::path::Path;
 use std::time::Instant;
 
@@ -169,7 +169,7 @@ fn prompt_file(f: &str) -> String {
 
 const ORACLE: Opts = Opts {
     act: Act::F32,
-    kv_f16: true,
+    kv: KvFmt::F16,
 };
 
 #[test]
@@ -277,7 +277,7 @@ fn drift() {
     let mut tr = Trace::all();
     let opts = Opts {
         act: Act::F32,
-        kv_f16: true,
+        kv: KvFmt::F16,
     };
     let out = Reference::new(&w, opts).forward(&mut State::new(&w), &ids, Logits::All, &mut tr);
     let h = tr.map.get("h_nextn#0").unwrap();
@@ -402,12 +402,12 @@ fn oracle_sensitivity() {
     let mut ids = tok.encode(&chat(&tpl, &prompt_file("long.txt")), true);
     ids.truncate(std::env::var("E2E_DEPTH").map_or(3000, |s| s.parse().unwrap()));
     let np = ids.len();
-    let run = |kv_f16: bool| {
+    let run = |kv: KvFmt| {
         let r = Reference::new(
             &w,
             Opts {
                 act: Act::F32,
-                kv_f16,
+                kv,
             },
         );
         let mut st = State::new(&w);
@@ -419,8 +419,8 @@ fn oracle_sensitivity() {
         let out = r.forward(&mut st, &ids[np - 1..], Logits::Last, &mut tr);
         (out.logits, tr)
     };
-    let (l16, t16) = run(true);
-    let (l32, t32) = run(false);
+    let (l16, t16) = run(KvFmt::F16);
+    let (l32, t32) = run(KvFmt::F32);
     println!(
         "{np} tokens, oracle F16 KV vs F32 KV: last-token logits rel-L2 {:.1e}, KL {:.1e}, argmax {} vs {}",
         rel_l2(&l16, &l32),

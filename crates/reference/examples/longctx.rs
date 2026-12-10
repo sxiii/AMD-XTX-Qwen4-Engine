@@ -3,7 +3,7 @@
 //! and the last-token logits (`--no-logits`). The reference runs in chunks, with the residual of layers
 //! 0..=L forced to llama.cpp's, so the indexer input of layer L is exact; layers after L run free.
 //!   longctx DIR IDS_FILE [--layer L] [--chunk N] [--llama-cpu]
-use reference::{Logits, Opts, Reference, State, Trace, dump, ops::Act};
+use reference::{KvFmt, Logits, Opts, Reference, State, Trace, dump, ops::Act};
 use std::collections::BTreeSet;
 
 fn main() {
@@ -25,7 +25,7 @@ fn main() {
     let emul = a.iter().any(|x| x == "--llama-cpu");
     let opts = Opts {
         act: if emul { Act::LlamaCpu } else { Act::F32 },
-        kv_f16: emul,
+        kv: if emul { KvFmt::F16 } else { KvFmt::F32 },
     };
     let mp = std::env::var("AMD_ENGINE_MODEL").unwrap_or_else(|_| {
         format!(

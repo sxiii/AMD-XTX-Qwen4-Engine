@@ -1,6 +1,6 @@
 //! Run the reference on a token list and compare every traced tensor with a tensor-dump directory.
 //!   cargo run --release -p reference --example compare -- DUMPDIR ID,ID,... [--llama-cpu] [--kv-f16] [--chunk N]
-use reference::{Logits, Opts, Reference, State, Trace, dump, ops::Act};
+use reference::{KvFmt, Logits, Opts, Reference, State, Trace, dump, ops::Act};
 
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
@@ -12,7 +12,11 @@ fn main() {
         } else {
             Act::F32
         },
-        kv_f16: a.iter().any(|x| x == "--kv-f16"),
+        kv: if a.iter().any(|x| x == "--kv-f16") {
+            KvFmt::F16
+        } else {
+            KvFmt::F32
+        },
     };
     let chunk = a
         .iter()

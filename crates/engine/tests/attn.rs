@@ -10,7 +10,7 @@ use engine::matvec::MatVec;
 use engine::weights::load;
 use gpu::{Gpu, Heap, Staging};
 use rayon::prelude::*;
-use reference::{Logits, MtpState, Opts, Reference, State, Trace};
+use reference::{KvFmt, Logits, MtpState, Opts, Reference, State, Trace};
 use std::path::Path;
 use std::time::Instant;
 
@@ -167,7 +167,7 @@ fn attn_vs_reference() {
     let r = Reference::new(
         &w,
         Opts {
-            kv_f16: true,
+            kv: KvFmt::F16,
             ..Opts::default()
         },
     );

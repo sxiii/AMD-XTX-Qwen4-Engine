@@ -1,8 +1,9 @@
 //! The float oracle's logits for a token file (TODO 9.1b): `Act::F32`, true f32 K/V, chunks of 64.
-//!   logits TOKFILE OUTDIR N FROM [--llama-cpu] [--kv-f16] [--chunk C]
+//!   logits TOKFILE OUTDIR N FROM [--llama-cpu] [--kv-f16] [--kv-q8] [--kv-q4] [--kv-q4_0] [--chunk C]
 //! `--llama-cpu --kv-f16` = the emulation of llama.cpp's CPU backend (activations rounded as ggml does).
+//! The `--kv-*` flags pick the K/V cache format (TODO F22); the indexer keys stay f16 in all of them.
 //! writes OUTDIR/logits.bin (TDMP, positions FROM .. N-1) and OUTDIR/from. About 0.3 s per token.
-use reference::{Logits, Opts, Reference, State, Trace, ops::Act};
+use reference::{KvFmt, Logits, Opts, Reference, State, Trace, ops::Act};
 use std::io::Write;
 
 fn main() {
@@ -36,7 +37,17 @@ fn main() {
         } else {
             Act::F32
         },
-        kv_f16: flag("--kv-f16"),
+        kv: if flag("--kv-f16") {
+            KvFmt::F16
+        } else if flag("--kv-q8") {
+            KvFmt::Q8
+        } else if flag("--kv-q4") {
+            KvFmt::Q4
+        } else if flag("--kv-q4_0") {
+            KvFmt::Q4_0
+        } else {
+            KvFmt::F32
+        },
     };
     let r = Reference::new(&w, opts);
     let mut st = State::new(&w);
