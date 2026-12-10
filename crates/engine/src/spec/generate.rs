@@ -54,6 +54,8 @@ pub fn generate_in(
     // small, and below CHUNK_MIN tokens the quiet windows are cheaper (≈ 2.3 ms per token).
     const CHUNK_MIN: usize = 40;
     let chunk_at = |pos: usize| (np - 1).saturating_sub(pos).min(pf_max() as usize);
+    let tail = mtp_tail() as usize; // F27: only the last `tail` positions of the prompt get MTP cells
+    let mtp_at = |p: usize, n: usize| spec && (tail == 0 || p + n > (np - 1).saturating_sub(tail));
     let gather = |pos: usize, n: usize| -> Vec<f32> {
         (pos..pos + n)
             .into_par_iter()
@@ -96,7 +98,7 @@ pub fn generate_in(
             let (r, v) = std::thread::scope(|s| {
                 let h = (next.1 >= CHUNK_MIN).then(|| s.spawn(|| gather(next.0, next.1)));
                 let r =
-                    dec.prefill_cells(&prompt[pos..pos + chunk], pos as u32, &ples, spec, &rows);
+                    dec.prefill_cells(&prompt[pos..pos + chunk], pos as u32, &ples, mtp_at(pos, chunk), &rows);
                 (r, h.map(|h| h.join().unwrap()))
             });
             r?;

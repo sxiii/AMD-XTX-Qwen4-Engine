@@ -32,6 +32,8 @@ mod mixer;
 mod moe;
 mod mtp;
 mod ple;
+mod tail;
+pub use tail::{mtp_tail, set_mtp_tail};
 
 /// Hard limit on the configured prefill chunk size.
 pub const PF_MAX: u32 = 2048;

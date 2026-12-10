@@ -2,7 +2,8 @@
 //!
 //!   amd-engine-server [--host 127.0.0.1] [--port 8090] [--ctx 131072 (65536 | 262144)] [--kv q8|f16] [--spec 2]
 //!       [--margins 0.5,1[,m3] | --no-margins] [--shortlist 40960] [--idle-unload SECONDS]
-//!       [--round-log FILE] [--suffix auto|K | --no-suffix] [--prefill f16|dense|split] [--hud | --no-hud]
+//!       [--round-log FILE] [--suffix auto|K | --no-suffix] [--prefill f16|dense|split] [--mtp-tail 0]
+//!       [--hud | --no-hud]
 //!       [--mmproj FILE [--image-min-tokens 1024] [--image-max-tokens 1024] [--vision-reserve 256]]
 //!
 //! `--hud` / `--no-hud` (TODO U1): the control-center screen of the server's own terminal. It runs
@@ -17,6 +18,12 @@
 //! product on f16 operands per multiply; `split` = operands in two f16 parts (the default before, about
 //! 1.4× slower on a cold prompt); `dense` = single f16 for the dense products only. `PF_F16` in the
 //! environment overrides it.
+//!
+//! `--mtp-tail K` (TODO F27, experimental): write MTP draft cells for the last K positions of a prompt
+//! only; `0` (the default) = every position, the full MTP pass. The tail is at least K (the chunk that
+//! contains the boundary runs the whole pass). Skipped cells are holes the later drafts attend to: the
+//! output distribution cannot move (drafts are verified against the trunk), but acceptance may fall —
+//! measure it before serving. `PF_MTP_TAIL` in the environment overrides it.
 //!
 //! `--round-log FILE` (TODO B6): append one JSON line per generation round (draft source, drafts made /
 //! verified / accepted, their margins, certain rejection by the draft shortlist, draft / verify / round
@@ -119,6 +126,12 @@ fn main() {
         engine::decode::PrefillFormat::parse(&format)
             .unwrap_or_else(|| die(format!("--prefill {format}: f16, dense or split"))),
     );
+    // F27: MTP cells for the last k positions of a prompt only (0 = off, every position — the full
+    // MTP pass). The tail is at least k: the chunk containing the boundary runs the whole pass.
+    let tail = parsed("--mtp-tail", "0")
+        .parse()
+        .unwrap_or_else(|_| die("--mtp-tail: a number".into()));
+    engine::decode::set_mtp_tail(tail);
     // image input (TODO V7): the tower's file, and the tokens per image (the llama.cpp route's setting)
     let tokens = |flag: &str| -> u32 {
         parsed(flag, "1024")
@@ -229,6 +242,7 @@ fn main() {
         "suffix": opt.suffix.map(|p| p.min_k),
         "shortlist": opt.shortlist,
         "prefill_chunk_tokens": engine::decode::pf_max(),
+        "prefill_mtp_tail": engine::decode::mtp_tail(),
         "prefill_format": engine::decode::prefill_format().name(),
         "prefill_scratch_bytes": engine::decode::Decoder::prefill_plan_bytes(opt.ctx),
         "prefill_dense_correction": std::env::var("PF_DENSE_CORRECTION").as_deref().unwrap_or("both"),

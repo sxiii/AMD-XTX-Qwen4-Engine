@@ -115,7 +115,9 @@ impl<'g> Decoder<'g> {
     /// history) stands after the last token, as after that many quiet steps, up to the f16 GEMM noise.
     ///
     /// `mtp`: also write the MTP cache cells of the chunk's positions, so that [`Decoder::draft`] can
-    /// follow; needs [`Decoder::prefill_ready`]. Without it the MTP cache is left behind (plain decoding).
+    /// follow; needs [`Decoder::prefill_ready`]. Without it the MTP cache is left behind (plain decoding)
+    /// — except with an MTP tail (F27, [`mtp_tail`]): a skipped chunk then still counts as level, its
+    /// holes accepted (see [`Decoder::prefill_cells`]).
     pub fn prefill(
         &mut self,
         toks: &[u32],
@@ -205,7 +207,13 @@ impl<'g> Decoder<'g> {
         self.pf = Some(pf);
         let (t, res) = run?;
         self.pf_last = (nr, res);
-        if mtp {
+        if mtp || mtp_tail() > 0 {
+            // With an MTP tail (F27) a chunk that skipped the MTP pass leaves the cache behind on
+            // purpose: the cells of the positions below are holes every later draft attends to as
+            // garbage (accepted — the drafts are verified against the trunk). The hidden row of the
+            // chunk's last token is there whatever (`mtp` only gates the `pf_mtp` pass), so the
+            // chunk still counts as a chunk: the first chunk of the tail stages its first cell from
+            // it like after any chunk, and the checkpoints and drafts see a level cache.
             self.mtp_pos = pos + nr;
             self.h_src = HSrc::Chunk { next: pos + nr };
         } else {
