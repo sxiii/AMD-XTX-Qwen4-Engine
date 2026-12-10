@@ -105,8 +105,8 @@ target/release/bench-endpoint \
 | System RAM | 64 GiB installed (2 × 32 GiB DDR4-3200; 128 GiB motherboard capacity) |
 | Kernel | Linux 7.3.6-zen1-2-zen (`x86_64`) |
 | Engine | Custom |
-| Model & Quant | Unsloth Qwen4-35B-A3B-UD-IQ4_XS |
-| Model & Quant | Qwen4-35B-A3B-ABLITERATED-UD-IQ4_XS |
+| Model & Quant | [Unsloth Qwen4-35B-A3B-UD-IQ4_XS](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main/UD-IQ4_XS) |
+| Model & Quant | [Qwen4-35B-A3B-OBLITERATED-UD-IQ4_XS](https://huggingface.co/PersonneAdmin/Qwen4-35B-A3B-OBLITERATED-GGUF) |
 | Long-prompt test | RFC 9110 prompt, 20,092 tokens |
 
 ## Download & run test data
