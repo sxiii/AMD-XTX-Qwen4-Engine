@@ -742,6 +742,20 @@ a single round; old 6.6). Do not rebuild it; the per-round signal is the top-2 m
   oracle knows `accepted`, no decision-time signal predicts it well enough to change a
   profitably — and the width-3 draft call stays the floor long cannot recover from. The
   box stays open on (c) alone.
+  **(c) commands prepared 2026-12-10 (`round_profile`, B8's tool, builds clean).** The tool
+  needs the prompt past the depth (`depth + 20·rounds + 8 ≤ tokens`): long.txt (20,043)
+  reaches depth 19,715 at 16 rounds — within 1.5 % of long's serving depth; reason.txt
+  (410) only 242 at 8 rounds, below its serving depth, so run A's depth-410 point on the
+  long text is the apples-to-apples shallow one. After `llm down` (and any 18090 server)
+  and `echo high | sudo tee /sys/class/drm/card1/device/power_dpm_force_performance_level`:
+  `target/release/examples/round_profile --prompt long --depths 410,19715 --rounds 16
+  --reps 8 --out bench/results/S5-<ts>/profile-long.jsonl`, then
+  `--prompt reason --depths 242 --rounds 8 --reps 4 --out .../profile-reason.jsonl`, then
+  `llm up`. Read the per-dispatch labels and the family ablation at both depths: the
+  410 → 19,715 growth on one text is the depth effect (attention / indexer / K/V reads),
+  reason's own row the text effect; whichever family differs is the stage to take. Wall
+  numbers are cleanest after the F22 dumps finish (their CPU load inflates host walls,
+  not the GPU spans).
 
 ## C — CPU suffix drafter (guide p. 5, P0) — nothing of it exists
 
