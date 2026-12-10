@@ -464,9 +464,13 @@ fn prefill_profile() {
                 ),
             ));
             for i in 1..cn {
+                // The recall chunk re-feeds the first `cn` tokens at position `at`, so token `i`'s
+                // two predecessors are the chunk's own `i - 1` and, at `i == 1`, the token just
+                // before the chunk (`at - 1`) instead of `i - 2`, which would underflow.
+                let prev2 = if i >= 2 { c.ids[i - 2] } else { c.ids[at - 1] };
                 v.extend(model::ple::embedding(
                     &c.w,
-                    &model::ple::rows(&c.w.cfg, c.ids[i], [Some(c.ids[i - 1]), Some(c.ids[i - 2])]),
+                    &model::ple::rows(&c.w.cfg, c.ids[i], [Some(c.ids[i - 1]), Some(prev2)]),
                 ));
             }
             v
