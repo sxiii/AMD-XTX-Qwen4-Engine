@@ -11,7 +11,8 @@ However, soon enough I run the included model on this engine against itself and 
 
 | Sample | Decode Tokens / s | Prefill Tokens |
 |---|---|---|
-| RFC 9110 prompt, first 80 KB cut-out | 299–311 tok/s | 4,414 tok/s |
+| RFC 9110 prompt, first 80 KB cut-out | 299-311 tok/s | 4,414 tok/s |
+| Opencode, various tasks | 275-457 (Spikes) |
 
 ## AMD Radeon RX 7900 XTX — Speculative Decoding Benchmark
 
