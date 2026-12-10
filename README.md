@@ -22,18 +22,18 @@ Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first
 
 ### Summary
 
-| Metric | Qwen Toolcall | Qwen Patch | Qwen Memory |
-|:--|--:|--:|--:|
-| Prompt tokens | 10,534 | 12,549 | 8,405 |
-| Decode speed — min (tok/s) | 360.3 | 300.2 | 267.5 |
-| Decode speed — P10 (tok/s) | 360.6 | 307.2 | 269.9 |
-| **Decode speed — median (tok/s)** | **380.3** | **328.0** | **274.2** |
-| Decode speed — P90 (tok/s) | 394.2 | 374.3 | 280.9 |
-| Decode speed — max (tok/s) | 397.8 | 381.4 | 280.9 |
-| Prefill speed — median (tok/s) | 3,953.1 | 3,935.1 | 3,917.7 |
-| TTFT — median (ms) | 2,671.4 | 3,195.7 | 2,152.9 |
-| Round time — median (ms) | 8.09 | 7.92 | 7.77 |
-| Cached prompt tokens | 0 | 0 | 0 |
+| Metric | Qwen Toolcall | Qwen Patch | Qwen Memory | **Long 128K** |
+|:--|--:|--:|--:|--:|
+| Prompt tokens | 10,534 | 12,549 | 8,405 | **127,998** | 
+| Decode speed — min (tok/s) | 360.3 | 300.2 | 267.5 | **272.8** |
+| Decode speed — P10 (tok/s) | 360.6 | 307.2 | 269.9 | **276.0** |
+| **Decode speed — median (tok/s)** | **380.3** | **328.0** | **274.2** | **285.9** |
+| Decode speed — P90 (tok/s) | 394.2 | 374.3 | 280.9 | **307.6** |
+| Decode speed — max (tok/s) | 397.8 | 381.4 | 280.9 | **318.1** |
+| Prefill speed — median (tok/s) | 3,953.1 | 3,935.1 | 3,917.7 | **3,806.3** |
+| TTFT — median (ms) | 2,671.4 | 3,195.7 | 2,152.9 | **33,635.8** |
+| Round time — median (ms) | 8.09 | 7.92 | 7.77 | **8.35** |
+| Cached prompt tokens | 0 | 0 | 0 | **0** |
 
 ### Per-seed Decode Performance
 
