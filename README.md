@@ -1,6 +1,10 @@
 # AMD-Engine
 
-Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first try (no joke). This is a fork of [AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine). GPU is unlocked and with allowed max power; but not overclocked in any way. During the run GPU takes almost full power at ~389 W (according to nvtop).
+Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first try (no joke). 
+
+Originally this is a fork of [AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine). 
+
+However, soon enough I run the included model on this engine against itself and right now it reaches close to 470 tok/s on some tests. And it's continuing on work and improvement on itself at this pace. Crazy! So latest versions include a lot of changes from Qwen4-35B-A3B-ABLITERATED-IQ4_XS.
 
 ## Test results
 
@@ -91,7 +95,8 @@ target/release/bench-endpoint \
 | System RAM | 64 GiB installed (2 × 32 GiB DDR4-3200; 128 GiB motherboard capacity) |
 | Kernel | Linux 7.3.6-zen1-2-zen (`x86_64`) |
 | Engine | Custom |
-| Model & Quant | Unsloth Qwen4-35B-A3B-UD-IQQ_XS |
+| Model & Quant | Unsloth Qwen4-35B-A3B-UD-IQ4_XS |
+| Model & Quant | Qwen4-35B-A3B-ABLITERATED-UD-IQ4_XS |
 | Long-prompt test | RFC 9110 prompt, 20,092 tokens |
 
 ## Download & run test data
