@@ -3181,6 +3181,21 @@ hwmon `power1_average` / `temp*_input` / `fan1_input` / `freq1_input`) — reads
   the zoom hotkeys moving it to 184 and back, a live resize to 80×24 followed exactly (debug panel
   intact at that size too) and back, `x` exits 0 with termios restored. The rate chart stays empty
   until a real decode — U2.
+- [x] U4 `host` The HUD's four defects and the 2×2 grid (2026-12-10, user on the served build): the
+  graphs froze after ~100 s, the hotkey footer was invisible, Peak never moved, and the ask was a VRAM
+  graph with all four charts in a 2×2 grid. Root cause of the freeze *and* the stuck Peak:
+  `VecDeque::truncate` removes from the **back** (verified against rustc), so `push_back(x);
+  truncate(512)` discarded the sample just pushed once the deque hit 512 — every history froze at its
+  first 512 samples (~102 s at 5 Hz) and Peak was the max of that frozen chart. Fixed: the histories
+  are `Vec<f64>` rings that pop the front (`drain(..len - HIST)`); `area` rewritten left-aligned (the
+  trace grows from the left edge, then scrolls — newest sample rightmost); a fourth chart (VRAM, from
+  the `Sample.vram` the card panel already reads) joins GPU load, card power and decode rate two to a
+  row; the hotkey footer's row is reserved in the height math and tiny terminals keep the frame and
+  the footer rather than clipping it. Two regression tests: `push_hist` keeps the newest sample (the
+  freeze) and `area` fills from the left. 2026-12-10: clippy silent, `cargo test -p server` green
+  (15 + 19), and a 211×47 pty run shows the 2×2 grid live (VRAM bar tracking the running server's
+  21.6 GiB), the footer on the last row, SIGINT exiting 0. A pty harness that stops draining the
+  master blocks the HUD mid-write — a test artifact, not the server: a real terminal drains.
 
 ## R — Recurrent state (guide p. 10, P1–P2)
 
