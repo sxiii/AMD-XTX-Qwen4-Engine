@@ -383,7 +383,7 @@ fn prefill_profile() {
     for &s in &gpu_samples {
         for k in 0..adj {
             let c = s + k;
-            if c < chunks && !gpu_timed.contains(&c) {
+            if c < ctx / cn && !gpu_timed.contains(&c) {
                 gpu_timed.push(c);
             }
         }

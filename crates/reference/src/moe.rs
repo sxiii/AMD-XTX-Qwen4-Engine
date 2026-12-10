@@ -1,5 +1,7 @@
 //! Routed experts and the shared expert.
 
+use std::collections::BTreeMap;
+
 use super::*;
 
 impl Reference<'_> {
