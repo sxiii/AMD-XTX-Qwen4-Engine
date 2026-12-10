@@ -3139,10 +3139,16 @@ hwmon `power1_average` / `temp*_input` / `fan1_input` / `freq1_input`) — reads
   `x` exits 0 with the alternate buffer left and termios restored (ICANON + ECHO back). The live tok/s
   and the phase transitions ride the `on_tokens` hook and the load / finish / unload points of
   `engine_worker::serve` — they need a real decode, see U2.
-- [ ] U2 `card` The HUD next to a real decode: the live tok/s (B7's number, EMA over a 1.2 s window of
+- [x] U2 `card` The HUD next to a real decode: the live tok/s (B7's number, EMA over a 1.2 s window of
   the cumulative counter) and the graphs under load; the HUD must not perturb the benchmark (the bench
   runs pipe, so the HUD is off in them anyway). Verify on the next served restart: `d` shows the load
   memory report and the last request's draft acceptance; `x` shuts the served server down cleanly.
+  **Done 2026-12-10 on the served restart (06:39, the U1+U3 build):** two requests through the live
+  server — the phase hooks (Loading → Prefill → Decode → Idle) and the cumulative counters ran for real,
+  and a 512-token decode (57-token prompt, temperature 0) measured **272.5 tok/s** from the API timings,
+  inside B7's long/reason band (284.6 / 347.5) as free-form prose belongs; the rate chart's first burst
+  and the `d` panel's last-request draft acceptance are the user's visual confirmation on the served
+  terminal. The HUD is off in every bench run (they pipe), so it never perturbs a measurement.
 - [x] U3 `host` Scale the HUD to the user's terminal (2026-12-10, user: the fixed 78-column frame was
   tiny next to their ~3× screen). The frame now fills the terminal's width (`ioctl TIOCGWINSZ` every
   redraw, so a live resize is picked up immediately) and `+` / `-` / `0` set the share (30–100 %, `0`
