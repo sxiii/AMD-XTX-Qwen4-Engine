@@ -345,7 +345,16 @@ fn steps_noise_floor() {
     }
 }
 
-/// Untimed wall time and per-dispatch GPU timings at selected populated depths.
+/// Untimed wall time and per-dispatch GPU timings at selected populated depths (DC1).
+///
+/// `PF_N` chunk tokens, `PF_CTX` context (65536 | 131072 | 262144), `PF_MTP`, `PF_CHUNKS` chunks
+/// in the walk, `PF_SAMPLE_AT` absolute token depths sampled in both passes, `PF_ADJ` (default 3):
+/// the GPU pass times each sampled depth and the next `PF_ADJ − 1` chunk boundaries, so the kernel
+/// times show the slope across a boundary. `PF_OUT` JSONL path — the sampled chunks' selections go
+/// beside it as `sel-<profile>-<pos>.bin`. `PF_EACH` kernel label: its per-dispatch times.
+/// `PF_TRACE=1`: one line per submission. After each pass's walk, a "recall" chunk — the early text
+/// at the depth the pass reached (an agent re-reading an early file: the upper bound of the cold
+/// share of a deep chunk).
 #[test]
 #[ignore = "needs the GPU"]
 fn prefill_profile() {
@@ -357,6 +366,7 @@ fn prefill_profile() {
     assert!((1..=engine::decode::pf_max() as usize).contains(&cn));
     let chunks = env("PF_CHUNKS", 6);
     assert!(chunks > 0);
+    let adj = env("PF_ADJ", 3).max(1);
     let (wall_samples, gpu_samples) = match std::env::var("PF_SAMPLE_AT") {
         Ok(v) => {
             let mut chunks: Vec<usize> = v
@@ -369,7 +379,18 @@ fn prefill_profile() {
         }
         Err(_) => ((0..chunks).collect(), vec![chunks - 1]),
     };
-    let last = *wall_samples.last().unwrap();
+    let mut gpu_timed: Vec<usize> = Vec::new();
+    for &s in &gpu_samples {
+        for k in 0..adj {
+            let c = s + k;
+            if c < chunks && !gpu_timed.contains(&c) {
+                gpu_timed.push(c);
+            }
+        }
+    }
+    gpu_timed.sort_unstable();
+    gpu_timed.dedup();
+    let last = *wall_samples.last().unwrap().max(gpu_timed.last().unwrap());
     assert!(last < ctx / cn && last * cn + cn.next_multiple_of(64) <= ctx);
     let n = (last + 1) * cn;
     let prompt = std::env::var_os("PF_PROMPT").map_or_else(
@@ -390,9 +411,10 @@ fn prefill_profile() {
         "PF_EXPERT_CORRECTION",
     ]
     .map(|k| (k, std::env::var(k).ok()));
-    let mut log = std::env::var_os("PF_OUT").map(|out| {
+    let out = std::env::var_os("PF_OUT").map(|out| benchrun::repo().join(out));
+    let mut log = out.as_ref().map(|out| {
         benchrun::Jsonl::create(
-            benchrun::repo().join(out),
+            out.clone(),
             &model,
             json!({
                 "runner": "prefill_profile",
@@ -403,9 +425,10 @@ fn prefill_profile() {
                 "mtp": mtp == 1,
                 "chunk_tokens": cn,
                 "max_chunk_tokens": engine::decode::pf_max(),
+                "adjacent_chunks": adj,
                 "scratch_bytes": Decoder::prefill_plan_bytes(ctx as u32),
                 "wall_sample_depths": wall_samples.iter().map(|ch| ch * cn).collect::<Vec<_>>(),
-                "gpu_sample_depths": gpu_samples.iter().map(|ch| ch * cn).collect::<Vec<_>>(),
+                "gpu_sample_depths": gpu_timed.iter().map(|ch| ch * cn).collect::<Vec<_>>(),
                 "prefill_env": prefill_env,
                 "binary_sha256": std::env::current_exe().ok().and_then(|p| benchrun::sha256_file(&p)),
             }),
@@ -425,8 +448,60 @@ fn prefill_profile() {
             kv_q8,
         )?;
         dec.prefill_alloc()?;
+        dec.enable_pf_sel_dump()?;
         dec.prefill(&c.ids[..cn], 0, &c.ples(0, cn), mtp == 1)?;
-        for (profile, samples) in [("wall", &wall_samples), ("gpu", &gpu_samples)] {
+        // PLE rows of the recall chunk at `at`: the early text's own rows, its first row's two
+        // predecessors from the deep text before it.
+        let recall_ples = |at: usize| -> Vec<f32> {
+            assert!(at >= 2);
+            let mut v = Vec::with_capacity(cn * 2048);
+            v.extend(model::ple::embedding(
+                &c.w,
+                &model::ple::rows(
+                    &c.w.cfg,
+                    c.ids[0],
+                    [Some(c.ids[at - 1]), Some(c.ids[at - 2])],
+                ),
+            ));
+            for i in 1..cn {
+                v.extend(model::ple::embedding(
+                    &c.w,
+                    &model::ple::rows(&c.w.cfg, c.ids[i], [Some(c.ids[i - 1]), Some(c.ids[i - 2])]),
+                ));
+            }
+            v
+        };
+        // DC1: the last chunk's selections beside `PF_OUT`: per attention layer and round, per
+        // column a u32 count then the count block ids (ascending).
+        let dump_sel = |dec: &Decoder, name: &str| -> gpu::Result<()> {
+            let sel = dec.pf_selections()?;
+            let rounds = cn.div_ceil(64);
+            let mut f = std::io::BufWriter::new(
+                std::fs::File::create(out.as_ref().unwrap().with_file_name(name)).unwrap(),
+            );
+            use std::io::Write as _;
+            for l in 0..10usize {
+                for b in 0..rounds {
+                    let cols = 64.min(cn - b * 64);
+                    let base = (l * rounds + b) * (64 * 516 * 4);
+                    let w = |i: usize| {
+                        u32::from_le_bytes(
+                            sel[base + 4 * i..base + 4 * (i + 1)].try_into().unwrap(),
+                        )
+                    };
+                    for col in 0..cols {
+                        let nsel = w(col * 516 + 512) as usize;
+                        f.write_all(&(nsel as u32).to_le_bytes()).unwrap();
+                        for k in 0..nsel {
+                            f.write_all(&w(col * 516 + k).to_le_bytes()).unwrap();
+                        }
+                    }
+                }
+            }
+            f.flush().map_err(|e| gpu::Error::Io(e.to_string()))?;
+            Ok(())
+        };
+        for (profile, samples) in [("wall", &wall_samples), ("gpu", &gpu_timed)] {
             dec.reset()?;
             for ch in 0..=*samples.last().unwrap() {
                 let sampled = samples.binary_search(&ch).is_ok();
@@ -438,6 +513,7 @@ fn prefill_profile() {
                 let t0 = std::time::Instant::now();
                 let tm = dec.prefill(&c.ids[pos..pos + cn], pos as u32, &ples, mtp == 1)?;
                 let wall_ms = t0.elapsed().as_secs_f64() * 1e3;
+                dec.pf_trace_line(0.0);
                 if !sampled {
                     continue;
                 }
@@ -466,6 +542,9 @@ fn prefill_profile() {
                         cn as f64 * 1e3 / wall_ms,
                     );
                 }
+                if out.is_some() {
+                    dump_sel(&dec, &format!("sel-{profile}-{pos}.bin"))?;
+                }
                 if let Some(log) = &mut log {
                     // The batched MTP cache pass is the tail of the command buffer. Its first
                     // dispatch is mtp_in, which is absent from trunk prefill.
@@ -486,6 +565,38 @@ fn prefill_profile() {
                         "mtp_gpu_us": mtp_gpu_us,
                         "kernels": kernels.iter().map(|&(label, us, count)|
                             json!({"label": label, "us": us, "count": count})).collect::<Vec<_>>(),
+                        "gpu": benchrun::gpu_now(),
+                    }))
+                    .unwrap();
+                }
+            }
+            // DC1: the recall chunk — the early text at the depth the pass reached.
+            let rpos = (*samples.last().unwrap() + 1) * cn;
+            if rpos + cn.next_multiple_of(64) <= ctx {
+                let t0 = std::time::Instant::now();
+                let tm = dec.prefill(&c.ids[..cn], rpos as u32, &recall_ples(rpos), mtp == 1)?;
+                let wall_ms = t0.elapsed().as_secs_f64() * 1e3;
+                dec.pf_trace_line(0.0);
+                println!(
+                    "recall chunk at {rpos} ({} tokens behind): {wall_ms:.1} ms = {:.0} tok/s",
+                    rpos,
+                    cn as f64 * 1e3 / wall_ms,
+                );
+                if out.is_some() {
+                    dump_sel(&dec, &format!("sel-{profile}-recall-{rpos}.bin"))?;
+                }
+                if let Some(log) = &mut log {
+                    log.row(json!({
+                        "profile": profile,
+                        "recall": true,
+                        "populated_tokens": rpos,
+                        "prompt_n": cn,
+                        "wall_ms": wall_ms,
+                        "gpu_us": tm.as_ref().map(|t| t.total_us),
+                        "kernels": tm.as_ref().map_or_else(Vec::new, |t| t.by_label().iter()
+                            .map(|&(label, us, count)|
+                                json!({"label": label, "us": us, "count": count}))
+                            .collect::<Vec<_>>()),
                         "gpu": benchrun::gpu_now(),
                     }))
                     .unwrap();

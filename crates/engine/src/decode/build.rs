@@ -341,6 +341,7 @@ impl<'g> Decoder<'g> {
             span: false,
             skip: std::env::var("DECODE_SKIP").unwrap_or_default(),
             snap: None,
+            pf_snap: None,
             sections: Vec::new(),
             res_final: 0,
             mtp,
@@ -368,6 +369,7 @@ impl<'g> Decoder<'g> {
             slot_free: Vec::new(),
             pf: None,
             pf_last: (0, 0),
+            pf_parts: None,
         };
         {
             // greedy parameters for the drafts (llama.cpp drafts with the top-1 candidate)

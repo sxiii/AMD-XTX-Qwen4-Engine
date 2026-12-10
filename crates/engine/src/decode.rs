@@ -27,6 +27,8 @@ pub use prefill::{
     set_prefill_format,
 };
 
+mod pftrace;
+
 mod ckpt;
 mod scratch;
 pub use ckpt::*;
@@ -226,6 +228,9 @@ pub struct Decoder<'g> {
     skip: String,
     /// Debug: per-layer residual and indexer selection copies ([`Decoder::enable_snapshots`]).
     snap: Option<Buffer>,
+    /// DC1: per attention layer and round, the prefill chunks' indexer selection copies
+    /// ([`Decoder::enable_pf_sel_dump`]); `None` = off.
+    pf_snap: Option<Buffer>,
     /// (kernel family, first dispatch index) in recording order.
     sections: Vec<(&'static str, usize)>,
     /// The residual buffer that holds `h_nextn` after a step.
@@ -274,6 +279,9 @@ pub struct Decoder<'g> {
     pf: Option<Box<prefill::Prefill>>,
     /// (tokens, h_nextn buffer) of the last prefill chunk.
     pf_last: (u32, u64),
+    /// Parts of the last prefill submission ([`Decoder::prefill_cells`]), for
+    /// [`Decoder::pf_trace_line`] (DC1).
+    pf_parts: Option<pftrace::PfParts>,
     /// Host time of the step-buffer writes and shortlist syncs so far ([`Decoder::host_times`]).
     host: HostTimes,
     /// Expert-overlap telemetry ([`Decoder::set_expert_log`]); `None` = off.

@@ -1,5 +1,6 @@
 //! Recording and running a prefill chunk.
 
+use super::super::pftrace::{PfParts, pf_trace_on};
 use super::*;
 
 impl<'g> Decoder<'g> {
@@ -84,7 +85,7 @@ impl<'g> Decoder<'g> {
                 if side == 0 {
                     match &l.mixer {
                         Mixer::Gdn(w, st) => self.pf_gdn(&mut r, pf, w, *st, n, nr),
-                        Mixer::Attn(w, c) => self.pf_attn(&mut r, pf, w, c, n, nr, pos0),
+                        Mixer::Attn(w, c) => self.pf_attn(&mut r, pf, w, c, n, nr, pos0, il / 4),
                     }
                 } else {
                     self.pf_moe(&mut r, pf, &l.moe, n);
@@ -160,11 +161,19 @@ impl<'g> Decoder<'g> {
         );
         assert_eq!(ples.len(), toks.len() * 2048);
         assert_eq!(self.awaiting, 0, "accept() the last window first");
+        // PF_TRACE (DC1): the parts of this submission, read by [`Decoder::pf_trace_line`].
+        let trace = pf_trace_on();
+        let t0 = std::time::Instant::now();
         self.flush()?;
-        self.tier_before(tier::TRUNK, pos, n)?;
-        if mtp {
-            self.tier_before(tier::MTP, pos, n)?;
-        }
+        let flush_s = t0.elapsed().as_secs_f64();
+        let t_tier = std::time::Instant::now();
+        let (copy0, rr0) = self.tier_before(tier::TRUNK, pos, n)?;
+        let (copy1, rr1) = if mtp {
+            self.tier_before(tier::MTP, pos, n)?
+        } else {
+            (0.0, 0.0)
+        };
+        let tier_s = t_tier.elapsed().as_secs_f64();
         let mut pf = match self.pf.take() {
             Some(p) => p,
             None => Box::new(Prefill::new(
@@ -201,9 +210,15 @@ impl<'g> Decoder<'g> {
             });
             e[ples.len() * 4..n as usize * 2048 * 4].fill(0);
         }
-        let run = self
-            .record_prefill(&pf, n, nr, pos, mtp)
-            .and_then(|(cmd, res)| Ok((self.gpu.run(&cmd)?, res)));
+        let t_rec = std::time::Instant::now();
+        let rec = self.record_prefill(&pf, n, nr, pos, mtp);
+        let rec_s = t_rec.elapsed().as_secs_f64();
+        let cm0 = self.gpu.clock();
+        let run = rec.and_then(|(cmd, res)| Ok((self.gpu.run(&cmd)?, res)));
+        let (submit_s, wait_s) = {
+            let d = self.gpu.clock() - cm0;
+            (d.submit_s, d.wait_s)
+        };
         self.pf = Some(pf);
         let (t, res) = run?;
         self.pf_last = (nr, res);
@@ -218,6 +233,22 @@ impl<'g> Decoder<'g> {
             self.h_src = HSrc::Chunk { next: pos + nr };
         } else {
             self.h_src = HSrc::Lost;
+        }
+        if trace {
+            self.pf_parts = Some(PfParts {
+                pos,
+                n,
+                nr,
+                wall_s: t0.elapsed().as_secs_f64(),
+                flush_s,
+                tier_s,
+                copy_s: copy0 + copy1,
+                rerecord_s: rr0 + rr1,
+                rec_s,
+                submit_s,
+                wait_s,
+                gpu_us: t.as_ref().map(|t| t.total_us),
+            });
         }
         Ok(t)
     }

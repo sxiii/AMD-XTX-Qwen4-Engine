@@ -109,10 +109,12 @@ pub fn generate_in(
             r?;
             ahead = v.map(|v| (next.0, next.1, v));
             pos += chunk;
+            let ck0 = st.ckpt_s;
             if plan.due(cfg.ckpt_every, pos, last_ck, np) {
                 checkpoint(dec, &mut st, pos, None, np - 1)?;
                 last_ck = pos;
             }
+            dec.pf_trace_line(st.ckpt_s - ck0);
             continue;
         }
         if spec {
@@ -154,12 +156,10 @@ pub fn generate_in(
     let t_gen = Instant::now();
     let mut last_ck = np - 1;
     let mut cancelled = false;
-    // host timeline (TODO B4): decoder calls are booked by a Probe; `lap` = seconds since `t`,
-    // restarting `t`
+    // host timeline (TODO B4): decoder calls are booked by a Probe; `lap` = seconds since `t`, restarting `t`
     let mut tl = Timeline::default();
     let lap = |t: &mut Instant| {
-        let now = Instant::now();
-        let d = (now - *t).as_secs_f64();
+        let (now, d) = (Instant::now(), t.elapsed().as_secs_f64());
         *t = now;
         d
     };

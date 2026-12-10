@@ -4,7 +4,9 @@ use super::*;
 
 impl<'g> Decoder<'g> {
     /// Attention layer of a chunk: `mixed` → `out`; K/V cells, raw keys and pooled keys of the chunk's
-    /// positions are appended first, then every token attends up to its own position.
+    /// positions are appended first, then every token attends up to its own position. `al` = the
+    /// attention layer's index (0..10), the round's selection copy goes to its piece of the
+    /// [`Decoder::enable_pf_sel_dump`] side buffer.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn pf_attn(
         &self,
@@ -15,6 +17,7 @@ impl<'g> Decoder<'g> {
         n: u32,
         nr: u32,
         pos0: u32,
+        al: usize,
     ) {
         let a = &pf.a;
         let (s, bytes) = attn_s(a.fam, pf_max() as u64, self.ctx);
@@ -155,6 +158,19 @@ impl<'g> Decoder<'g> {
                 cols,
             );
             r.barrier();
+            // DC1: this round's selection, into the layer's piece of the dump side buffer
+            if let Some(sn) = &self.pf_snap {
+                let rb = (ATT_ROUND * (TOP_BLOCKS + 4) * 4) as u64;
+                let rmax = pf_max() as u64 / ATT_ROUND as u64;
+                r.copy(
+                    &pf.buf,
+                    s.sel - pf.buf.addr,
+                    sn,
+                    (al as u64 * rmax + b as u64) * rb,
+                    rb,
+                );
+                r.barrier();
+            }
             assert_eq!(CHUNK, 64);
             let deep = !self.k.attn.shallow();
             if let Some(pair) = pf.pair.as_ref().filter(|_| cache.q8) {

@@ -39,7 +39,7 @@ mod tail;
 pub use tail::{mtp_tail, set_mtp_tail};
 
 /// Attention columns scored / attended per round (bounds the per-column scratch: scores, partial sums).
-const ATT_ROUND: u32 = 64;
+pub(super) const ATT_ROUND: u32 = 64;
 /// Bytes of one half of the decoded-weight scratch (largest set: GDN qkvz + beta/alpha).
 const W_BYTES: u64 = 49 << 20;
 /// `pstep` layout: word 0 = position of token 0, words 1.. = token ids; from byte `PS_ROUND` one position

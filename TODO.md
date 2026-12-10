@@ -145,7 +145,7 @@ Findings from reading the code on 2026-12-10, nothing run; *est.* = estimate. Ru
 `bench/results/DC-20261210/ckpt_sim.py`, `ckpt_g2c.py`. DC1–DC2 measure; the boxes after them say what each
 measurement decides.
 
-- [ ] DC1 `host` → `card` **Measure first** (takes N4's place). Host, every switch off by default:
+- [x] DC1 `host` → `card` **Measure first** (takes N4's place). Host, every switch off by default:
   `prefill_profile` at `PF_CTX=262144` on `long250k` (it asserts 65536 | 131072, `tests/prefill.rs:356`), 3
   adjacent chunks per depth, the sampled chunks' selections dumped, a "recall" chunk of early text after a
   deep one (an agent re-reading an early file: upper bound of the cold share); `PF_TRACE=1`, one line per
@@ -161,6 +161,22 @@ measurement decides.
   slots otherwise change the ring, `attn.rs:243-252`). Decode is judged on round and kernel time, not on
   tok/s of a few seeds at temp 1.0; a stage's share = its ms per token × 2,048 against the served chunk.
   PCIe link speed / width and GTT recorded; `journalctl -k -o short-monotonic` beside the trace.
+  Host half done 2026-12-10 (laptop, compiles clean, `./check.sh` green). `decode/pftrace.rs`: `PfParts`
+  and `Decoder::{enable_pf_sel_dump, pf_selections, pf_trace_line}`; `prefill_cells` times flush / the two
+  `tier_before` (copy, rerecord) / record / submit / wait and stashes them; `spec/generate.rs` prints the
+  line per chunk with the checkpoint that followed. `prefill_profile` takes `PF_CTX` 262144, `PF_ADJ`
+  adjacent timed chunks per sampled depth, `PF_SAMPLE_AT`, `PF_OUT` with the sampled chunks' selections
+  beside it (`sel-<profile>-<pos>.bin`) and a recall chunk of the early text after each pass.
+  `round_profile --widths` climbs the depths with no reset and no re-prefill (each depth realigns with a
+  window → accept → checkpoint on from the last one's end), the first 64 rounds after a prefill as their
+  own cold curve, ≥ 150 warm-up rounds when deep. In-process runs export `PF_F16=f16` and `KV_Q8=1`.
+  `tools/dc1.sh` is the card half, one script beside the desktop: served 262144 / Q8_0 / spec 2 / margins
+  0.5,1 server with `PF_TRACE` (2,048-token chunks where they fit, else 1,024, labelled), `long` cold as
+  the drift probe at start and end, `long250k` cold × 2 for the marginal prefill curve, `prefill_profile`
+  per kernel at 102K / 110K / 164K / 205K / 246K, `round_profile` 64K → 246K with `ATTN_SCORE_WIN=1` at
+  ~200K / ~246K and `KV_SLOTS=0` against 4,096 at a fixed `KV_HOT=106496`; records the PCIe link and GTT
+  and closes with `journalctl -k -o short-monotonic`. The numbers land in `bench/results/DC-<stamp>/` when
+  `tools/dc1.sh` runs on the desktop (RX 7900 XTX); none are on record yet.
 - [ ] DC2 `host` → `card` **Agent-session replayer** `tools/agent-replay.py` (standard library, HTTP from
   `soak.py`): Qwen Code's system prompt + 10 tools (`bench/workloads/qwen-toolcall.json`), scripted
   assistant turns, tool results cut from `long` / `long80k` / `long250k` with G2c's sizes (read_file median

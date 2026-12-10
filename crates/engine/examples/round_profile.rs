@@ -1,16 +1,20 @@
 //! Profile of one verify round at populated depth (TODO B8).
 //!
 //!   cargo run -p engine --release --example round_profile -- [--depths 1000,20000,64000] [--rounds 48]
-//!       [--reps 24] [--prompt long80k] [--ctx 131072] [--out bench/results/B8-<stamp>/profile.jsonl]
+//!       [--reps 24] [--widths 2,3] [--prompt long80k] [--ctx 131072] [--out bench/results/B8-<stamp>/profile.jsonl]
 //!
 //! `--prompt` names a file of `bench/workloads/`; `--ctx 262144` profiles the
-//! tiered cache (TODO T3).
+//! tiered cache (TODO T3). The depths climb without a reset: each depth prefills on from where
+//! the last one's rounds left the sequence (DC1).
 //!
 //! Serving setup: 131072 context, Q8_0 K/V, draft shortlist 40,960 + ring 8,192. For each depth the
-//! prompt's first D tokens go through prefill (with MTP cells); then, at widths 2 and 3 columns
-//! (depth 1 and 2), rounds of draft + verify window on the prompt's own next tokens (teacher-forced:
+//! prompt's first D tokens go through prefill (with MTP cells); then, at the `--widths` column
+//! widths, rounds of draft + verify window on the prompt's own next tokens (teacher-forced:
 //! every column is accepted, so the depth moves by at most rounds × 3 tokens per pass):
 //!
+//! 0. cold curve: the first 64 rounds at this width after the prefill — cold slots, what a
+//!    50–300-token agent reply sees: per-round wall and draft / window GPU; at depths ≥ 65536,
+//!    150 rounds run before measuring (the rest warm up);
 //! 1. untimed: wall of the PLE gather, the draft call, the window call and the whole round;
 //! 2. GPU span (timestamps around each submission): GPU time of draft and window; host = wall − GPU
 //!    of the same rounds;
@@ -91,8 +95,22 @@ fn main() {
         .split(',')
         .map(|s| s.parse().unwrap())
         .collect();
+    assert!(
+        depths.windows(2).all(|w| w[0] < w[1]),
+        "--depths ascending (the depths climb without a reset)"
+    );
     let rounds: usize = arg(&a, "--rounds", "48").parse().unwrap();
     let reps: usize = arg(&a, "--reps", "24").parse().unwrap();
+    let widths: Vec<usize> = arg(&a, "--widths", "2,3")
+        .split(',')
+        .map(|s| s.parse().unwrap())
+        .collect();
+    assert!(
+        !widths.is_empty()
+            && widths.windows(2).all(|w| w[0] < w[1])
+            && *widths.last().unwrap() <= 4,
+        "--widths ascending, at most 4"
+    );
     let prompt = arg(&a, "--prompt", "long80k");
     let ctx: u32 = arg(&a, "--ctx", "131072").parse().unwrap();
     let out = arg(
@@ -105,7 +123,11 @@ fn main() {
     let tok = tokenizer::Tokenizer::from_gguf(&w.model).unwrap();
     let text = gguf::locate::prompt(&prompt);
     let ids = tok.encode(&text, true);
-    let need = depths.iter().max().unwrap() + 2 * 4 * rounds + 3 * 4 * rounds + 8;
+    let wsum: usize = widths.iter().sum();
+    let need = depths.iter().max().unwrap()
+        + (150 + 2 * rounds + 8 + 16) * wsum
+        + widths.last().unwrap()
+        + 8;
     assert!(
         ids.len() >= need,
         "{prompt}: {} tokens, need {need}",
@@ -188,6 +210,7 @@ fn main() {
         json!({
             "runner": "examples/round_profile", "ctx": ctx, "kv": "q8_0", "prompt": prompt,
             "prompt_tokens": ids.len(), "depths": depths, "rounds": rounds, "reps": reps,
+            "widths": widths, "cold_rounds": 64,
             "shortlist": SHORTLIST, "ring": RING, "level": level,
             "bytes_by_class": by_class.iter().map(|(c, b)| json!([c, b])).collect::<Vec<_>>(),
             "dense_window_bytes": dense_window, "draft_bytes": draft_bytes,
@@ -195,13 +218,33 @@ fn main() {
     )
     .unwrap();
 
-    for &depth in &depths {
+    // DC1: the depths climb — no reset and no re-prefill between them: each depth prefills on from
+    // where the last one's rounds left the sequence.
+    let greedy = SampleParams::greedy();
+    let mut pos = 0usize;
+    for (di, &depth) in depths.iter().enumerate() {
         dec.set_span(false).unwrap();
         dec.set_timed(false).unwrap();
         dec.set_skip("").unwrap();
-        dec.reset().unwrap();
+        if di == 0 {
+            dec.reset().unwrap();
+            pos = 0;
+        } else {
+            // Realignment: the ablation left h_src=Lost with win_pos at its last position, and
+            // mtp_pos stands one draft behind the sequence (at the last draft's position + 1).
+            // Re-run the last window at P = pos − c — the ablation's own pattern: cells behind the
+            // sequence are rewritten, only timing survives — accept all of it, then checkpoint at
+            // the sequence end: the checkpoint drafts the MTP cell of the token at pos (catching
+            // the window's columns up), copies the hidden row of pos − 1 into the step's final
+            // residual and leaves h_src=Plain, which is exactly what prefill_ready wants.
+            let c = *widths.last().unwrap();
+            let p = pos - c;
+            dec.window(&ids[p..pos], p as u32, &ples(p, c), &vec![greedy; c])
+                .unwrap();
+            dec.accept(c as u32);
+            dec.checkpoint(pos as u32, Some(ids[pos])).unwrap();
+        }
         let tp = Instant::now();
-        let mut pos = 0usize;
         while pos < depth {
             let n = (depth - pos).min(engine::decode::pf_max() as usize);
             dec.prefill(&ids[pos..pos + n], pos as u32, &ples(pos, n), true)
@@ -209,10 +252,9 @@ fn main() {
             pos += n;
         }
         println!(
-            "\n## depth {depth}: prefill {:.1} s",
+            "\n## depth {depth}: prefill {:.1} s (sequence at {pos})",
             tp.elapsed().as_secs_f64()
         );
-        let greedy = SampleParams::greedy();
         // one round at `pos`: draft cols - 1, verify cols, accept all
         let round = |dec: &mut Decoder, pos: &mut usize, cols: usize| {
             let t0 = Instant::now();
@@ -235,9 +277,20 @@ fn main() {
             ([s(t0, t1), s(t1, t2), s(t2, t3), s(t0, t3)], td, tw)
         };
         let mut measured = Vec::new();
-        for cols in [2usize, 3] {
-            // warm-up (records the commands)
-            for _ in 0..4 {
+        for &cols in &widths {
+            // 0. cold curve (DC1): the first 64 rounds at this width after the prefill — cold
+            // slots, what a 50–300-token agent reply sees: per-round wall and draft / window GPU.
+            let cold_n = 64;
+            dec.set_span(true).unwrap();
+            let mut cold: Vec<(f64, f64, f64)> = Vec::new();
+            for _ in 0..cold_n {
+                let (t, td, tw) = round(&mut dec, &mut pos, cols);
+                cold.push((t[3], td.unwrap().total_us, tw.unwrap().total_us));
+            }
+            dec.set_span(false).unwrap();
+            // warm-up (records the commands); deep depths run ≥ 150 rounds before measuring
+            let warm_n = if depth >= 65536 { 150 } else { cold_n };
+            for _ in cold_n..warm_n {
                 round(&mut dec, &mut pos, cols);
             }
             // 1. untimed wall
@@ -312,14 +365,15 @@ fn main() {
                 distinct,
                 expert_read,
                 bytes_round,
+                cold,
             ));
         }
-        // 5. ablation, after both widths: the ablated windows are never accepted, which leaves no
-        // hidden row for a later draft (the next depth starts from reset). Rep i runs every family
+        // 5. ablation, after all widths: the ablated windows are never accepted, which leaves no
+        // hidden row for a later draft. Rep i runs every family
         // in turn on the window at pos - 4 (i + 1): behind the sequence, so every cell it reads is
         // written, and new tokens each rep, so the experts are not the last window's (a fixed
         // position runs cache-warm). Those cells are rewritten with the wrong recurrent state,
-        // which only the timing survives; reset follows.
+        // which only the timing survives.
         dec.flush().unwrap();
         dec.set_span(true).unwrap();
         let skips: Vec<(&str, String)> = std::iter::once("")
@@ -330,7 +384,7 @@ fn main() {
             })
             .collect();
         let mut ablation = Vec::new();
-        for cols in [2usize, 3] {
+        for &cols in &widths {
             let mut v: Vec<Vec<f64>> = vec![Vec::new(); skips.len()];
             for i in 0..reps {
                 let q = pos - 4 * (i + 1);
@@ -353,12 +407,33 @@ fn main() {
         }
         dec.set_skip("").unwrap();
         dec.set_span(false).unwrap();
-        for ((cols, wall, gd, gw, host, nd, nb, labels, distinct, expert_read, bytes_round), abl) in
-            measured.into_iter().zip(ablation)
+        for (
+            (cols, wall, gd, gw, host, nd, nb, labels, distinct, expert_read, bytes_round, cold),
+            abl,
+        ) in measured.into_iter().zip(ablation)
         {
             let full = abl[0].1;
+            let cw: Vec<f64> = cold.iter().map(|c| c.0).collect();
+            let cd: Vec<f64> = cold.iter().map(|c| c.1).collect();
+            let cwn: Vec<f64> = cold.iter().map(|c| c.2).collect();
+            let med = |v: &[f64]| {
+                let mut v = v.to_vec();
+                v.sort_by(f64::total_cmp);
+                benchrun::quantile(&v, 0.5)
+            };
+            let q10 = |v: &[f64]| {
+                let mut v = v.to_vec();
+                v.sort_by(f64::total_cmp);
+                benchrun::quantile(&v, 0.1)
+            };
+            let q90 = |v: &[f64]| {
+                let mut v = v.to_vec();
+                v.sort_by(f64::total_cmp);
+                benchrun::quantile(&v, 0.9)
+            };
             println!(
                 "\n### depth {depth}, {cols} columns (ablation at positions {} … {})\n\
+                 cold (first {} rounds): wall {:.0} µs (p10 {:.0} / p90 {:.0}), draft GPU {:.0} µs, window GPU {:.0} µs\n\
                  wall per round {:.0} µs = PLE gather {:.0} + draft call {:.0} + window call {:.0}\n\
                  GPU span: draft {gd:.0} µs, window {gw:.0} µs → host (span-round wall − GPU, same rounds) {host:.0} µs ({:.1} %)\n\
                  window: {nd} dispatches, {nb} barriers\n\
@@ -366,6 +441,12 @@ fn main() {
                  → {:.0} GB/s over the round wall, {:.0} GB/s over draft + window GPU",
                 pos - 4 * reps,
                 pos - 4,
+                cold.len(),
+                med(&cw),
+                q10(&cw),
+                q90(&cw),
+                med(&cd),
+                med(&cwn),
                 wall[3],
                 wall[0],
                 wall[1],
@@ -394,6 +475,11 @@ fn main() {
             jl.row(json!({
                 "depth": depth, "cols": cols, "ablation_pos": [pos - 4 * reps, pos - 4],
                 "wall_us": {"ple": wall[0], "draft": wall[1], "window": wall[2], "round": wall[3]},
+                "cold_wall_us": {"n": cold.len(), "min": cw.iter().cloned().fold(f64::INFINITY, f64::min),
+                                 "p10": q10(&cw), "median": med(&cw), "p90": q90(&cw),
+                                 "max": cw.iter().cloned().fold(f64::NEG_INFINITY, f64::max)},
+                "cold_gpu_us": {"draft_median": med(&cd), "window_median": med(&cwn)},
+                "cold_each_us": cold.iter().map(|c| json!([c.0, c.1, c.2])).collect::<Vec<_>>(),
                 "gpu_us": {"draft": gd, "window": gw},
                 "host_us": host,
                 "window_dispatches": nd, "window_barriers": nb,

@@ -176,18 +176,21 @@ impl<'g> Decoder<'g> {
 
     /// Call before a submission whose attention kernels of group `which` run at positions `pos ..` and
     /// write the cells `pos .. pos + n` (the sequence holds the cells below `pos`). No-op when the
-    /// cache is not tiered.
-    pub(super) fn tier_before(&mut self, which: usize, pos: u32, n: u32) -> Result<()> {
+    /// cache is not tiered. Returns (tier copy seconds, rerecord seconds) for [`Decoder::pf_trace_line`].
+    pub(super) fn tier_before(&mut self, which: usize, pos: u32, n: u32) -> Result<(f64, f64)> {
         if self.kv_hot == self.ctx {
-            return Ok(());
+            return Ok((0.0, 0.0));
         }
         // TODO T3: the plain kernels while they are the same bits; a change of form drops the recordings
         let a = &mut self.k.attn;
         let shallow = !a.shallow_off && crate::attn::shallow_next(a.shallow, self.kv_hot, pos + n);
+        let t_rr = std::time::Instant::now();
         if shallow != a.shallow {
             a.shallow = shallow;
             self.rerecord_all()?;
         }
+        let rerecord_s = t_rr.elapsed().as_secs_f64();
+        let t_copy = std::time::Instant::now();
         if self.kv_slots != 0 {
             // A slot holds a block of the sequence it was filled on. Blocks get slots only when they are
             // whole below `position of column 0 + HOT_AHEAD − ring`; `slot_top` is the highest such
@@ -208,8 +211,9 @@ impl<'g> Decoder<'g> {
         if let Some((from, to)) = mirror {
             self.tier_copy(which, from, to, true)?;
         }
+        let copy_s = t_copy.elapsed().as_secs_f64();
         self.tier[which] = t;
-        Ok(())
+        Ok((copy_s, rerecord_s))
     }
 
     /// Host memory then holds the cells below `len` of every cache (for [`Decoder::park`]).
