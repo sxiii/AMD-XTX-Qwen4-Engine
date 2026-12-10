@@ -6,8 +6,10 @@
 //! counters and the clock, and redraws the screen at ~10 Hz in the terminal's alternate buffer —
 //! one stable screen, nothing spammed into the scroll. The frame scales with the terminal: it fills
 //! its width (the `+` / `-` / `0` hotkeys set the share) and the history grid — GPU busy %, card
-//! power, decode rate, VRAM — takes the height that is left, two charts to a row. The hotkey footer
-//! is always the last row of the frame. Hotkeys: `d` debug panel, `g` history grid,
+//! power, decode rate, VRAM — takes the height that is left, two charts to a row; `<` / `>` zoom
+//! the charts' time axis (more history per column, or the recent history stretched), and the range
+//! above a chart is the absolute min–max since the server started. The hotkey footer is always the
+//! last row of the frame. Hotkeys: `d` debug panel, `g` history grid,
 //! `h` help, `q` hide / show (the server keeps running), `x` graceful shutdown.
 //!
 //! It runs when the server has a terminal (or `--hud` forces it); the llama-swap route pipes the
@@ -242,9 +244,9 @@ fn run(state: Arc<Mutex<HudState>>, shutdown: Sender<()>, stop: Arc<AtomicBool>)
     let started = Instant::now();
     let mut rate_hist: VecDeque<(Instant, u64)> = VecDeque::new();
     let mut live = 0.0f64;
-    let mut busy_hist: Vec<f64> = Vec::new();
-    let mut power_hist: Vec<f64> = Vec::new();
-    let mut vram_hist: Vec<f64> = Vec::new();
+    let mut busy_hist: Hist = Hist::default();
+    let mut power_hist: Hist = Hist::default();
+    let mut vram_hist: Hist = Hist::default();
     let mut debug = false;
     let mut graphs = true;
     let mut help = false;
@@ -252,8 +254,13 @@ fn run(state: Arc<Mutex<HudState>>, shutdown: Sender<()>, stop: Arc<AtomicBool>)
     let mut frame = 0u32;
     // the frame's share of the terminal's width (TODO U3): `+` / `-` move it, `0` fills the width
     let mut zoom = 1.0f64;
+    // the time zoom (TODO U5): `tzoom` samples of history per chart column. `<` doubles it (the
+    // chart covers more time, each column the loudest of the samples it spans), `>` halves it
+    // (the recent history stretches over the columns); `0` puts both zooms back to 1 — one
+    // column, one sample. Powers of two from 1/8 to 64.
+    let mut tzoom = 1.0f64;
     // the decode rate's history, for the rate chart: one sample every second frame, like the card's
-    let mut rate_chart: Vec<f64> = Vec::new();
+    let mut rate_chart: Hist = Hist::default();
     while !stop.load(Ordering::Relaxed) {
         // one read blocks at most 100 ms: the tick of the screen
         if tty {
@@ -272,7 +279,12 @@ fn run(state: Arc<Mutex<HudState>>, shutdown: Sender<()>, stop: Arc<AtomicBool>)
                     }
                     b'+' | b'=' => zoom = (zoom + 0.1).min(1.0),
                     b'-' => zoom = (zoom - 0.1).max(0.3),
-                    b'0' => zoom = 1.0,
+                    b'<' => tzoom = (tzoom * 2.0).min(64.0),
+                    b'>' => tzoom = (tzoom / 2.0).max(0.125),
+                    b'0' => {
+                        zoom = 1.0;
+                        tzoom = 1.0;
+                    }
                     b'q' => {
                         visible = !visible;
                         if !visible && tty {
@@ -337,17 +349,17 @@ fn run(state: Arc<Mutex<HudState>>, shutdown: Sender<()>, stop: Arc<AtomicBool>)
         // the rate chart keeps the idle zeros too, so the bursts read against the silence. The cap
         // pops the front — `truncate` would eat the back and freeze the newest sample out
         if frame.is_multiple_of(2) {
-            push_hist(&mut rate_chart, live);
+            rate_chart.push(live);
             if let Some(g) = &gpu {
                 let s = g.sample();
                 if let Some(b) = s.busy {
-                    push_hist(&mut busy_hist, b as f64);
+                    busy_hist.push(b as f64);
                 }
                 if let Some((w, _)) = s.power {
-                    push_hist(&mut power_hist, w.round());
+                    power_hist.push(w.round());
                 }
                 if let Some((u, _)) = s.vram {
-                    push_hist(&mut vram_hist, u);
+                    vram_hist.push(u);
                 }
             }
         }
@@ -369,6 +381,7 @@ fn run(state: Arc<Mutex<HudState>>, shutdown: Sender<()>, stop: Arc<AtomicBool>)
                 help,
                 frame,
                 zoom,
+                tzoom,
             );
         }
     }
@@ -513,9 +526,10 @@ fn bar(frac: f64, width: usize) -> String {
     )
 }
 
-/// The histories keep this many samples (~100 s at 5 Hz) — far more than any frame width needs, so
-/// the charts scroll forever rather than running dry.
-const HIST: usize = 512;
+/// The histories keep this many samples (~27 min at 5 Hz) — the time zoom (`<` / `>`, TODO U5)
+/// compresses up to 64 samples into a column, so a wide frame can ask for more than a 512-sample
+/// ring ever held; the charts scroll forever rather than running dry.
+const HIST: usize = 8192;
 
 /// One history sample: newest at the back, oldest dropped past the cap. `drain(..k)` shifts the
 /// front off — a `VecDeque::truncate` would eat the back and freeze the newest sample out.
@@ -523,6 +537,33 @@ fn push_hist(dq: &mut Vec<f64>, v: f64) {
     dq.push(v);
     if dq.len() > HIST {
         dq.drain(..dq.len() - HIST);
+    }
+}
+
+/// One history series: the ring of recent samples plus the **absolute** min and max since the HUD
+/// started — the range above a chart is this, not the slice the ring (or the frame) happens to
+/// show, so it never drifts as old samples scroll out (TODO U5).
+#[derive(Default)]
+struct Hist {
+    vals: Vec<f64>,
+    min: f64,
+    max: f64,
+    /// No sample yet: the range starts at the first one, not at ±∞.
+    seen: bool,
+}
+
+impl Hist {
+    fn push(&mut self, v: f64) {
+        push_hist(&mut self.vals, v);
+        if !self.seen {
+            (self.min, self.max, self.seen) = (v, v, true);
+        } else {
+            self.min = self.min.min(v);
+            self.max = self.max.max(v);
+        }
+    }
+    fn last(&self) -> f64 {
+        self.vals.last().copied().unwrap_or(0.0)
     }
 }
 
@@ -546,6 +587,37 @@ fn area(vals: &[f64], max: f64, h: usize, color: &str, w: usize) -> Vec<String> 
             format!("{color}{row}{RST}")
         })
         .collect()
+}
+
+/// The series a chart plots at the time zoom `tz` (samples per column), at most `w` columns.
+/// `tz = 1`: the last samples, one column each. `tz > 1` compresses — every column is the loudest
+/// of the `tz` samples it spans, so the window covers `tz · w` samples of history; `tz < 1`
+/// stretches — the recent samples fill the width, each spanning `1 / tz` columns. Like `area`, a
+/// history shorter than the window fills from the left until it covers the window, then scrolls;
+/// the newest sample is the last column.
+fn time_view(vals: &[f64], tz: f64, w: usize) -> Vec<f64> {
+    if (tz - 1.0).abs() < f64::EPSILON {
+        let n = vals.len().min(w);
+        return vals[vals.len() - n..].to_vec();
+    }
+    if tz > 1.0 {
+        let k = tz.round() as usize;
+        let m = vals.len().min(w.saturating_mul(k));
+        vals[vals.len() - m..]
+            .chunks(k)
+            .map(|c| c.iter().copied().fold(f64::MIN, f64::max))
+            .collect()
+    } else {
+        let span = ((w as f64) * tz).round() as usize;
+        let m = vals.len().min(span.max(1));
+        let rep = (1.0 / tz).round() as usize;
+        let tail = &vals[vals.len() - m..];
+        let mut out = Vec::with_capacity(m * rep);
+        for &v in tail {
+            out.extend(std::iter::repeat_n(v, rep));
+        }
+        out
+    }
 }
 
 /// Two chart rows side by side, each `colw` columns, two spaces between: the 2×2 grid's rows.
@@ -599,10 +671,10 @@ fn draw(
     snap: &Snap,
     gpu_name: Option<&str>,
     gpu: Option<&Sample>,
-    busy_hist: &[f64],
-    power_hist: &[f64],
-    vram_hist: &[f64],
-    rate_chart: &[f64],
+    busy_hist: &Hist,
+    power_hist: &Hist,
+    vram_hist: &Hist,
+    rate_chart: &Hist,
     live: f64,
     uptime: Duration,
     debug: bool,
@@ -610,6 +682,7 @@ fn draw(
     help: bool,
     frame: u32,
     zoom: f64,
+    tzoom: f64,
 ) -> std::io::Result<()> {
     // the frame fills the terminal's width (`zoom` of it) and the graphs take the height left
     let (rows, cols) = term_size();
@@ -784,41 +857,57 @@ fn draw(
         // a terminal with no room for the grid at all keeps the frame and the hotkey footer
         if rows >= fixed + 6 {
             let h = ((rows.saturating_sub(fixed + 2 + reserve)) / 2).max(1);
-        // one chart per line of the grid, in reading order: load, power, rate, VRAM
-        let mut charts: Vec<(String, &[f64], f64, &'static str)> = Vec::new();
-        if !busy_hist.is_empty() {
-            let last = busy_hist[busy_hist.len() - 1];
+        // one chart per line of the grid, in reading order: load, power, rate, VRAM. The range
+        // above each chart is the absolute min–max since the HUD started (Hist), not the slice
+        // the ring shows; the rate chart's scale is the absolute max too, so it does not rescale
+        // as old peaks scroll out
+        let mut charts: Vec<(String, &Hist, f64, &'static str)> = Vec::new();
+        if !busy_hist.vals.is_empty() {
             charts.push((
-                format!("{DIM}GPU LOAD{RST}    now {last:.0} %"),
+                format!(
+                    "{DIM}GPU LOAD{RST}    now {:.0} % · {:.0}–{:.0} %",
+                    busy_hist.last(),
+                    busy_hist.min,
+                    busy_hist.max
+                ),
                 busy_hist,
                 100.0,
                 CYAN,
             ));
         }
-        if !power_hist.is_empty() {
+        if !power_hist.vals.is_empty() {
             let cap = gpu.and_then(|s| s.power.map(|(_, c)| c)).unwrap_or(400.0);
-            let last = power_hist[power_hist.len() - 1];
             charts.push((
-                format!("{DIM}CARD POWER{RST}  now {last:.0} W / cap {cap:.0} W"),
+                format!(
+                    "{DIM}CARD POWER{RST}  now {:.0} W · {:.0}–{:.0} W",
+                    power_hist.last(),
+                    power_hist.min,
+                    power_hist.max
+                ),
                 power_hist,
                 cap,
                 MAG,
             ));
         }
-        let peak = rate_chart.iter().copied().fold(0.0f64, f64::max);
         charts.push((
-            format!("{DIM}DECODE RATE{RST}  now {live:.0} · peak {peak:.0} tok/s"),
+            format!(
+                "{DIM}DECODE RATE{RST}  now {live:.0} · {:.0}–{:.0} tok/s",
+                rate_chart.min, rate_chart.max
+            ),
             rate_chart,
-            (peak * 1.15).max(50.0),
+            (rate_chart.max * 1.15).max(50.0),
             rate_color(live),
         ));
-        if !vram_hist.is_empty() {
-            let tot = gpu.and_then(|s| s.vram.map(|(_, t)| t)).unwrap_or(24.0);
-            let last = vram_hist[vram_hist.len() - 1];
+        if !vram_hist.vals.is_empty() {
             charts.push((
-                format!("{DIM}VRAM{RST}       now {last:.1} / {tot:.1} GiB"),
+                format!(
+                    "{DIM}VRAM{RST}       now {:.1} GiB · {:.1}–{:.1}",
+                    vram_hist.last(),
+                    vram_hist.min,
+                    vram_hist.max
+                ),
                 vram_hist,
-                tot,
+                gpu.and_then(|s| s.vram.map(|(_, t)| t)).unwrap_or(24.0),
                 GRN,
             ));
         }
@@ -827,8 +916,8 @@ fn draw(
             match chunk {
                 [a, b] => {
                     l.push(pair(&clip(&a.0, colw), &clip(&b.0, colw), colw));
-                    let ra = area(a.1, a.2, h, a.3, colw);
-                    let rb = area(b.1, b.2, h, b.3, colw);
+                    let ra = area(&time_view(&a.1.vals, tzoom, colw), a.2, h, a.3, colw);
+                    let rb = area(&time_view(&b.1.vals, tzoom, colw), b.2, h, b.3, colw);
                     for (x, y) in ra.iter().zip(rb.iter()) {
                         l.push(pair(x, y, colw));
                     }
@@ -836,7 +925,8 @@ fn draw(
                 // an odd chart out (no card telemetry): it gets the full width
                 [a] => {
                     l.push(format!("  {}", clip(&a.0, w.saturating_sub(2))));
-                    for row in area(a.1, a.2, h, a.3, w.saturating_sub(2).max(1)) {
+                    let fw = w.saturating_sub(2).max(1);
+                    for row in area(&time_view(&a.1.vals, tzoom, fw), a.2, h, a.3, fw) {
                         l.push(format!("  {row}"));
                     }
                 }
@@ -853,15 +943,20 @@ fn draw(
             format!("{DIM}[{k}]{RST} {label}")
         }
     };
-    l.push(format!(
-        "  {}   {}   {}   {}   {}   {DIM}[+ - 0]{RST} zoom {:.0} %",
+    let mut foot = format!(
+        "  {}   {}   {}   {}   {}   {DIM}[+ - 0]{RST} zoom {:.0} %   {DIM}[< >]{RST} time ×{tzoom}",
         key(debug, "d", "debug"),
         key(graphs, "g", "graphs"),
         key(help, "h", "help"),
         key(false, "q", "hide"),
         key(false, "x", "stop"),
         zoom * 100.0,
-    ));
+    );
+    // 0.5 and 0.25 read better as fractions than as 0.5× / 0.25× noise
+    if tzoom < 1.0 {
+        foot = foot.replace(&format!("×{tzoom}"), &format!("×1/{}", 1.0 / tzoom));
+    }
+    l.push(foot);
     if debug {
         l.push(top("├", "┤", w));
         l.push(format!("  {MAG}{BOLD}DEBUG{RST}"));
@@ -909,7 +1004,9 @@ fn draw(
         l.push(format!("  {DIM}h{RST}  this help"));
         l.push(format!("  {DIM}q{RST}  hide / show the HUD (the server keeps running)"));
         l.push(format!("  {DIM}x{RST}  stop the server (graceful; Ctrl-C too)"));
-        l.push(format!("  {DIM}+ - 0{RST} scale the frame to the terminal's width (0 fills it)"));
+        l.push(format!("  {DIM}+ - 0{RST} scale the frame to the terminal's width (0 fills it, and resets both zooms)"));
+        l.push(format!("  {DIM}< >{RST}  time zoom: < fits more history into the charts (each column the loudest of its samples), > stretches the recent history"));
+        l.push(format!("  {DIM}the range above a chart is the absolute min–max since the server started, not just what is on screen{RST}"));
         l.push(format!("  {DIM}speed colours: ≥ 300 green · ≥ 150 yellow · below cyan{RST}"));
     }
     // a small terminal clips the panels rather than scrolling them away
@@ -963,5 +1060,47 @@ mod tests {
         // right of the history: empty until the window fills and scrolls
         assert_eq!(col(3, 3), ' ');
         assert_eq!(col(0, 7), ' ');
+    }
+
+    #[test]
+    fn hist_tracks_the_absolute_range() {
+        // the range above a chart is the absolute min–max since the HUD started, not the ring's:
+        // samples past the ring's cap keep their min/max on the record
+        let mut h = Hist::default();
+        assert!(!h.seen && h.vals.is_empty());
+        for i in 0..HIST + 50 {
+            h.push(i as f64);
+        }
+        assert_eq!(h.vals.len(), HIST); // the ring is capped …
+        assert_eq!(h.min, 0.0); // … but the range is not: the first sample was 0
+        assert_eq!(h.max, (HIST + 49) as f64); // and the newest sample counts
+        h.push(-3.0);
+        assert_eq!((h.min, h.max), (-3.0, (HIST + 49) as f64));
+        assert_eq!(h.last(), -3.0);
+    }
+
+    #[test]
+    fn time_view_compresses_and_stretches() {
+        let vals: Vec<f64> = (0..100).map(|i| i as f64).collect();
+        // 1:1 — the last samples, one column each, newest last
+        assert_eq!(time_view(&vals, 1.0, 4), vec![96.0, 97.0, 98.0, 99.0]);
+        // a short history fills from the left, as at 1:1
+        assert_eq!(time_view(&vals[..2], 1.0, 4), vec![0.0, 1.0]);
+        // ×2: each column is the loudest of two samples — twice the time in the same width
+        assert_eq!(time_view(&vals, 2.0, 4), vec![93.0, 95.0, 97.0, 99.0]);
+        assert_eq!(time_view(&vals[..8], 2.0, 4), vec![1.0, 3.0, 5.0, 7.0]);
+        // ×64: 64 samples of history per column, the loudest of each; a short history is one
+        // partial column of its own
+        assert_eq!(time_view(&vals, 64.0, 2), vec![63.0, 99.0]);
+        assert_eq!(time_view(&vals[..70], 64.0, 2), vec![63.0, 69.0]);
+        // ×½: the recent samples stretch, each over two columns
+        assert_eq!(time_view(&vals, 0.5, 4), vec![98.0, 98.0, 99.0, 99.0]);
+        // a history shorter than the stretched window fills from the left
+        assert_eq!(time_view(&vals[..1], 0.5, 4), vec![0.0, 0.0]);
+        // ×⅛: eight samples stretched over the width — 64 columns, each sample over eight
+        assert_eq!(
+            time_view(&vals[..8], 0.125, 64),
+            (0..8).flat_map(|i| [i as f64; 8]).collect::<Vec<_>>()
+        );
     }
 }

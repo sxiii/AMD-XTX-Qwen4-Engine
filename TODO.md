@@ -3196,6 +3196,19 @@ hwmon `power1_average` / `temp*_input` / `fan1_input` / `freq1_input`) — reads
   (15 + 19), and a 211×47 pty run shows the 2×2 grid live (VRAM bar tracking the running server's
   21.6 GiB), the footer on the last row, SIGINT exiting 0. A pty harness that stops draining the
   master blocks the HUD mid-write — a test artifact, not the server: a real terminal drains.
+- [x] U5 `host` Time zoom and absolute ranges on the graphs (2026-12-10, user): the charts showed only
+  the ring's slice and the header ranges drifted with it. Two fixes: `<` / `>` zoom the time axis —
+  `<` compresses up to 64 samples of history into a column (each column the loudest of its samples,
+  the window covering `tzoom · width` samples), `>` stretches the recent history over the columns
+  (powers of two from 1/8× to 64×); `0` resets both zooms along with the frame width. The range above
+  each chart is now the **absolute** min–max since the HUD started, stored per series (`Hist` tracks
+  `min`/`max`/`seen` as samples are pushed) — the decode-rate chart's scale is the absolute max too,
+  so it no longer rescales as old peaks scroll out. The ring grew 512 → 8192 samples (~27 min at
+  5 Hz) so the ×64 compression never runs dry on a wide frame. Regression tests: `Hist` keeps the
+  absolute range past the ring's cap; `time_view` compresses and stretches at 2×, 64×, ½× and ⅛×.
+  2026-12-10: clippy silent, `cargo test -p server` green (17 + 19), and a 211×47 pty run shows the
+  `[< >] time ×N` footer tracking the hotkeys, `0` resetting both zooms, and the absolute ranges
+  above all four charts; the 80×24 frame still fits and exits 0.
 
 ## R — Recurrent state (guide p. 10, P1–P2)
 
