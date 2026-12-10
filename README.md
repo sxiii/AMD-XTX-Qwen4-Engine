@@ -42,6 +42,7 @@ Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first
 | Qwen Toolcall | 360.3 | 380.3 | 397.8 | 361.0 | 388.9 |
 | Qwen Patch | 381.4 | 328.0 | 317.6 | 363.5 | 300.2 |
 | Qwen Memory | 280.8 | 267.5 | 274.2 | 273.5 | 280.9 |
+| Long 128K | 280.8	| 272.8 | 291.8	| 318.1	| 285.9	|
 
 ### Speculative Decoding Acceptance
 
@@ -50,6 +51,7 @@ Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first
 | Qwen Toolcall | 555 | 604 | **91.9%** |
 | Qwen Patch | 624 | 774 | **80.6%** |
 | Qwen Memory | 588 | 901 | **65.3%** |
+| Long 128K | 368 | 470 | **78.3%** |
 
 ### Benchmark Commands
 
