@@ -23,6 +23,11 @@ Verification mode (no --depth3) replays the serving gate on its own log and chec
 it against the bench rows: sum(round_ms) == predicted_ms and sum(accepted+1) ==
 predicted_n per request, then the per-prompt medians.
 
+--causal (with --depth3) adds S5(a)'s follow-up: the static (m1, m2, m3) family
+is closed by the 2026-12-10 depth-3 run, so it sweeps the third threshold keyed
+on the round's region and on its generated position (both known at the decision),
+per prompt, against the static ceiling and the per-round oracle.
+
 Caveats (standard for this replay, same as S3's): the gate changes the generated
 tokens, so the depth-3 log's suffix hits and region tracking are exact only for
 the gate that produced them (suffix is ~3.7 % of rounds); stop positions are the
@@ -100,6 +105,46 @@ def gate_width(margins, m1, m2, m3):
         if len(margins) > 1 and margins[1] >= m2:
             return 3 if (len(margins) > 2 and margins[2] >= m3) else 2
     return 1
+
+
+def causal_width(margins, m1, m2, m3):
+    """The Margins3 structure with the third threshold resolved per round — the
+    static sweep's (m1, m2, m3) family generalised: S5(a)'s card run closed the
+    static family (its best long gate 281.2 < serving 284.6); what is left is
+    whether a threshold keyed on a signal the round knows — its region, its
+    generated position — beats it towards the per-round oracle (308.4 on long).
+    Short margins fail their gate exactly as in gate_width."""
+    if len(margins) > 0 and margins[0] >= m1:
+        if len(margins) > 1 and margins[1] >= m2:
+            return 3 if (len(margins) > 2 and margins[2] >= m3) else 2
+    return 1
+
+
+def replay_policy(d3_rounds, vt, width_of):
+    """{(prompt_n, seed): tok/s} for one per-round width policy width_of(round,
+    prompt_n, state); the cost model is replay()'s (the width-3 draft call is
+    fixed under Margins3, the gate only cuts the verified window). `state`
+    carries what the policy itself has committed so far in the request
+    (`prev`: the last round's committed draft tokens), so momentum policies are
+    causal by construction."""
+    out = {}
+    for key, rounds in group_requests(d3_rounds).items():
+        prompt_n = key[0]
+        tokens = 0
+        cost = 0.0
+        st = {}
+        for r in rounds:
+            if r["source"] == "mtp":
+                w = width_of(r, prompt_n, st)
+                tokens += min(r["accepted"], w) + 1
+                cost += r["draft_ms"] + vt[prompt_n][w]
+                st["prev"] = min(r["accepted"], w)
+            else:
+                tokens += r["accepted"] + 1
+                cost += r["round_ms"]
+        if cost > 0:
+            out[key] = tokens / (cost / 1000.0)
+    return out
 
 
 def replay(d3_rounds, vtable, m1, m2, m3):
@@ -257,7 +302,65 @@ def sweep_mode(args):
             orc[key[0]].append(tokens / (cost / 1000.0))
     print("oracle (per-round best width):",
           {p: round(statistics.median(v), 1) for p, v in sorted(orc.items())})
+    if args.causal:
+        causal_sweep(d3, vt, prompts)
     return 0
+
+
+def causal_sweep(d3, vt, prompts):
+    """S5(a) after its card run: the static (m1, m2, m3) family is closed, so the
+    question is whether a third threshold keyed on a signal the round knows beats
+    it. Two families, both inside the Margins3 structure (the width-3 draft call
+    is created whatever the gate — S5(a)'s floor):
+
+    - region: the oracle's width-3 rate on long is 25.0 % on `think` rounds and
+      41.3 % on `answer` rounds; region is logged per round and known at the
+      decision (the engine tracks it for the chat template).
+    - gen: the oracle's width-3 rate on long rises with the generated position
+      (25.2 % in the first 128 tokens to 40.8 % in 384–512), so the threshold
+      falls with the generated count: m3 = max(0, a − b·gen/256).
+    - run: momentum — a round after one that committed no draft token caps its
+      width at 2 (the engine sees its own commits; the last causal signal left).
+
+    Per prompt the best parameters of each family are reported next to the
+    static sweep's per-prompt best (the margin-only ceiling) and the oracle
+    (the hindsight bound); a family that cannot pass the bar on long even with
+    per-prompt parameters does not earn an engine controller."""
+    print("\ncausal policies (Margins3 structure, per-round third threshold):")
+    m12 = ((0.5, 1.0), (0.25, 0.5), (1.0, 2.0))
+    ths = (0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0)
+    families = {
+        "region": [(
+            (m1, m2, t, a),
+            lambda r, p, st, m1=m1, m2=m2, t=t, a=a: causal_width(
+                r["margins"], m1, m2, t if r.get("region") == "think" else a),
+            f"m1={m1} m2={m2} m3/think={t} m3/else={a}",
+        ) for m1, m2 in m12 for t in ths for a in ths],
+        "gen": [(
+            (m1, m2, a, b),
+            lambda r, p, st, m1=m1, m2=m2, a=a, b=b: causal_width(
+                r["margins"], m1, m2, max(0.0, a - b * (r["pos"] - p + 1) / 256.0)),
+            f"m1={m1} m2={m2} m3=max(0,{a}−{b}·gen/256)",
+        ) for m1, m2 in m12[:2] for a in (0.0, 1.0, 2.0, 3.0) for b in (0.0, 0.5, 1.0, 2.0)],
+        "run": [(
+            (m1, m2, t),
+            lambda r, p, st, m1=m1, m2=m2, t=t: (
+                min(causal_width(r["margins"], m1, m2, t), 2)
+                if st.get("prev", 1) == 0
+                else causal_width(r["margins"], m1, m2, t)
+            ),
+            f"m1={m1} m2={m2} m3={t}, w≤2 after a 0-commit round",
+        ) for m1, m2 in m12 for t in ths],
+    }
+    for name, family in families.items():
+        best = {p: (-1.0, None) for p in prompts}
+        for params, width_of, label in family:
+            out = by_prompt(replay_policy(d3, vt, width_of))
+            for p, v in out.items():
+                if v > best[p][0]:
+                    best[p] = (v, label)
+        for p, (v, label) in sorted(best.items()):
+            print(f"  best {name} for {p}: {label} -> {v:.1f} tok/s")
 
 
 def main():
@@ -266,6 +369,8 @@ def main():
     ap.add_argument("--rows", help="its bench rows jsonl (verification mode)")
     ap.add_argument("--split", help="twoturn env time; rounds before it are the serve window")
     ap.add_argument("--depth3", help="Fixed(3) round log from the card run -> sweep mode")
+    ap.add_argument("--causal", action="store_true",
+                    help="with --depth3: also sweep per-round-threshold policies (S5(a) after its card run)")
     args = ap.parse_args()
     return verify_mode(args) if not args.depth3 else sweep_mode(args)
 

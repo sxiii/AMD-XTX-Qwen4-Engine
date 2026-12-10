@@ -729,6 +729,19 @@ a single round; old 6.6). Do not rebuild it; the per-round signal is the top-2 m
   `verify_ms` / `round_ms` but no per-kernel timings (B7's `kernel.log` is empty), so the
   `trunk_wait` profile on long vs reason needs a card profiler run. Bar unmet (long 284.6 < 300):
   the box stays open on (c), with per-round width selection as the mechanism (a) pointed at.
+  **Causal sweep 2026-12-10 (no GPU; `bench/s5_replay.py --causal`, same log): the per-round
+  width selection is exhausted — no causal policy beats the static ceiling, and no engine
+  controller is built.** The round log carries three more signals the engine knows at the
+  decision, swept per prompt inside the Margins3 structure: the round's **region** (the
+  oracle's width-3 rate on long is 25.0 % on `think` rounds, 41.3 % on `answer` rounds),
+  its **generated position** (the oracle's rate rises 25.2 → 40.8 % over the first 512
+  tokens, so the threshold falls with it), and **momentum** (a 0-commit round caps the next
+  width at 2). Every family converges to the static optimum: long 281.2 / 281.2 / 281.2 /
+  281.3 (static / region / gen / run) against the oracle's 308.4; reason 371.0 / 371.0 /
+  371.5 / 370.0; copy 455.3 / 455.3 / 454.7 / 454.8. The headroom is non-causal — the
+  oracle knows `accepted`, no decision-time signal predicts it well enough to change a
+  profitably — and the width-3 draft call stays the floor long cannot recover from. The
+  box stays open on (c) alone.
 
 ## C — CPU suffix drafter (guide p. 5, P0) — nothing of it exists
 
