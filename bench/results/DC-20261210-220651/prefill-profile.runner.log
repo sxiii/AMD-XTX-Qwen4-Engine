@@ -1,0 +1,1326 @@
+   Compiling engine v0.1.0 (/home/sn/ai-models/MAD-Engine/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.74s
+     Running tests/prefill.rs (target/release/deps/prefill-4f43f2cd683364bc)
+
+running 1 test
+benchrun: hashing /home/sn/ai-models/MAD-Engine/target/release/deps/prefill-4f43f2cd683364bc (cached afterwards)
+pf-trace t=0.0 w=1796937035.339 pos=0 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=198.127 flush=0.000 tier=0.001 copy=0.000 rerecord=0.000 rec=0.556 submit=0.015 wait=196.775 gpu=- ckpt=0.000 slow
+pf-trace t=228.4 w=1796937035.567 pos=1024 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=207.127 flush=0.000 tier=1.151 copy=1.150 rerecord=0.000 rec=0.528 submit=0.011 wait=204.691 gpu=- ckpt=0.000 slow
+pf-trace t=461.1 w=1796937035.800 pos=2048 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=212.387 flush=0.000 tier=1.159 copy=1.158 rerecord=0.000 rec=0.492 submit=0.022 wait=209.973 gpu=- ckpt=0.000 slow
+pf-trace t=687.1 w=1796937036.026 pos=3072 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=212.340 flush=0.000 tier=1.136 copy=1.136 rerecord=0.000 rec=0.488 submit=0.012 wait=209.963 gpu=- ckpt=0.000 slow
+pf-trace t=915.3 w=1796937036.254 pos=4096 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=213.208 flush=0.000 tier=1.127 copy=1.126 rerecord=0.000 rec=0.494 submit=0.011 wait=210.837 gpu=- ckpt=0.000 slow
+pf-trace t=1145.4 w=1796937036.484 pos=5120 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=215.099 flush=0.000 tier=1.142 copy=1.142 rerecord=0.000 rec=0.493 submit=0.011 wait=212.707 gpu=- ckpt=0.000 slow
+pf-trace t=1378.7 w=1796937036.718 pos=6144 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=217.091 flush=0.000 tier=1.127 copy=1.127 rerecord=0.000 rec=0.491 submit=0.011 wait=214.719 gpu=- ckpt=0.000 slow
+pf-trace t=1611.1 w=1796937036.950 pos=7168 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=216.717 flush=0.000 tier=1.118 copy=1.118 rerecord=0.000 rec=0.492 submit=0.011 wait=214.351 gpu=- ckpt=0.000 slow
+pf-trace t=1841.7 w=1796937037.181 pos=8192 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=216.015 flush=0.000 tier=1.124 copy=1.124 rerecord=0.000 rec=0.490 submit=0.011 wait=213.645 gpu=- ckpt=0.000 slow
+pf-trace t=2072.6 w=1796937037.412 pos=9216 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=215.561 flush=0.000 tier=1.146 copy=1.146 rerecord=0.000 rec=0.497 submit=0.011 wait=213.158 gpu=- ckpt=0.000 slow
+pf-trace t=2304.6 w=1796937037.644 pos=10240 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=215.739 flush=0.000 tier=1.133 copy=1.132 rerecord=0.000 rec=0.501 submit=0.011 wait=213.350 gpu=- ckpt=0.000 slow
+pf-trace t=2533.8 w=1796937037.873 pos=11264 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=217.891 flush=0.000 tier=1.119 copy=1.118 rerecord=0.000 rec=0.488 submit=0.011 wait=215.521 gpu=- ckpt=0.000 slow
+pf-trace t=2769.8 w=1796937038.109 pos=12288 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=219.364 flush=0.000 tier=1.140 copy=1.139 rerecord=0.000 rec=0.490 submit=0.015 wait=216.974 gpu=- ckpt=0.000 slow
+pf-trace t=3002.8 w=1796937038.342 pos=13312 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=218.389 flush=0.000 tier=1.134 copy=1.134 rerecord=0.000 rec=0.489 submit=0.011 wait=216.009 gpu=- ckpt=0.000 slow
+pf-trace t=3236.8 w=1796937038.576 pos=14336 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=219.719 flush=0.000 tier=1.134 copy=1.133 rerecord=0.000 rec=0.495 submit=0.011 wait=217.340 gpu=- ckpt=0.000 slow
+pf-trace t=3470.8 w=1796937038.810 pos=15360 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.127 flush=0.000 tier=1.131 copy=1.131 rerecord=0.000 rec=0.490 submit=0.011 wait=217.751 gpu=- ckpt=0.000 slow
+pf-trace t=3704.9 w=1796937039.044 pos=16384 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.601 flush=0.000 tier=1.134 copy=1.134 rerecord=0.000 rec=0.492 submit=0.011 wait=218.211 gpu=- ckpt=0.000 slow
+pf-trace t=3936.6 w=1796937039.276 pos=17408 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.345 flush=0.000 tier=1.132 copy=1.132 rerecord=0.000 rec=0.492 submit=0.011 wait=217.968 gpu=- ckpt=0.000 slow
+pf-trace t=4166.4 w=1796937039.505 pos=18432 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.771 flush=0.000 tier=1.120 copy=1.120 rerecord=0.000 rec=0.487 submit=0.011 wait=218.404 gpu=- ckpt=0.000 slow
+pf-trace t=4398.9 w=1796937039.738 pos=19456 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=218.816 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.494 submit=0.010 wait=216.431 gpu=- ckpt=0.000 slow
+pf-trace t=4632.6 w=1796937039.972 pos=20480 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.749 flush=0.000 tier=1.120 copy=1.120 rerecord=0.000 rec=0.486 submit=0.011 wait=218.380 gpu=- ckpt=0.000 slow
+pf-trace t=4865.1 w=1796937040.204 pos=21504 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.057 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.491 submit=0.011 wait=217.675 gpu=- ckpt=0.000 slow
+pf-trace t=5098.4 w=1796937040.437 pos=22528 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.643 flush=0.000 tier=1.132 copy=1.131 rerecord=0.000 rec=0.489 submit=0.011 wait=218.269 gpu=- ckpt=0.000 slow
+pf-trace t=5331.6 w=1796937040.671 pos=23552 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=221.865 flush=0.000 tier=1.136 copy=1.135 rerecord=0.000 rec=0.507 submit=0.011 wait=219.469 gpu=- ckpt=0.000 slow
+pf-trace t=5562.8 w=1796937040.902 pos=24576 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=219.612 flush=0.000 tier=1.138 copy=1.138 rerecord=0.000 rec=0.496 submit=0.013 wait=217.225 gpu=- ckpt=0.000 slow
+pf-trace t=5792.6 w=1796937041.132 pos=25600 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.138 flush=0.000 tier=1.106 copy=1.106 rerecord=0.000 rec=0.482 submit=0.012 wait=217.792 gpu=- ckpt=0.000 slow
+pf-trace t=6021.5 w=1796937041.361 pos=26624 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=218.649 flush=0.000 tier=1.139 copy=1.138 rerecord=0.000 rec=0.499 submit=0.012 wait=216.258 gpu=- ckpt=0.000 slow
+pf-trace t=6251.3 w=1796937041.590 pos=27648 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.507 flush=0.000 tier=1.110 copy=1.110 rerecord=0.000 rec=0.487 submit=0.010 wait=218.158 gpu=- ckpt=0.000 slow
+pf-trace t=6482.9 w=1796937041.822 pos=28672 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.269 flush=0.000 tier=1.134 copy=1.133 rerecord=0.000 rec=0.489 submit=0.011 wait=217.893 gpu=- ckpt=0.000 slow
+pf-trace t=6716.2 w=1796937042.055 pos=29696 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=221.041 flush=0.000 tier=1.127 copy=1.127 rerecord=0.000 rec=0.488 submit=0.010 wait=218.674 gpu=- ckpt=0.000 slow
+pf-trace t=6948.7 w=1796937042.288 pos=30720 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=222.096 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.493 submit=0.017 wait=219.687 gpu=- ckpt=0.000 slow
+pf-trace t=7184.1 w=1796937042.523 pos=31744 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.360 flush=0.000 tier=1.144 copy=1.143 rerecord=0.000 rec=0.501 submit=0.012 wait=220.961 gpu=- ckpt=0.000 slow
+pf-trace t=7418.8 w=1796937042.758 pos=32768 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.764 flush=0.000 tier=1.104 copy=1.103 rerecord=0.000 rec=0.488 submit=0.011 wait=221.422 gpu=- ckpt=0.000 slow
+pf-trace t=7652.5 w=1796937042.991 pos=33792 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=221.833 flush=0.001 tier=1.135 copy=1.135 rerecord=0.000 rec=0.489 submit=0.011 wait=219.384 gpu=- ckpt=0.000 slow
+pf-trace t=7887.0 w=1796937043.226 pos=34816 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.309 flush=0.000 tier=1.121 copy=1.121 rerecord=0.000 rec=0.488 submit=0.010 wait=220.948 gpu=- ckpt=0.000 slow
+pf-trace t=8120.3 w=1796937043.459 pos=35840 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=222.975 flush=0.000 tier=1.136 copy=1.135 rerecord=0.000 rec=0.491 submit=0.011 wait=220.596 gpu=- ckpt=0.000 slow
+pf-trace t=8353.6 w=1796937043.693 pos=36864 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.122 flush=0.000 tier=1.102 copy=1.102 rerecord=0.000 rec=0.485 submit=0.011 wait=220.775 gpu=- ckpt=0.000 slow
+pf-trace t=8588.8 w=1796937043.928 pos=37888 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.956 flush=0.000 tier=1.148 copy=1.148 rerecord=0.000 rec=0.494 submit=0.011 wait=221.559 gpu=- ckpt=0.000 slow
+pf-trace t=8822.3 w=1796937044.161 pos=38912 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.436 flush=0.000 tier=1.119 copy=1.119 rerecord=0.000 rec=0.493 submit=0.011 wait=221.062 gpu=- ckpt=0.000 slow
+pf-trace t=9053.7 w=1796937044.393 pos=39936 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=222.664 flush=0.000 tier=1.126 copy=1.126 rerecord=0.000 rec=0.492 submit=0.010 wait=220.296 gpu=- ckpt=0.000 slow
+pf-trace t=9287.2 w=1796937044.626 pos=40960 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.179 flush=0.000 tier=1.142 copy=1.141 rerecord=0.000 rec=0.496 submit=0.012 wait=221.790 gpu=- ckpt=0.000 slow
+pf-trace t=9521.2 w=1796937044.860 pos=41984 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.336 flush=0.000 tier=1.126 copy=1.126 rerecord=0.000 rec=0.501 submit=0.012 wait=221.954 gpu=- ckpt=0.000 slow
+pf-trace t=9752.7 w=1796937045.092 pos=43008 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.043 flush=0.000 tier=1.124 copy=1.124 rerecord=0.000 rec=0.486 submit=0.010 wait=220.678 gpu=- ckpt=0.000 slow
+pf-trace t=9983.1 w=1796937045.322 pos=44032 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=221.871 flush=0.000 tier=1.125 copy=1.125 rerecord=0.000 rec=0.491 submit=0.012 wait=219.494 gpu=- ckpt=0.000 slow
+pf-trace t=10216.6 w=1796937045.556 pos=45056 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.437 flush=0.000 tier=1.140 copy=1.139 rerecord=0.000 rec=0.496 submit=0.011 wait=221.049 gpu=- ckpt=0.000 slow
+pf-trace t=10449.3 w=1796937045.788 pos=46080 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.874 flush=0.000 tier=1.126 copy=1.126 rerecord=0.000 rec=0.489 submit=0.011 wait=221.496 gpu=- ckpt=0.000 slow
+pf-trace t=10679.7 w=1796937046.019 pos=47104 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=221.533 flush=0.000 tier=1.116 copy=1.115 rerecord=0.000 rec=0.486 submit=0.010 wait=219.180 gpu=- ckpt=0.000 slow
+pf-trace t=10915.0 w=1796937046.254 pos=48128 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.751 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.491 submit=0.011 wait=222.371 gpu=- ckpt=0.000 slow
+pf-trace t=11148.9 w=1796937046.488 pos=49152 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.491 flush=0.000 tier=1.121 copy=1.121 rerecord=0.000 rec=0.487 submit=0.011 wait=222.131 gpu=- ckpt=0.000 slow
+pf-trace t=11384.0 w=1796937046.723 pos=50176 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.296 flush=0.000 tier=1.127 copy=1.126 rerecord=0.000 rec=0.489 submit=0.011 wait=222.914 gpu=- ckpt=0.000 slow
+pf-trace t=11619.6 w=1796937046.959 pos=51200 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.481 flush=0.000 tier=1.117 copy=1.117 rerecord=0.000 rec=0.484 submit=0.011 wait=223.127 gpu=- ckpt=0.000 slow
+pf-trace t=11852.6 w=1796937047.192 pos=52224 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.479 flush=0.000 tier=1.129 copy=1.128 rerecord=0.000 rec=0.498 submit=0.011 wait=221.101 gpu=- ckpt=0.000 slow
+pf-trace t=12087.5 w=1796937047.426 pos=53248 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.534 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.503 submit=0.011 wait=223.142 gpu=- ckpt=0.000 slow
+pf-trace t=12322.9 w=1796937047.662 pos=54272 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.302 flush=0.000 tier=1.127 copy=1.127 rerecord=0.000 rec=0.491 submit=0.012 wait=222.926 gpu=- ckpt=0.000 slow
+pf-trace t=12556.0 w=1796937047.895 pos=55296 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=222.826 flush=0.000 tier=1.147 copy=1.146 rerecord=0.000 rec=0.500 submit=0.010 wait=220.430 gpu=- ckpt=0.000 slow
+pf-trace t=12791.5 w=1796937048.130 pos=56320 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.457 flush=0.000 tier=1.117 copy=1.116 rerecord=0.000 rec=0.498 submit=0.015 wait=223.088 gpu=- ckpt=0.000 slow
+pf-trace t=13026.2 w=1796937048.365 pos=57344 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.961 flush=0.000 tier=1.127 copy=1.127 rerecord=0.000 rec=0.494 submit=0.011 wait=222.590 gpu=- ckpt=0.000 slow
+pf-trace t=13260.8 w=1796937048.600 pos=58368 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.269 flush=0.000 tier=1.129 copy=1.129 rerecord=0.000 rec=0.502 submit=0.017 wait=222.879 gpu=- ckpt=0.000 slow
+pf-trace t=13495.0 w=1796937048.834 pos=59392 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.192 flush=0.000 tier=1.138 copy=1.138 rerecord=0.000 rec=0.504 submit=0.012 wait=222.789 gpu=- ckpt=0.000 slow
+pf-trace t=13728.2 w=1796937049.067 pos=60416 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.440 flush=0.000 tier=1.123 copy=1.122 rerecord=0.000 rec=0.487 submit=0.011 wait=222.070 gpu=- ckpt=0.000 slow
+pf-trace t=13963.6 w=1796937049.303 pos=61440 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.209 flush=0.000 tier=1.122 copy=1.122 rerecord=0.000 rec=0.488 submit=0.012 wait=224.836 gpu=- ckpt=0.000 slow
+pf-trace t=14199.1 w=1796937049.538 pos=62464 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.300 flush=0.000 tier=1.134 copy=1.134 rerecord=0.000 rec=0.493 submit=0.012 wait=223.917 gpu=- ckpt=0.000 slow
+pf-trace t=14433.9 w=1796937049.773 pos=63488 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.788 flush=0.000 tier=1.136 copy=1.136 rerecord=0.000 rec=0.493 submit=0.010 wait=223.411 gpu=- ckpt=0.000 slow
+pf-trace t=14668.9 w=1796937050.008 pos=64512 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.613 flush=0.000 tier=1.116 copy=1.115 rerecord=0.000 rec=0.501 submit=0.012 wait=223.245 gpu=- ckpt=0.000 slow
+pf-trace t=14905.1 w=1796937050.244 pos=65536 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.751 flush=0.000 tier=1.127 copy=1.126 rerecord=0.000 rec=0.488 submit=0.011 wait=225.380 gpu=- ckpt=0.000 slow
+pf-trace t=15141.9 w=1796937050.481 pos=66560 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.211 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.490 submit=0.012 wait=224.821 gpu=- ckpt=0.000 slow
+pf-trace t=15375.8 w=1796937050.715 pos=67584 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=222.842 flush=0.000 tier=1.129 copy=1.129 rerecord=0.000 rec=0.503 submit=0.014 wait=220.451 gpu=- ckpt=0.000 slow
+pf-trace t=15609.2 w=1796937050.948 pos=68608 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.163 flush=0.000 tier=1.113 copy=1.113 rerecord=0.000 rec=0.489 submit=0.010 wait=220.810 gpu=- ckpt=0.000 slow
+pf-trace t=15844.5 w=1796937051.184 pos=69632 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.834 flush=0.000 tier=1.133 copy=1.132 rerecord=0.000 rec=0.489 submit=0.011 wait=222.456 gpu=- ckpt=0.000 slow
+pf-trace t=16080.7 w=1796937051.420 pos=70656 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.815 flush=0.000 tier=1.136 copy=1.135 rerecord=0.000 rec=0.497 submit=0.010 wait=223.430 gpu=- ckpt=0.000 slow
+pf-trace t=16314.7 w=1796937051.654 pos=71680 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.834 flush=0.000 tier=1.120 copy=1.120 rerecord=0.000 rec=0.486 submit=0.010 wait=222.467 gpu=- ckpt=0.000 slow
+pf-trace t=16549.3 w=1796937051.888 pos=72704 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.034 flush=0.000 tier=1.141 copy=1.140 rerecord=0.000 rec=0.495 submit=0.011 wait=222.648 gpu=- ckpt=0.000 slow
+pf-trace t=16784.6 w=1796937052.124 pos=73728 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.752 flush=0.000 tier=1.125 copy=1.124 rerecord=0.000 rec=0.489 submit=0.011 wait=223.384 gpu=- ckpt=0.000 slow
+pf-trace t=17021.0 w=1796937052.360 pos=74752 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.302 flush=0.000 tier=1.131 copy=1.131 rerecord=0.000 rec=0.494 submit=0.011 wait=224.915 gpu=- ckpt=0.000 slow
+pf-trace t=17256.2 w=1796937052.595 pos=75776 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.290 flush=0.000 tier=1.121 copy=1.121 rerecord=0.000 rec=0.506 submit=0.014 wait=223.905 gpu=- ckpt=0.000 slow
+pf-trace t=17492.0 w=1796937052.831 pos=76800 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.371 flush=0.000 tier=1.123 copy=1.123 rerecord=0.000 rec=0.494 submit=0.012 wait=223.985 gpu=- ckpt=0.000 slow
+pf-trace t=17726.1 w=1796937053.065 pos=77824 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.432 flush=0.000 tier=1.126 copy=1.126 rerecord=0.000 rec=0.489 submit=0.011 wait=222.060 gpu=- ckpt=0.000 slow
+pf-trace t=17960.3 w=1796937053.299 pos=78848 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.025 flush=0.000 tier=1.130 copy=1.129 rerecord=0.000 rec=0.489 submit=0.011 wait=222.651 gpu=- ckpt=0.000 slow
+pf-trace t=18194.0 w=1796937053.533 pos=79872 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.748 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.497 submit=0.012 wait=222.348 gpu=- ckpt=0.000 slow
+pf-trace t=18427.5 w=1796937053.766 pos=80896 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.254 flush=0.000 tier=1.117 copy=1.117 rerecord=0.000 rec=0.486 submit=0.010 wait=222.901 gpu=- ckpt=0.000 slow
+pf-trace t=18664.7 w=1796937054.004 pos=81920 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.659 flush=0.000 tier=1.127 copy=1.126 rerecord=0.000 rec=0.493 submit=0.010 wait=225.278 gpu=- ckpt=0.000 slow
+pf-trace t=18900.0 w=1796937054.239 pos=82944 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.468 flush=0.000 tier=1.118 copy=1.118 rerecord=0.000 rec=0.484 submit=0.012 wait=224.100 gpu=- ckpt=0.000 slow
+pf-trace t=19136.1 w=1796937054.475 pos=83968 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.389 flush=0.000 tier=1.147 copy=1.147 rerecord=0.000 rec=0.497 submit=0.014 wait=224.985 gpu=- ckpt=0.000 slow
+pf-trace t=19370.4 w=1796937054.709 pos=84992 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.596 flush=0.000 tier=1.126 copy=1.125 rerecord=0.000 rec=0.498 submit=0.011 wait=223.216 gpu=- ckpt=0.000 slow
+pf-trace t=19607.8 w=1796937054.947 pos=86016 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.607 flush=0.000 tier=1.137 copy=1.136 rerecord=0.000 rec=0.494 submit=0.012 wait=225.224 gpu=- ckpt=0.000 slow
+pf-trace t=19842.7 w=1796937055.182 pos=87040 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.744 flush=0.000 tier=1.125 copy=1.125 rerecord=0.000 rec=0.495 submit=0.012 wait=222.368 gpu=- ckpt=0.000 slow
+pf-trace t=20078.2 w=1796937055.417 pos=88064 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.359 flush=0.000 tier=1.128 copy=1.128 rerecord=0.000 rec=0.498 submit=0.011 wait=222.976 gpu=- ckpt=0.000 slow
+pf-trace t=20314.9 w=1796937055.654 pos=89088 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.123 flush=0.000 tier=1.133 copy=1.132 rerecord=0.000 rec=0.493 submit=0.011 wait=223.742 gpu=- ckpt=0.000 slow
+pf-trace t=20549.6 w=1796937055.889 pos=90112 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.521 flush=0.000 tier=1.121 copy=1.121 rerecord=0.000 rec=0.488 submit=0.011 wait=222.160 gpu=- ckpt=0.000 slow
+pf-trace t=20787.8 w=1796937056.127 pos=91136 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.963 flush=0.000 tier=1.140 copy=1.140 rerecord=0.000 rec=0.494 submit=0.011 wait=225.575 gpu=- ckpt=0.000 slow
+pf-trace t=21026.0 w=1796937056.365 pos=92160 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=228.537 flush=0.000 tier=1.133 copy=1.132 rerecord=0.000 rec=0.493 submit=0.010 wait=226.160 gpu=- ckpt=0.000 slow
+pf-trace t=21263.3 w=1796937056.602 pos=93184 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.692 flush=0.000 tier=1.118 copy=1.117 rerecord=0.000 rec=0.494 submit=0.011 wait=225.329 gpu=- ckpt=0.000 slow
+pf-trace t=21500.1 w=1796937056.839 pos=94208 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.841 flush=0.000 tier=1.141 copy=1.140 rerecord=0.000 rec=0.494 submit=0.011 wait=224.453 gpu=- ckpt=0.000 slow
+pf-trace t=21737.6 w=1796937057.077 pos=95232 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.707 flush=0.000 tier=1.114 copy=1.113 rerecord=0.000 rec=0.499 submit=0.011 wait=225.340 gpu=- ckpt=0.000 slow
+pf-trace t=21975.9 w=1796937057.315 pos=96256 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=229.607 flush=0.000 tier=1.127 copy=1.127 rerecord=0.000 rec=0.489 submit=0.011 wait=227.237 gpu=- ckpt=0.000 slow
+pf-trace t=22212.3 w=1796937057.551 pos=97280 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.893 flush=0.000 tier=1.125 copy=1.125 rerecord=0.000 rec=0.488 submit=0.011 wait=224.524 gpu=- ckpt=0.000 slow
+pf-trace t=22452.1 w=1796937057.791 pos=98304 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=229.973 flush=0.000 tier=1.145 copy=1.145 rerecord=0.000 rec=0.492 submit=0.011 wait=227.586 gpu=- ckpt=0.000 slow
+pf-trace t=22691.6 w=1796937058.031 pos=99328 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=230.060 flush=0.000 tier=1.128 copy=1.127 rerecord=0.000 rec=0.493 submit=0.011 wait=227.686 gpu=- ckpt=0.000 slow
+pf-trace t=22929.6 w=1796937058.269 pos=100352 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=228.696 flush=0.000 tier=1.126 copy=1.125 rerecord=0.000 rec=0.493 submit=0.011 wait=226.321 gpu=- ckpt=0.000 slow
+pf-trace t=23169.7 w=1796937058.509 pos=101376 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=230.545 flush=0.000 tier=1.154 copy=1.154 rerecord=0.000 rec=0.496 submit=0.011 wait=228.144 gpu=- ckpt=0.000 slow
+chunk at 101376: 230.5 ms = 4442 tok/s (+ PLE gather 9.5 ms)
+pf-trace t=23439.2 w=1796937058.778 pos=102400 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=236.453 flush=0.000 tier=1.236 copy=1.235 rerecord=0.000 rec=0.497 submit=0.011 wait=233.966 gpu=- ckpt=0.000 slow
+pf-trace t=23679.8 w=1796937059.019 pos=103424 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=231.797 flush=0.000 tier=1.117 copy=1.116 rerecord=0.000 rec=0.487 submit=0.010 wait=229.438 gpu=- ckpt=0.000 slow
+pf-trace t=23921.2 w=1796937059.260 pos=104448 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=232.912 flush=0.000 tier=1.280 copy=0.995 rerecord=0.285 rec=0.593 submit=0.011 wait=230.269 gpu=- ckpt=0.000 slow
+pf-trace t=24163.9 w=1796937059.503 pos=105472 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=233.984 flush=0.000 tier=1.133 copy=1.133 rerecord=0.000 rec=0.577 submit=0.011 wait=231.517 gpu=- ckpt=0.000 slow
+pf-trace t=24406.4 w=1796937059.745 pos=106496 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=233.522 flush=0.000 tier=1.130 copy=1.130 rerecord=0.000 rec=0.581 submit=0.011 wait=231.055 gpu=- ckpt=0.000 slow
+pf-trace t=24647.4 w=1796937059.986 pos=107520 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=232.688 flush=0.000 tier=1.101 copy=1.100 rerecord=0.000 rec=0.574 submit=0.011 wait=230.259 gpu=- ckpt=0.000 slow
+pf-trace t=24892.4 w=1796937060.231 pos=108544 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=235.565 flush=0.000 tier=1.147 copy=1.146 rerecord=0.000 rec=0.593 submit=0.013 wait=233.066 gpu=- ckpt=0.000 slow
+pf-trace t=25137.6 w=1796937060.477 pos=109568 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=235.746 flush=0.000 tier=1.140 copy=1.139 rerecord=0.000 rec=0.595 submit=0.012 wait=233.254 gpu=- ckpt=0.000 slow
+chunk at 109568: 235.7 ms = 4344 tok/s (+ PLE gather 9.5 ms)
+pf-trace t=25413.4 w=1796937060.752 pos=110592 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=242.209 flush=0.000 tier=1.145 copy=1.145 rerecord=0.000 rec=0.584 submit=0.012 wait=239.726 gpu=- ckpt=0.000 slow
+pf-trace t=25661.6 w=1796937061.001 pos=111616 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=238.958 flush=0.000 tier=1.125 copy=1.124 rerecord=0.000 rec=0.576 submit=0.012 wait=236.503 gpu=- ckpt=0.000 slow
+pf-trace t=25911.9 w=1796937061.251 pos=112640 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=240.996 flush=0.000 tier=1.133 copy=1.133 rerecord=0.000 rec=0.583 submit=0.012 wait=238.526 gpu=- ckpt=0.000 slow
+pf-trace t=26164.7 w=1796937061.504 pos=113664 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=243.786 flush=0.000 tier=1.130 copy=1.129 rerecord=0.000 rec=0.598 submit=0.019 wait=241.297 gpu=- ckpt=0.000 slow
+pf-trace t=26421.9 w=1796937061.761 pos=114688 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=247.627 flush=0.000 tier=1.146 copy=1.146 rerecord=0.000 rec=0.577 submit=0.011 wait=245.151 gpu=- ckpt=0.000 slow
+pf-trace t=26673.0 w=1796937062.012 pos=115712 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=242.377 flush=0.000 tier=1.124 copy=1.124 rerecord=0.000 rec=0.574 submit=0.011 wait=239.926 gpu=- ckpt=0.000 slow
+pf-trace t=26918.5 w=1796937062.258 pos=116736 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=236.601 flush=0.000 tier=1.124 copy=1.124 rerecord=0.000 rec=0.575 submit=0.011 wait=234.147 gpu=- ckpt=0.000 slow
+pf-trace t=27171.5 w=1796937062.510 pos=117760 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=243.270 flush=0.000 tier=1.142 copy=1.141 rerecord=0.000 rec=0.584 submit=0.011 wait=240.795 gpu=- ckpt=0.000 slow
+pf-trace t=27422.1 w=1796937062.761 pos=118784 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=241.934 flush=0.000 tier=1.116 copy=1.116 rerecord=0.000 rec=0.579 submit=0.013 wait=239.473 gpu=- ckpt=0.000 slow
+pf-trace t=27674.3 w=1796937063.013 pos=119808 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=243.503 flush=0.000 tier=1.124 copy=1.124 rerecord=0.000 rec=0.589 submit=0.013 wait=241.026 gpu=- ckpt=0.000 slow
+pf-trace t=27944.9 w=1796937063.284 pos=120832 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=261.228 flush=0.000 tier=1.139 copy=1.139 rerecord=0.000 rec=0.583 submit=0.013 wait=258.749 gpu=- ckpt=0.000 slow
+pf-trace t=28211.9 w=1796937063.551 pos=121856 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=257.709 flush=0.000 tier=1.138 copy=1.138 rerecord=0.000 rec=0.580 submit=0.011 wait=255.239 gpu=- ckpt=0.000 slow
+pf-trace t=28482.7 w=1796937063.822 pos=122880 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=261.470 flush=0.000 tier=1.130 copy=1.129 rerecord=0.000 rec=0.582 submit=0.011 wait=259.009 gpu=- ckpt=0.000 slow
+pf-trace t=28793.1 w=1796937064.132 pos=123904 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=301.225 flush=0.000 tier=1.099 copy=1.099 rerecord=0.000 rec=0.588 submit=0.013 wait=298.752 gpu=- ckpt=0.000 slow
+pf-trace t=29110.9 w=1796937064.450 pos=124928 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=308.659 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.578 submit=0.011 wait=306.193 gpu=- ckpt=0.000 slow
+pf-trace t=29412.0 w=1796937064.751 pos=125952 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=292.307 flush=0.000 tier=1.128 copy=1.127 rerecord=0.000 rec=0.574 submit=0.011 wait=289.852 gpu=- ckpt=0.000 slow
+pf-trace t=29726.6 w=1796937065.066 pos=126976 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=305.701 flush=0.000 tier=1.132 copy=1.131 rerecord=0.000 rec=0.581 submit=0.011 wait=303.234 gpu=- ckpt=0.000 slow
+pf-trace t=30020.4 w=1796937065.359 pos=128000 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=284.597 flush=0.000 tier=1.135 copy=1.135 rerecord=0.000 rec=0.581 submit=0.011 wait=282.125 gpu=- ckpt=0.000 slow
+pf-trace t=30293.0 w=1796937065.632 pos=129024 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=263.641 flush=0.000 tier=1.145 copy=1.145 rerecord=0.000 rec=0.578 submit=0.013 wait=261.160 gpu=- ckpt=0.000 slow
+pf-trace t=30575.8 w=1796937065.915 pos=130048 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=273.884 flush=0.000 tier=1.159 copy=1.158 rerecord=0.000 rec=0.581 submit=0.011 wait=271.392 gpu=- ckpt=0.000 slow
+pf-trace t=30844.8 w=1796937066.184 pos=131072 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=260.352 flush=0.000 tier=1.111 copy=1.111 rerecord=0.000 rec=0.577 submit=0.011 wait=257.912 gpu=- ckpt=0.000 slow
+pf-trace t=31140.2 w=1796937066.479 pos=132096 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=286.744 flush=0.000 tier=1.125 copy=1.125 rerecord=0.000 rec=0.575 submit=0.011 wait=284.288 gpu=- ckpt=0.000 slow
+pf-trace t=31448.3 w=1796937066.787 pos=133120 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=298.968 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.576 submit=0.010 wait=296.499 gpu=- ckpt=0.000 slow
+pf-trace t=31738.3 w=1796937067.077 pos=134144 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=280.929 flush=0.000 tier=1.110 copy=1.109 rerecord=0.000 rec=0.576 submit=0.021 wait=278.458 gpu=- ckpt=0.000 slow
+pf-trace t=32010.2 w=1796937067.349 pos=135168 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=263.085 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.584 submit=0.012 wait=260.612 gpu=- ckpt=0.000 slow
+pf-trace t=32327.5 w=1796937067.666 pos=136192 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=308.456 flush=0.000 tier=1.131 copy=1.131 rerecord=0.000 rec=0.578 submit=0.011 wait=305.997 gpu=- ckpt=0.000 slow
+pf-trace t=32696.2 w=1796937068.035 pos=137216 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=359.940 flush=0.000 tier=1.126 copy=1.125 rerecord=0.000 rec=0.576 submit=0.012 wait=357.484 gpu=- ckpt=0.000 slow
+pf-trace t=32976.4 w=1796937068.315 pos=138240 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=271.722 flush=0.000 tier=1.121 copy=1.121 rerecord=0.000 rec=0.625 submit=0.020 wait=269.211 gpu=- ckpt=0.000 slow
+pf-trace t=33271.0 w=1796937068.610 pos=139264 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=286.360 flush=0.001 tier=1.134 copy=1.133 rerecord=0.000 rec=0.574 submit=0.012 wait=283.896 gpu=- ckpt=0.000 slow
+pf-trace t=33662.2 w=1796937069.001 pos=140288 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=382.971 flush=0.000 tier=1.135 copy=1.134 rerecord=0.000 rec=0.581 submit=0.012 wait=380.504 gpu=- ckpt=0.000 slow
+pf-trace t=33947.7 w=1796937069.287 pos=141312 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=276.944 flush=0.001 tier=1.135 copy=1.134 rerecord=0.000 rec=0.582 submit=0.012 wait=274.472 gpu=- ckpt=0.000 slow
+pf-trace t=34276.0 w=1796937069.615 pos=142336 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=319.356 flush=0.000 tier=1.133 copy=1.133 rerecord=0.000 rec=0.576 submit=0.016 wait=316.888 gpu=- ckpt=0.000 slow
+pf-trace t=34670.3 w=1796937070.009 pos=143360 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=385.233 flush=0.000 tier=1.142 copy=1.141 rerecord=0.000 rec=0.578 submit=0.012 wait=382.761 gpu=- ckpt=0.000 slow
+pf-trace t=35110.8 w=1796937070.450 pos=144384 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=432.108 flush=0.000 tier=1.138 copy=1.137 rerecord=0.000 rec=0.583 submit=0.017 wait=429.568 gpu=- ckpt=0.000 slow
+pf-trace t=35520.8 w=1796937070.860 pos=145408 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=401.390 flush=0.000 tier=1.141 copy=1.140 rerecord=0.000 rec=0.577 submit=0.011 wait=398.920 gpu=- ckpt=0.000 slow
+pf-trace t=35973.2 w=1796937071.312 pos=146432 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=444.288 flush=0.000 tier=1.125 copy=1.124 rerecord=0.000 rec=0.576 submit=0.011 wait=441.832 gpu=- ckpt=0.000 slow
+pf-trace t=36383.7 w=1796937071.723 pos=147456 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=402.321 flush=0.000 tier=1.150 copy=1.150 rerecord=0.000 rec=0.578 submit=0.012 wait=399.839 gpu=- ckpt=0.000 slow
+pf-trace t=36800.1 w=1796937072.139 pos=148480 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=408.250 flush=0.000 tier=1.130 copy=1.130 rerecord=0.000 rec=0.578 submit=0.011 wait=405.786 gpu=- ckpt=0.000 slow
+pf-trace t=37153.8 w=1796937072.493 pos=149504 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=345.460 flush=0.000 tier=1.136 copy=1.136 rerecord=0.000 rec=0.577 submit=0.011 wait=342.994 gpu=- ckpt=0.000 slow
+pf-trace t=37539.5 w=1796937072.878 pos=150528 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=376.886 flush=0.000 tier=1.135 copy=1.134 rerecord=0.000 rec=0.577 submit=0.010 wait=374.422 gpu=- ckpt=0.000 slow
+pf-trace t=37886.1 w=1796937073.225 pos=151552 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=337.679 flush=0.000 tier=1.135 copy=1.134 rerecord=0.000 rec=0.582 submit=0.012 wait=335.208 gpu=- ckpt=0.000 slow
+pf-trace t=38214.2 w=1796937073.553 pos=152576 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=319.031 flush=0.000 tier=1.139 copy=1.138 rerecord=0.000 rec=0.581 submit=0.019 wait=316.548 gpu=- ckpt=0.000 slow
+pf-trace t=38591.8 w=1796937073.931 pos=153600 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=369.017 flush=0.000 tier=1.119 copy=1.119 rerecord=0.000 rec=0.572 submit=0.011 wait=366.572 gpu=- ckpt=0.000 slow
+pf-trace t=38947.0 w=1796937074.286 pos=154624 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=346.637 flush=0.000 tier=1.140 copy=1.139 rerecord=0.000 rec=0.580 submit=0.011 wait=344.165 gpu=- ckpt=0.000 slow
+pf-trace t=39322.9 w=1796937074.662 pos=155648 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=367.779 flush=0.000 tier=1.128 copy=1.128 rerecord=0.000 rec=0.579 submit=0.012 wait=365.319 gpu=- ckpt=0.000 slow
+pf-trace t=39686.4 w=1796937075.025 pos=156672 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=355.644 flush=0.000 tier=1.142 copy=1.141 rerecord=0.000 rec=0.579 submit=0.012 wait=353.169 gpu=- ckpt=0.000 slow
+pf-trace t=40086.1 w=1796937075.425 pos=157696 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=391.411 flush=0.000 tier=1.130 copy=1.130 rerecord=0.000 rec=0.580 submit=0.010 wait=388.948 gpu=- ckpt=0.000 slow
+pf-trace t=40488.8 w=1796937075.828 pos=158720 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=394.013 flush=0.000 tier=1.135 copy=1.135 rerecord=0.000 rec=0.580 submit=0.011 wait=391.544 gpu=- ckpt=0.000 slow
+pf-trace t=40955.7 w=1796937076.295 pos=159744 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=458.569 flush=0.000 tier=1.115 copy=1.115 rerecord=0.000 rec=0.584 submit=0.012 wait=456.106 gpu=- ckpt=0.000 slow
+pf-trace t=41320.9 w=1796937076.660 pos=160768 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=356.454 flush=0.000 tier=1.140 copy=1.140 rerecord=0.000 rec=0.574 submit=0.012 wait=353.984 gpu=- ckpt=0.000 slow
+pf-trace t=41716.8 w=1796937077.056 pos=161792 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=387.125 flush=0.000 tier=1.200 copy=1.199 rerecord=0.000 rec=0.581 submit=0.013 wait=384.573 gpu=- ckpt=0.000 slow
+pf-trace t=42136.5 w=1796937077.475 pos=162816 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=410.822 flush=0.000 tier=1.136 copy=1.136 rerecord=0.000 rec=0.576 submit=0.014 wait=408.351 gpu=- ckpt=0.000 slow
+pf-trace t=42543.0 w=1796937077.882 pos=163840 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=397.944 flush=0.000 tier=1.138 copy=1.138 rerecord=0.000 rec=0.584 submit=0.013 wait=395.458 gpu=- ckpt=0.000 slow
+chunk at 163840: 397.9 ms = 2573 tok/s (+ PLE gather 8.6 ms)
+pf-trace t=43043.8 w=1796937078.383 pos=164864 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=467.742 flush=0.000 tier=1.136 copy=1.136 rerecord=0.000 rec=0.578 submit=0.012 wait=465.274 gpu=- ckpt=0.000 slow
+pf-trace t=43520.2 w=1796937078.859 pos=165888 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=467.601 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.574 submit=0.013 wait=465.134 gpu=- ckpt=0.000 slow
+pf-trace t=43914.9 w=1796937079.254 pos=166912 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=386.467 flush=0.000 tier=1.136 copy=1.135 rerecord=0.000 rec=0.576 submit=0.011 wait=384.002 gpu=- ckpt=0.000 slow
+pf-trace t=44354.1 w=1796937079.693 pos=167936 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=431.327 flush=0.000 tier=1.127 copy=1.127 rerecord=0.000 rec=0.576 submit=0.012 wait=428.870 gpu=- ckpt=0.000 slow
+pf-trace t=44841.2 w=1796937080.180 pos=168960 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=478.584 flush=0.000 tier=1.138 copy=1.138 rerecord=0.000 rec=0.579 submit=0.013 wait=476.110 gpu=- ckpt=0.000 slow
+pf-trace t=45288.5 w=1796937080.628 pos=169984 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=438.641 flush=0.000 tier=1.140 copy=1.140 rerecord=0.000 rec=0.579 submit=0.011 wait=436.168 gpu=- ckpt=0.000 slow
+pf-trace t=45693.6 w=1796937081.033 pos=171008 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=396.953 flush=0.000 tier=1.129 copy=1.129 rerecord=0.000 rec=0.589 submit=0.012 wait=394.480 gpu=- ckpt=0.000 slow
+pf-trace t=46091.7 w=1796937081.431 pos=172032 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=389.759 flush=0.000 tier=1.133 copy=1.132 rerecord=0.000 rec=0.584 submit=0.012 wait=387.288 gpu=- ckpt=0.000 slow
+pf-trace t=46500.9 w=1796937081.840 pos=173056 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=400.435 flush=0.000 tier=1.135 copy=1.134 rerecord=0.000 rec=0.576 submit=0.011 wait=397.969 gpu=- ckpt=0.000 slow
+pf-trace t=46946.3 w=1796937082.285 pos=174080 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=437.151 flush=0.000 tier=1.140 copy=1.139 rerecord=0.000 rec=0.577 submit=0.011 wait=434.682 gpu=- ckpt=0.000 slow
+pf-trace t=47404.9 w=1796937082.744 pos=175104 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=450.511 flush=0.000 tier=1.135 copy=1.135 rerecord=0.000 rec=0.574 submit=0.011 wait=448.046 gpu=- ckpt=0.000 slow
+pf-trace t=47799.2 w=1796937083.138 pos=176128 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=385.726 flush=0.000 tier=1.130 copy=1.130 rerecord=0.000 rec=0.573 submit=0.011 wait=383.264 gpu=- ckpt=0.000 slow
+pf-trace t=48153.8 w=1796937083.493 pos=177152 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=345.724 flush=0.000 tier=1.135 copy=1.134 rerecord=0.000 rec=0.578 submit=0.011 wait=343.259 gpu=- ckpt=0.000 slow
+pf-trace t=48545.9 w=1796937083.885 pos=178176 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=383.136 flush=0.000 tier=1.139 copy=1.138 rerecord=0.000 rec=0.577 submit=0.011 wait=380.667 gpu=- ckpt=0.000 slow
+pf-trace t=48971.9 w=1796937084.311 pos=179200 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=417.234 flush=0.000 tier=1.125 copy=1.125 rerecord=0.000 rec=0.572 submit=0.012 wait=414.779 gpu=- ckpt=0.000 slow
+pf-trace t=49356.3 w=1796937084.695 pos=180224 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=375.332 flush=0.000 tier=1.125 copy=1.124 rerecord=0.000 rec=0.580 submit=0.011 wait=372.874 gpu=- ckpt=0.000 slow
+pf-trace t=49764.0 w=1796937085.103 pos=181248 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=399.440 flush=0.000 tier=1.119 copy=1.118 rerecord=0.000 rec=0.571 submit=0.012 wait=396.993 gpu=- ckpt=0.000 slow
+pf-trace t=50163.9 w=1796937085.503 pos=182272 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=391.931 flush=0.000 tier=1.134 copy=1.133 rerecord=0.000 rec=0.582 submit=0.012 wait=389.453 gpu=- ckpt=0.000 slow
+pf-trace t=50510.0 w=1796937085.849 pos=183296 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=337.626 flush=0.000 tier=1.131 copy=1.131 rerecord=0.000 rec=0.580 submit=0.012 wait=335.151 gpu=- ckpt=0.000 slow
+pf-trace t=50833.8 w=1796937086.173 pos=184320 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=315.580 flush=0.000 tier=1.134 copy=1.133 rerecord=0.000 rec=0.584 submit=0.011 wait=313.113 gpu=- ckpt=0.000 slow
+pf-trace t=51180.6 w=1796937086.520 pos=185344 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=338.062 flush=0.000 tier=1.131 copy=1.131 rerecord=0.000 rec=0.574 submit=0.010 wait=335.605 gpu=- ckpt=0.000 slow
+pf-trace t=51558.3 w=1796937086.897 pos=186368 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=369.601 flush=0.000 tier=1.118 copy=1.118 rerecord=0.000 rec=0.572 submit=0.019 wait=367.149 gpu=- ckpt=0.000 slow
+pf-trace t=51908.8 w=1796937087.248 pos=187392 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=341.301 flush=0.000 tier=1.139 copy=1.138 rerecord=0.000 rec=0.579 submit=0.011 wait=338.829 gpu=- ckpt=0.000 slow
+pf-trace t=52219.7 w=1796937087.559 pos=188416 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=302.775 flush=0.000 tier=1.131 copy=1.131 rerecord=0.000 rec=0.576 submit=0.012 wait=300.313 gpu=- ckpt=0.000 slow
+pf-trace t=52529.0 w=1796937087.868 pos=189440 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=300.362 flush=0.000 tier=1.143 copy=1.143 rerecord=0.000 rec=0.574 submit=0.012 wait=297.890 gpu=- ckpt=0.000 slow
+pf-trace t=52936.8 w=1796937088.276 pos=190464 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=398.709 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.579 submit=0.013 wait=396.237 gpu=- ckpt=0.000 slow
+pf-trace t=53365.9 w=1796937088.705 pos=191488 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=419.911 flush=0.000 tier=1.147 copy=1.147 rerecord=0.000 rec=0.581 submit=0.012 wait=417.427 gpu=- ckpt=0.000 slow
+pf-trace t=53773.0 w=1796937089.112 pos=192512 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=398.440 flush=0.000 tier=1.132 copy=1.132 rerecord=0.000 rec=0.576 submit=0.012 wait=395.976 gpu=- ckpt=0.000 slow
+pf-trace t=54164.5 w=1796937089.503 pos=193536 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=382.788 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.576 submit=0.015 wait=380.317 gpu=- ckpt=0.000 slow
+pf-trace t=54592.0 w=1796937089.931 pos=194560 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=418.958 flush=0.000 tier=1.132 copy=1.132 rerecord=0.000 rec=0.581 submit=0.011 wait=416.494 gpu=- ckpt=0.000 slow
+pf-trace t=54975.0 w=1796937090.314 pos=195584 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=374.293 flush=0.000 tier=1.138 copy=1.137 rerecord=0.000 rec=0.580 submit=0.011 wait=371.818 gpu=- ckpt=0.000 slow
+pf-trace t=55349.7 w=1796937090.689 pos=196608 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=366.024 flush=0.000 tier=1.138 copy=1.138 rerecord=0.000 rec=0.580 submit=0.012 wait=363.550 gpu=- ckpt=0.000 slow
+pf-trace t=55780.4 w=1796937091.119 pos=197632 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=421.863 flush=0.000 tier=1.121 copy=1.120 rerecord=0.000 rec=0.579 submit=0.010 wait=419.409 gpu=- ckpt=0.000 slow
+pf-trace t=56187.1 w=1796937091.526 pos=198656 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=398.383 flush=0.000 tier=1.127 copy=1.126 rerecord=0.000 rec=0.585 submit=0.012 wait=395.917 gpu=- ckpt=0.000 slow
+pf-trace t=56567.7 w=1796937091.907 pos=199680 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=372.133 flush=0.000 tier=1.138 copy=1.138 rerecord=0.000 rec=0.573 submit=0.011 wait=369.668 gpu=- ckpt=0.000 slow
+test prefill_profile has been running for over 60 seconds
+pf-trace t=56943.0 w=1796937092.282 pos=200704 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=366.994 flush=0.000 tier=1.125 copy=1.125 rerecord=0.000 rec=0.581 submit=0.012 wait=364.527 gpu=- ckpt=0.000 slow
+pf-trace t=57332.1 w=1796937092.671 pos=201728 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=380.534 flush=0.000 tier=1.144 copy=1.144 rerecord=0.000 rec=0.578 submit=0.012 wait=378.058 gpu=- ckpt=0.000 slow
+pf-trace t=57685.1 w=1796937093.024 pos=202752 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=345.043 flush=0.000 tier=1.132 copy=1.131 rerecord=0.000 rec=0.579 submit=0.011 wait=342.581 gpu=- ckpt=0.000 slow
+pf-trace t=58032.8 w=1796937093.372 pos=203776 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=339.619 flush=0.000 tier=1.127 copy=1.127 rerecord=0.000 rec=0.575 submit=0.012 wait=337.164 gpu=- ckpt=0.000 slow
+pf-trace t=58429.3 w=1796937093.768 pos=204800 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=388.379 flush=0.000 tier=1.144 copy=1.144 rerecord=0.000 rec=0.582 submit=0.014 wait=385.894 gpu=- ckpt=0.000 slow
+chunk at 204800: 388.4 ms = 2637 tok/s (+ PLE gather 8.2 ms)
+pf-trace t=58875.5 w=1796937094.214 pos=205824 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=414.183 flush=0.000 tier=1.153 copy=1.153 rerecord=0.000 rec=0.580 submit=0.013 wait=411.692 gpu=- ckpt=0.000 slow
+pf-trace t=59383.9 w=1796937094.723 pos=206848 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=499.451 flush=0.000 tier=1.136 copy=1.135 rerecord=0.000 rec=0.579 submit=0.011 wait=496.981 gpu=- ckpt=0.000 slow
+pf-trace t=59928.2 w=1796937095.267 pos=207872 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=535.054 flush=0.000 tier=1.136 copy=1.136 rerecord=0.000 rec=0.599 submit=0.013 wait=532.565 gpu=- ckpt=0.000 slow
+pf-trace t=60368.7 w=1796937095.708 pos=208896 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=432.294 flush=0.000 tier=1.137 copy=1.136 rerecord=0.000 rec=0.580 submit=0.012 wait=429.822 gpu=- ckpt=0.000 slow
+pf-trace t=60775.9 w=1796937096.115 pos=209920 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=398.850 flush=0.000 tier=1.135 copy=1.135 rerecord=0.000 rec=0.579 submit=0.011 wait=396.386 gpu=- ckpt=0.000 slow
+pf-trace t=61158.0 w=1796937096.497 pos=210944 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=373.496 flush=0.000 tier=1.131 copy=1.130 rerecord=0.000 rec=0.579 submit=0.011 wait=371.033 gpu=- ckpt=0.000 slow
+pf-trace t=61569.3 w=1796937096.908 pos=211968 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=402.233 flush=0.000 tier=1.148 copy=1.147 rerecord=0.000 rec=0.583 submit=0.011 wait=399.752 gpu=- ckpt=0.000 slow
+pf-trace t=62046.1 w=1796937097.385 pos=212992 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=467.909 flush=0.000 tier=1.128 copy=1.127 rerecord=0.000 rec=0.588 submit=0.013 wait=465.439 gpu=- ckpt=0.000 slow
+pf-trace t=62560.9 w=1796937097.900 pos=214016 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=506.153 flush=0.000 tier=1.145 copy=1.144 rerecord=0.000 rec=0.582 submit=0.012 wait=503.660 gpu=- ckpt=0.000 slow
+pf-trace t=62996.0 w=1796937098.335 pos=215040 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=427.519 flush=0.000 tier=1.130 copy=1.130 rerecord=0.000 rec=0.587 submit=0.013 wait=425.042 gpu=- ckpt=0.000 slow
+pf-trace t=63416.0 w=1796937098.755 pos=216064 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=411.544 flush=0.000 tier=1.140 copy=1.139 rerecord=0.000 rec=0.579 submit=0.012 wait=409.060 gpu=- ckpt=0.000 slow
+pf-trace t=63871.7 w=1796937099.211 pos=217088 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=447.819 flush=0.000 tier=1.123 copy=1.122 rerecord=0.000 rec=0.581 submit=0.012 wait=445.358 gpu=- ckpt=0.000 slow
+pf-trace t=64229.8 w=1796937099.569 pos=218112 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=350.321 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.574 submit=0.012 wait=347.850 gpu=- ckpt=0.000 slow
+pf-trace t=64606.8 w=1796937099.946 pos=219136 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=369.245 flush=0.000 tier=1.127 copy=1.127 rerecord=0.000 rec=0.571 submit=0.013 wait=366.791 gpu=- ckpt=0.000 slow
+pf-trace t=64968.2 w=1796937100.307 pos=220160 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=353.518 flush=0.000 tier=1.144 copy=1.144 rerecord=0.000 rec=0.577 submit=0.012 wait=351.031 gpu=- ckpt=0.000 slow
+pf-trace t=65308.7 w=1796937100.648 pos=221184 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=332.686 flush=0.000 tier=1.128 copy=1.128 rerecord=0.000 rec=0.578 submit=0.011 wait=330.226 gpu=- ckpt=0.000 slow
+pf-trace t=65665.2 w=1796937101.004 pos=222208 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=348.354 flush=0.000 tier=1.137 copy=1.136 rerecord=0.000 rec=0.578 submit=0.011 wait=345.886 gpu=- ckpt=0.000 slow
+pf-trace t=66131.7 w=1796937101.471 pos=223232 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=457.850 flush=0.000 tier=1.132 copy=1.131 rerecord=0.000 rec=0.580 submit=0.012 wait=455.381 gpu=- ckpt=0.000 slow
+pf-trace t=66613.6 w=1796937101.953 pos=224256 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=473.281 flush=0.000 tier=1.142 copy=1.141 rerecord=0.000 rec=0.578 submit=0.012 wait=470.797 gpu=- ckpt=0.000 slow
+pf-trace t=67001.6 w=1796937102.341 pos=225280 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=380.295 flush=0.000 tier=1.131 copy=1.131 rerecord=0.000 rec=0.575 submit=0.012 wait=377.832 gpu=- ckpt=0.000 slow
+pf-trace t=67493.3 w=1796937102.832 pos=226304 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=482.898 flush=0.000 tier=1.136 copy=1.135 rerecord=0.000 rec=0.575 submit=0.012 wait=480.431 gpu=- ckpt=0.000 slow
+pf-trace t=67992.6 w=1796937103.332 pos=227328 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=490.745 flush=0.000 tier=1.117 copy=1.117 rerecord=0.000 rec=0.579 submit=0.012 wait=488.292 gpu=- ckpt=0.000 slow
+pf-trace t=68495.0 w=1796937103.834 pos=228352 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=493.992 flush=0.000 tier=1.134 copy=1.133 rerecord=0.000 rec=0.594 submit=0.012 wait=491.509 gpu=- ckpt=0.000 slow
+pf-trace t=68856.9 w=1796937104.196 pos=229376 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=353.701 flush=0.000 tier=1.134 copy=1.133 rerecord=0.000 rec=0.578 submit=0.011 wait=351.230 gpu=- ckpt=0.000 slow
+pf-trace t=69179.8 w=1796937104.519 pos=230400 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=314.937 flush=0.000 tier=1.122 copy=1.122 rerecord=0.000 rec=0.589 submit=0.012 wait=312.470 gpu=- ckpt=0.000 slow
+pf-trace t=69478.9 w=1796937104.818 pos=231424 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=290.784 flush=0.000 tier=1.142 copy=1.141 rerecord=0.000 rec=0.587 submit=0.013 wait=288.304 gpu=- ckpt=0.000 slow
+pf-trace t=69776.2 w=1796937105.115 pos=232448 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=289.327 flush=0.000 tier=1.132 copy=1.131 rerecord=0.000 rec=0.583 submit=0.018 wait=286.846 gpu=- ckpt=0.000 slow
+pf-trace t=70236.2 w=1796937105.575 pos=233472 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=451.687 flush=0.000 tier=1.126 copy=1.125 rerecord=0.000 rec=0.575 submit=0.012 wait=449.231 gpu=- ckpt=0.000 slow
+pf-trace t=70702.3 w=1796937106.041 pos=234496 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=457.683 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.579 submit=0.012 wait=455.212 gpu=- ckpt=0.000 slow
+pf-trace t=71171.3 w=1796937106.510 pos=235520 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=460.782 flush=0.000 tier=1.138 copy=1.138 rerecord=0.000 rec=0.574 submit=0.012 wait=458.315 gpu=- ckpt=0.000 slow
+pf-trace t=71548.4 w=1796937106.887 pos=236544 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=369.034 flush=0.000 tier=1.142 copy=1.141 rerecord=0.000 rec=0.595 submit=0.012 wait=366.542 gpu=- ckpt=0.000 slow
+pf-trace t=71938.7 w=1796937107.278 pos=237568 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=382.293 flush=0.000 tier=1.111 copy=1.111 rerecord=0.000 rec=0.567 submit=0.011 wait=379.861 gpu=- ckpt=0.000 slow
+pf-trace t=72339.0 w=1796937107.678 pos=238592 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=392.009 flush=0.000 tier=1.124 copy=1.123 rerecord=0.000 rec=0.582 submit=0.011 wait=389.551 gpu=- ckpt=0.000 slow
+pf-trace t=72738.9 w=1796937108.078 pos=239616 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=391.840 flush=0.000 tier=1.120 copy=1.120 rerecord=0.000 rec=0.578 submit=0.013 wait=389.388 gpu=- ckpt=0.000 slow
+pf-trace t=73125.6 w=1796937108.465 pos=240640 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=378.226 flush=0.000 tier=1.142 copy=1.142 rerecord=0.000 rec=0.587 submit=0.012 wait=375.743 gpu=- ckpt=0.000 slow
+pf-trace t=73462.4 w=1796937108.801 pos=241664 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=328.562 flush=0.000 tier=1.133 copy=1.133 rerecord=0.000 rec=0.580 submit=0.012 wait=326.094 gpu=- ckpt=0.000 slow
+pf-trace t=73931.7 w=1796937109.271 pos=242688 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=460.675 flush=0.000 tier=1.125 copy=1.124 rerecord=0.000 rec=0.579 submit=0.013 wait=458.216 gpu=- ckpt=0.000 slow
+pf-trace t=74388.9 w=1796937109.728 pos=243712 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=449.536 flush=0.000 tier=1.124 copy=1.123 rerecord=0.000 rec=0.577 submit=0.013 wait=447.076 gpu=- ckpt=0.000 slow
+pf-trace t=74724.0 w=1796937110.063 pos=244736 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=327.319 flush=0.000 tier=1.143 copy=1.143 rerecord=0.000 rec=0.580 submit=0.015 wait=324.839 gpu=- ckpt=0.000 slow
+pf-trace t=75093.9 w=1796937110.433 pos=245760 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=362.026 flush=0.000 tier=1.123 copy=1.123 rerecord=0.000 rec=0.584 submit=0.012 wait=359.562 gpu=- ckpt=0.000 slow
+chunk at 245760: 362.0 ms = 2829 tok/s (+ PLE gather 7.9 ms)
+pf-trace t=75972.7 w=1796937111.312 pos=246784 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=851.173 flush=0.000 tier=1.123 copy=1.123 rerecord=0.000 rec=0.578 submit=0.015 wait=848.701 gpu=- ckpt=0.000 slow
+recall chunk at 246784 (246784 tokens behind): 855.3 ms = 1197 tok/s
+pf-trace t=76218.5 w=1796937111.557 pos=0 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=212.994 flush=0.000 tier=0.308 copy=0.077 rerecord=0.230 rec=0.486 submit=0.010 wait=211.448 gpu=- ckpt=0.000 slow
+pf-trace t=76438.1 w=1796937111.777 pos=1024 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=211.279 flush=0.000 tier=1.121 copy=1.121 rerecord=0.000 rec=0.484 submit=0.010 wait=208.918 gpu=- ckpt=0.000 slow
+pf-trace t=76658.0 w=1796937111.997 pos=2048 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=211.404 flush=0.000 tier=1.142 copy=1.142 rerecord=0.000 rec=0.489 submit=0.011 wait=209.019 gpu=- ckpt=0.000 slow
+pf-trace t=76877.4 w=1796937112.216 pos=3072 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=211.389 flush=0.000 tier=1.129 copy=1.129 rerecord=0.000 rec=0.496 submit=0.012 wait=209.011 gpu=- ckpt=0.000 slow
+pf-trace t=77097.4 w=1796937112.436 pos=4096 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=211.627 flush=0.000 tier=1.129 copy=1.129 rerecord=0.000 rec=0.498 submit=0.010 wait=209.244 gpu=- ckpt=0.000 slow
+pf-trace t=77319.1 w=1796937112.658 pos=5120 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=213.557 flush=0.000 tier=1.125 copy=1.125 rerecord=0.000 rec=0.485 submit=0.012 wait=211.193 gpu=- ckpt=0.000 slow
+pf-trace t=77541.8 w=1796937112.881 pos=6144 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=213.959 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.492 submit=0.010 wait=211.572 gpu=- ckpt=0.000 slow
+pf-trace t=77764.6 w=1796937113.104 pos=7168 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=214.468 flush=0.000 tier=1.115 copy=1.115 rerecord=0.000 rec=0.485 submit=0.010 wait=212.117 gpu=- ckpt=0.000 slow
+pf-trace t=77987.2 w=1796937113.326 pos=8192 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=213.990 flush=0.000 tier=1.130 copy=1.130 rerecord=0.000 rec=0.493 submit=0.011 wait=211.616 gpu=- ckpt=0.000 slow
+pf-trace t=78208.8 w=1796937113.548 pos=9216 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=213.332 flush=0.000 tier=1.124 copy=1.124 rerecord=0.000 rec=0.483 submit=0.022 wait=210.960 gpu=- ckpt=0.000 slow
+pf-trace t=78430.7 w=1796937113.770 pos=10240 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=213.220 flush=0.000 tier=1.139 copy=1.138 rerecord=0.000 rec=0.492 submit=0.011 wait=210.832 gpu=- ckpt=0.000 slow
+pf-trace t=78654.5 w=1796937113.993 pos=11264 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=215.557 flush=0.000 tier=1.129 copy=1.129 rerecord=0.000 rec=0.492 submit=0.011 wait=213.181 gpu=- ckpt=0.000 slow
+pf-trace t=78879.6 w=1796937114.219 pos=12288 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=216.555 flush=0.000 tier=1.124 copy=1.124 rerecord=0.000 rec=0.491 submit=0.016 wait=214.181 gpu=- ckpt=0.000 slow
+pf-trace t=79104.5 w=1796937114.443 pos=13312 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=216.227 flush=0.000 tier=1.142 copy=1.142 rerecord=0.000 rec=0.495 submit=0.011 wait=213.840 gpu=- ckpt=0.000 slow
+pf-trace t=79330.1 w=1796937114.669 pos=14336 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=217.332 flush=0.000 tier=1.118 copy=1.118 rerecord=0.000 rec=0.489 submit=0.011 wait=214.972 gpu=- ckpt=0.000 slow
+pf-trace t=79557.1 w=1796937114.896 pos=15360 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=218.535 flush=0.000 tier=1.129 copy=1.128 rerecord=0.000 rec=0.487 submit=0.011 wait=216.166 gpu=- ckpt=0.000 slow
+pf-trace t=79784.7 w=1796937115.124 pos=16384 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=219.135 flush=0.000 tier=1.138 copy=1.138 rerecord=0.000 rec=0.482 submit=0.012 wait=216.757 gpu=- ckpt=0.000 slow
+pf-trace t=80012.6 w=1796937115.352 pos=17408 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=219.274 flush=0.000 tier=1.140 copy=1.140 rerecord=0.000 rec=0.491 submit=0.013 wait=216.873 gpu=- ckpt=0.000 slow
+pf-trace t=80240.9 w=1796937115.580 pos=18432 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.251 flush=0.000 tier=1.131 copy=1.130 rerecord=0.000 rec=0.491 submit=0.011 wait=217.878 gpu=- ckpt=0.000 slow
+pf-trace t=80466.8 w=1796937115.806 pos=19456 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=217.433 flush=0.000 tier=1.119 copy=1.118 rerecord=0.000 rec=0.485 submit=0.010 wait=215.079 gpu=- ckpt=0.000 slow
+pf-trace t=80693.8 w=1796937116.033 pos=20480 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=218.661 flush=0.000 tier=1.114 copy=1.114 rerecord=0.000 rec=0.482 submit=0.010 wait=216.313 gpu=- ckpt=0.000 slow
+pf-trace t=80921.6 w=1796937116.261 pos=21504 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=218.925 flush=0.000 tier=1.131 copy=1.130 rerecord=0.000 rec=0.491 submit=0.012 wait=216.550 gpu=- ckpt=0.000 slow
+pf-trace t=81149.9 w=1796937116.489 pos=22528 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=219.505 flush=0.000 tier=1.127 copy=1.126 rerecord=0.000 rec=0.489 submit=0.010 wait=217.139 gpu=- ckpt=0.000 slow
+pf-trace t=81379.0 w=1796937116.718 pos=23552 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.823 flush=0.000 tier=1.124 copy=1.124 rerecord=0.000 rec=0.490 submit=0.011 wait=218.456 gpu=- ckpt=0.000 slow
+pf-trace t=81606.3 w=1796937116.945 pos=24576 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=218.842 flush=0.000 tier=1.136 copy=1.135 rerecord=0.000 rec=0.500 submit=0.011 wait=216.453 gpu=- ckpt=0.000 slow
+pf-trace t=81833.8 w=1796937117.173 pos=25600 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=219.642 flush=0.000 tier=1.114 copy=1.113 rerecord=0.000 rec=0.484 submit=0.011 wait=217.292 gpu=- ckpt=0.000 slow
+pf-trace t=82060.1 w=1796937117.399 pos=26624 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=218.154 flush=0.000 tier=1.129 copy=1.129 rerecord=0.000 rec=0.495 submit=0.011 wait=215.774 gpu=- ckpt=0.000 slow
+pf-trace t=82288.0 w=1796937117.627 pos=27648 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=219.960 flush=0.000 tier=1.130 copy=1.129 rerecord=0.000 rec=0.489 submit=0.011 wait=217.588 gpu=- ckpt=0.000 slow
+pf-trace t=82516.6 w=1796937117.856 pos=28672 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=219.991 flush=0.000 tier=1.138 copy=1.138 rerecord=0.000 rec=0.491 submit=0.011 wait=217.609 gpu=- ckpt=0.000 slow
+pf-trace t=82745.4 w=1796937118.084 pos=29696 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.159 flush=0.000 tier=1.122 copy=1.122 rerecord=0.000 rec=0.486 submit=0.010 wait=217.799 gpu=- ckpt=0.000 slow
+pf-trace t=82974.2 w=1796937118.313 pos=30720 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.661 flush=0.000 tier=1.118 copy=1.118 rerecord=0.000 rec=0.484 submit=0.012 wait=218.302 gpu=- ckpt=0.000 slow
+pf-trace t=83204.7 w=1796937118.544 pos=31744 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=221.545 flush=0.000 tier=1.142 copy=1.142 rerecord=0.000 rec=0.495 submit=0.012 wait=219.145 gpu=- ckpt=0.000 slow
+pf-trace t=83435.2 w=1796937118.774 pos=32768 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=222.079 flush=0.000 tier=1.115 copy=1.115 rerecord=0.000 rec=0.484 submit=0.011 wait=219.725 gpu=- ckpt=0.000 slow
+pf-trace t=83664.4 w=1796937119.003 pos=33792 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=220.363 flush=0.000 tier=1.139 copy=1.138 rerecord=0.000 rec=0.500 submit=0.011 wait=217.905 gpu=- ckpt=0.000 slow
+pf-trace t=83895.1 w=1796937119.234 pos=34816 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=222.194 flush=0.000 tier=1.118 copy=1.118 rerecord=0.000 rec=0.492 submit=0.012 wait=219.829 gpu=- ckpt=0.000 slow
+pf-trace t=84125.7 w=1796937119.465 pos=35840 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=222.015 flush=0.000 tier=1.139 copy=1.139 rerecord=0.000 rec=0.493 submit=0.011 wait=219.630 gpu=- ckpt=0.000 slow
+pf-trace t=84356.8 w=1796937119.696 pos=36864 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=222.554 flush=0.000 tier=1.130 copy=1.130 rerecord=0.000 rec=0.501 submit=0.011 wait=220.172 gpu=- ckpt=0.000 slow
+pf-trace t=84587.8 w=1796937119.927 pos=37888 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=222.726 flush=0.000 tier=1.113 copy=1.113 rerecord=0.000 rec=0.484 submit=0.011 wait=220.373 gpu=- ckpt=0.000 slow
+pf-trace t=84819.2 w=1796937120.158 pos=38912 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=222.742 flush=0.000 tier=1.143 copy=1.142 rerecord=0.000 rec=0.491 submit=0.011 wait=220.354 gpu=- ckpt=0.000 slow
+pf-trace t=85049.7 w=1796937120.389 pos=39936 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=222.672 flush=0.000 tier=1.123 copy=1.123 rerecord=0.000 rec=0.487 submit=0.011 wait=220.305 gpu=- ckpt=0.000 slow
+pf-trace t=85281.8 w=1796937120.621 pos=40960 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.912 flush=0.000 tier=1.117 copy=1.116 rerecord=0.000 rec=0.494 submit=0.011 wait=221.539 gpu=- ckpt=0.000 slow
+pf-trace t=85513.6 w=1796937120.853 pos=41984 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.682 flush=0.000 tier=1.125 copy=1.125 rerecord=0.000 rec=0.489 submit=0.011 wait=221.308 gpu=- ckpt=0.000 slow
+pf-trace t=85744.7 w=1796937121.084 pos=43008 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.024 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.495 submit=0.011 wait=220.638 gpu=- ckpt=0.000 slow
+pf-trace t=85974.6 w=1796937121.314 pos=44032 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=221.540 flush=0.000 tier=1.132 copy=1.132 rerecord=0.000 rec=0.493 submit=0.012 wait=219.160 gpu=- ckpt=0.000 slow
+pf-trace t=86206.0 w=1796937121.545 pos=45056 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.197 flush=0.000 tier=1.123 copy=1.123 rerecord=0.000 rec=0.493 submit=0.012 wait=220.825 gpu=- ckpt=0.000 slow
+pf-trace t=86437.7 w=1796937121.777 pos=46080 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.484 flush=0.000 tier=1.142 copy=1.141 rerecord=0.000 rec=0.502 submit=0.011 wait=221.088 gpu=- ckpt=0.000 slow
+pf-trace t=86666.8 w=1796937122.006 pos=47104 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=221.192 flush=0.000 tier=1.123 copy=1.122 rerecord=0.000 rec=0.483 submit=0.011 wait=218.834 gpu=- ckpt=0.000 slow
+pf-trace t=86899.3 w=1796937122.238 pos=48128 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.953 flush=0.000 tier=1.129 copy=1.129 rerecord=0.000 rec=0.489 submit=0.011 wait=221.583 gpu=- ckpt=0.000 slow
+pf-trace t=87131.8 w=1796937122.471 pos=49152 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.269 flush=0.000 tier=1.125 copy=1.125 rerecord=0.000 rec=0.491 submit=0.011 wait=221.899 gpu=- ckpt=0.000 slow
+pf-trace t=87365.5 w=1796937122.704 pos=50176 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.821 flush=0.000 tier=1.134 copy=1.133 rerecord=0.000 rec=0.493 submit=0.011 wait=222.440 gpu=- ckpt=0.000 slow
+pf-trace t=87599.6 w=1796937122.939 pos=51200 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.646 flush=0.000 tier=1.126 copy=1.126 rerecord=0.000 rec=0.488 submit=0.011 wait=223.280 gpu=- ckpt=0.000 slow
+pf-trace t=87830.7 w=1796937123.170 pos=52224 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.231 flush=0.000 tier=1.111 copy=1.111 rerecord=0.000 rec=0.480 submit=0.011 wait=220.884 gpu=- ckpt=0.000 slow
+pf-trace t=88064.7 w=1796937123.404 pos=53248 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.499 flush=0.000 tier=1.143 copy=1.142 rerecord=0.000 rec=0.495 submit=0.011 wait=223.110 gpu=- ckpt=0.000 slow
+pf-trace t=88298.0 w=1796937123.637 pos=54272 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.799 flush=0.000 tier=1.114 copy=1.113 rerecord=0.000 rec=0.491 submit=0.012 wait=222.442 gpu=- ckpt=0.000 slow
+pf-trace t=88528.2 w=1796937123.867 pos=55296 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=221.991 flush=0.000 tier=1.114 copy=1.113 rerecord=0.000 rec=0.494 submit=0.011 wait=219.631 gpu=- ckpt=0.000 slow
+pf-trace t=88761.5 w=1796937124.101 pos=56320 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.042 flush=0.000 tier=1.105 copy=1.105 rerecord=0.000 rec=0.484 submit=0.011 wait=222.697 gpu=- ckpt=0.000 slow
+pf-trace t=88994.9 w=1796937124.334 pos=57344 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.616 flush=0.000 tier=1.117 copy=1.117 rerecord=0.000 rec=0.496 submit=0.013 wait=222.246 gpu=- ckpt=0.000 slow
+pf-trace t=89228.7 w=1796937124.568 pos=58368 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.130 flush=0.000 tier=1.134 copy=1.134 rerecord=0.000 rec=0.503 submit=0.013 wait=222.738 gpu=- ckpt=0.000 slow
+pf-trace t=89461.4 w=1796937124.800 pos=59392 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.639 flush=0.000 tier=1.120 copy=1.120 rerecord=0.000 rec=0.477 submit=0.011 wait=222.287 gpu=- ckpt=0.000 slow
+pf-trace t=89694.8 w=1796937125.034 pos=60416 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.859 flush=0.000 tier=1.140 copy=1.140 rerecord=0.000 rec=0.492 submit=0.011 wait=222.472 gpu=- ckpt=0.000 slow
+pf-trace t=89929.7 w=1796937125.269 pos=61440 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.901 flush=0.000 tier=1.112 copy=1.111 rerecord=0.000 rec=0.495 submit=0.011 wait=224.541 gpu=- ckpt=0.000 slow
+pf-trace t=90163.9 w=1796937125.503 pos=62464 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.975 flush=0.000 tier=1.122 copy=1.122 rerecord=0.000 rec=0.497 submit=0.011 wait=223.604 gpu=- ckpt=0.000 slow
+pf-trace t=90397.0 w=1796937125.736 pos=63488 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.914 flush=0.000 tier=1.119 copy=1.119 rerecord=0.000 rec=0.487 submit=0.012 wait=222.546 gpu=- ckpt=0.000 slow
+pf-trace t=90631.6 w=1796937125.971 pos=64512 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.868 flush=0.000 tier=1.149 copy=1.148 rerecord=0.000 rec=0.490 submit=0.012 wait=223.476 gpu=- ckpt=0.000 slow
+pf-trace t=90866.8 w=1796937126.206 pos=65536 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.207 flush=0.000 tier=1.128 copy=1.127 rerecord=0.000 rec=0.483 submit=0.011 wait=224.843 gpu=- ckpt=0.000 slow
+pf-trace t=91102.3 w=1796937126.441 pos=66560 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.115 flush=0.000 tier=1.123 copy=1.122 rerecord=0.000 rec=0.493 submit=0.011 wait=224.743 gpu=- ckpt=0.000 slow
+pf-trace t=91333.3 w=1796937126.672 pos=67584 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=222.384 flush=0.000 tier=1.137 copy=1.136 rerecord=0.000 rec=0.492 submit=0.011 wait=219.994 gpu=- ckpt=0.000 slow
+pf-trace t=91564.2 w=1796937126.903 pos=68608 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=222.664 flush=0.000 tier=1.113 copy=1.112 rerecord=0.000 rec=0.475 submit=0.011 wait=220.322 gpu=- ckpt=0.000 slow
+pf-trace t=91796.1 w=1796937127.135 pos=69632 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.486 flush=0.000 tier=1.125 copy=1.125 rerecord=0.000 rec=0.482 submit=0.011 wait=221.126 gpu=- ckpt=0.000 slow
+pf-trace t=92029.5 w=1796937127.368 pos=70656 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.926 flush=0.000 tier=1.127 copy=1.127 rerecord=0.000 rec=0.487 submit=0.013 wait=222.556 gpu=- ckpt=0.000 slow
+pf-trace t=92261.4 w=1796937127.600 pos=71680 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=223.505 flush=0.000 tier=1.141 copy=1.140 rerecord=0.000 rec=0.494 submit=0.011 wait=221.117 gpu=- ckpt=0.000 slow
+pf-trace t=92494.5 w=1796937127.833 pos=72704 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.824 flush=0.000 tier=1.130 copy=1.130 rerecord=0.000 rec=0.488 submit=0.012 wait=222.451 gpu=- ckpt=0.000 slow
+pf-trace t=92728.8 w=1796937128.068 pos=73728 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.730 flush=0.000 tier=1.143 copy=1.143 rerecord=0.000 rec=0.496 submit=0.013 wait=223.328 gpu=- ckpt=0.000 slow
+pf-trace t=92964.6 w=1796937128.304 pos=74752 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.345 flush=0.000 tier=1.139 copy=1.139 rerecord=0.000 rec=0.499 submit=0.011 wait=224.953 gpu=- ckpt=0.000 slow
+pf-trace t=93199.1 w=1796937128.538 pos=75776 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.442 flush=0.000 tier=1.123 copy=1.123 rerecord=0.000 rec=0.485 submit=0.011 wait=224.071 gpu=- ckpt=0.000 slow
+pf-trace t=93434.3 w=1796937128.773 pos=76800 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.675 flush=0.000 tier=1.137 copy=1.136 rerecord=0.000 rec=0.489 submit=0.012 wait=224.297 gpu=- ckpt=0.000 slow
+pf-trace t=93666.6 w=1796937129.006 pos=77824 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.108 flush=0.000 tier=1.115 copy=1.114 rerecord=0.000 rec=0.482 submit=0.011 wait=221.757 gpu=- ckpt=0.000 slow
+pf-trace t=93899.7 w=1796937129.239 pos=78848 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.532 flush=0.000 tier=1.136 copy=1.136 rerecord=0.000 rec=0.495 submit=0.011 wait=222.147 gpu=- ckpt=0.000 slow
+pf-trace t=94132.6 w=1796937129.472 pos=79872 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.794 flush=0.000 tier=1.127 copy=1.127 rerecord=0.000 rec=0.491 submit=0.011 wait=222.424 gpu=- ckpt=0.000 slow
+pf-trace t=94366.3 w=1796937129.705 pos=80896 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=225.890 flush=0.000 tier=1.120 copy=1.120 rerecord=0.000 rec=0.489 submit=0.011 wait=223.518 gpu=- ckpt=0.000 slow
+pf-trace t=94601.6 w=1796937129.941 pos=81920 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.815 flush=0.000 tier=1.124 copy=1.124 rerecord=0.000 rec=0.491 submit=0.012 wait=224.437 gpu=- ckpt=0.000 slow
+pf-trace t=94836.4 w=1796937130.175 pos=82944 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.867 flush=0.000 tier=1.116 copy=1.116 rerecord=0.000 rec=0.486 submit=0.012 wait=224.500 gpu=- ckpt=0.000 slow
+pf-trace t=95072.0 w=1796937130.411 pos=83968 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.572 flush=0.000 tier=1.112 copy=1.112 rerecord=0.000 rec=0.491 submit=0.012 wait=225.204 gpu=- ckpt=0.000 slow
+pf-trace t=95306.1 w=1796937130.645 pos=84992 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.311 flush=0.000 tier=1.117 copy=1.117 rerecord=0.000 rec=0.498 submit=0.013 wait=223.942 gpu=- ckpt=0.000 slow
+pf-trace t=95543.1 w=1796937130.882 pos=86016 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=228.208 flush=0.000 tier=1.116 copy=1.115 rerecord=0.000 rec=0.495 submit=0.011 wait=225.843 gpu=- ckpt=0.000 slow
+pf-trace t=95776.0 w=1796937131.115 pos=87040 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.630 flush=0.000 tier=1.112 copy=1.111 rerecord=0.000 rec=0.491 submit=0.010 wait=222.274 gpu=- ckpt=0.000 slow
+pf-trace t=96009.2 w=1796937131.348 pos=88064 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.936 flush=0.000 tier=1.120 copy=1.120 rerecord=0.000 rec=0.494 submit=0.011 wait=222.568 gpu=- ckpt=0.000 slow
+pf-trace t=96244.1 w=1796937131.583 pos=89088 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.128 flush=0.000 tier=1.140 copy=1.139 rerecord=0.000 rec=0.496 submit=0.011 wait=223.743 gpu=- ckpt=0.000 slow
+pf-trace t=96477.0 w=1796937131.816 pos=90112 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=224.302 flush=0.000 tier=1.129 copy=1.129 rerecord=0.000 rec=0.491 submit=0.012 wait=221.919 gpu=- ckpt=0.000 slow
+pf-trace t=96712.8 w=1796937132.052 pos=91136 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.126 flush=0.000 tier=1.116 copy=1.116 rerecord=0.000 rec=0.490 submit=0.011 wait=224.766 gpu=- ckpt=0.000 slow
+pf-trace t=96949.4 w=1796937132.288 pos=92160 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=228.393 flush=0.000 tier=1.104 copy=1.104 rerecord=0.000 rec=0.496 submit=0.013 wait=226.038 gpu=- ckpt=0.000 slow
+pf-trace t=97186.3 w=1796937132.525 pos=93184 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=228.248 flush=0.000 tier=1.143 copy=1.143 rerecord=0.000 rec=0.495 submit=0.012 wait=225.858 gpu=- ckpt=0.000 slow
+pf-trace t=97421.0 w=1796937132.760 pos=94208 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.145 flush=0.000 tier=1.132 copy=1.132 rerecord=0.000 rec=0.493 submit=0.011 wait=223.769 gpu=- ckpt=0.000 slow
+pf-trace t=97656.6 w=1796937132.996 pos=95232 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=227.279 flush=0.000 tier=1.097 copy=1.097 rerecord=0.000 rec=0.478 submit=0.011 wait=224.948 gpu=- ckpt=0.000 slow
+pf-trace t=97893.2 w=1796937133.232 pos=96256 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=228.357 flush=0.000 tier=1.123 copy=1.123 rerecord=0.000 rec=0.503 submit=0.012 wait=225.977 gpu=- ckpt=0.000 slow
+pf-trace t=98128.7 w=1796937133.468 pos=97280 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=226.869 flush=0.000 tier=1.129 copy=1.128 rerecord=0.000 rec=0.492 submit=0.011 wait=224.497 gpu=- ckpt=0.000 slow
+pf-trace t=98366.1 w=1796937133.705 pos=98304 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=229.049 flush=0.000 tier=1.118 copy=1.118 rerecord=0.000 rec=0.485 submit=0.011 wait=226.694 gpu=- ckpt=0.000 slow
+pf-trace t=98605.1 w=1796937133.944 pos=99328 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=230.394 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.489 submit=0.011 wait=228.010 gpu=- ckpt=0.000 slow
+pf-trace t=98842.2 w=1796937134.181 pos=100352 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=228.697 flush=0.000 tier=1.123 copy=1.123 rerecord=0.000 rec=0.487 submit=0.010 wait=226.332 gpu=- ckpt=0.000 slow
+pf-trace t=99115.4 w=1796937134.454 pos=101376 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=264.411 flush=0.000 tier=1.135 copy=1.135 rerecord=0.000 rec=0.603 submit=0.013 wait=261.835 gpu=261680.3 ckpt=0.000 slow
+timestamped chunk at 101376: GPU 261.7 ms, per kernel:
+  gemm_expgu_iq4_xs    41132.2 us     40 x
+  pf_attn_pair         26658.6 us    160 x
+  pf_gdn_delta         25979.9 us     30 x
+  gemm_exp_q4_k        22728.9 us     40 x
+  gemm_f16:qkvz        17785.2 us     30 x
+  pf_attn_score        11431.0 us    160 x
+  gemm_f16:ssm_out     10049.6 us     30 x
+  pf_moe_sort          10003.8 us     40 x
+  attn_prep             9255.8 us     11 x
+  pf_hc_pre             8434.6 us     81 x
+  pf_hc_upmix           8092.2 us     81 x
+  gemm_f16:hc_down      8071.4 us     81 x
+  attn_topk             5939.7 us    160 x
+  pf_pair_union         5574.7 us    160 x
+  attn_combine          5535.8 us    160 x
+  moe_combine           5142.4 us     40 x
+  gemm_f16:attn_q       4812.1 us     10 x
+  gemm_f16:attn_out     3435.8 us     10 x
+  pf_gdn_conv           3005.4 us     30 x
+  gemm_f16:router       2906.1 us     40 x
+  pack16                2791.6 us     81 x
+  dq_q8_0               2704.9 us    300 x
+  pf_hc_mid             2667.6 us     81 x
+  pf_moe_gather         2519.2 us     40 x
+  copy                  2498.8 us    253 x
+  dq_q5_k               2161.3 us     35 x
+  gemm_f16:sh_down      1692.2 us     40 x
+  gdn_gnorm             1519.6 us     30 x
+  gemm_f16:sh_gate      1386.0 us     40 x
+  moe_route             1281.2 us     40 x
+  dq_f32                1215.1 us     80 x
+  gemm_f16:mtp_eh        855.0 us      1 x
+  gemm_f16:ple_key       491.2 us      1 x
+  dq_q6_k                363.4 us     80 x
+  gemm_f16:sh_up         234.3 us     40 x
+  pf_combine             196.1 us      2 x
+  pf_iq16                161.5 us     10 x
+  pf_ple_conv            158.8 us      1 x
+  dq_bf16                116.6 us     23 x
+  gemm_f16:attn_v        115.1 us     10 x
+  gemm_f16:attn_iq       112.7 us     10 x
+  pf_ple_mix             104.0 us      1 x
+  gemm_f16:mtp_k         103.1 us      1 x
+  pf_mtp_in               99.0 us      1 x
+  embed                   53.2 us      1 x
+  swiglu                  43.2 us     40 x
+  gemm_f16:ple_val        25.4 us      1 x
+  gemm_f16:sh_gin         15.0 us     40 x
+  gemm_f16:ba             11.2 us     30 x
+  gemm_f16:attn_k          4.0 us     10 x
+  gemm_f16:attn_ik         3.8 us     10 x
+  gemm_f16:mtp_v           0.4 us      1 x
+  gemm_f16:mtp_ik          0.4 us      1 x
+pf-trace t=99416.0 w=1796937134.755 pos=102400 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=266.764 flush=0.000 tier=1.149 copy=1.149 rerecord=0.000 rec=0.586 submit=0.015 wait=264.194 gpu=264030.6 ckpt=0.000 slow
+timestamped chunk at 102400: GPU 264.0 ms, per kernel:
+  gemm_expgu_iq4_xs    41074.3 us     40 x
+  pf_attn_pair         27874.2 us    160 x
+  pf_gdn_delta         26258.2 us     30 x
+  gemm_exp_q4_k        22500.0 us     40 x
+  gemm_f16:qkvz        17916.3 us     30 x
+  pf_attn_score        11650.6 us    160 x
+  gemm_f16:ssm_out     10139.9 us     30 x
+  pf_moe_sort          10111.1 us     40 x
+  attn_prep             9392.7 us     11 x
+  pf_hc_pre             8442.2 us     81 x
+  pf_hc_upmix           8159.5 us     81 x
+  gemm_f16:hc_down      8147.1 us     81 x
+  attn_topk             6060.4 us    160 x
+  attn_combine          5564.0 us    160 x
+  pf_pair_union         5542.2 us    160 x
+  moe_combine           5127.2 us     40 x
+  gemm_f16:attn_q       4878.6 us     10 x
+  gemm_f16:attn_out     3464.8 us     10 x
+  pf_gdn_conv           3032.4 us     30 x
+  gemm_f16:router       2934.3 us     40 x
+  pack16                2819.8 us     81 x
+  dq_q8_0               2731.6 us    300 x
+  pf_hc_mid             2687.1 us     81 x
+  pf_moe_gather         2525.8 us     40 x
+  copy                  2510.6 us    253 x
+  dq_q5_k               2172.6 us     35 x
+  gemm_f16:sh_down      1692.4 us     40 x
+  gdn_gnorm             1499.4 us     30 x
+  gemm_f16:sh_gate      1404.4 us     40 x
+  moe_route             1286.3 us     40 x
+  dq_f32                1208.0 us     80 x
+  gemm_f16:mtp_eh        854.4 us      1 x
+  gemm_f16:ple_key       490.9 us      1 x
+  dq_q6_k                362.3 us     80 x
+  gemm_f16:sh_up         228.3 us     40 x
+  pf_combine             197.6 us      2 x
+  pf_ple_conv            157.8 us      1 x
+  gemm_f16:attn_iq       126.0 us     10 x
+  dq_bf16                121.8 us     23 x
+  pf_ple_mix             117.9 us      1 x
+  pf_iq16                114.0 us     10 x
+  gemm_f16:mtp_k         102.7 us      1 x
+  pf_mtp_in               98.9 us      1 x
+  gemm_f16:attn_v         96.0 us     10 x
+  embed                   48.7 us      1 x
+  swiglu                  44.2 us     40 x
+  gemm_f16:ple_val        25.6 us      1 x
+  gemm_f16:sh_gin         14.8 us     40 x
+  gemm_f16:ba             11.8 us     30 x
+  gemm_f16:attn_k          4.2 us     10 x
+  gemm_f16:attn_ik         3.8 us     10 x
+  gemm_f16:mtp_v           0.4 us      1 x
+  gemm_f16:mtp_ik          0.4 us      1 x
+pf-trace t=99717.8 w=1796937135.057 pos=103424 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=268.387 flush=0.000 tier=1.133 copy=1.132 rerecord=0.000 rec=0.580 submit=0.013 wait=265.835 gpu=265657.2 ckpt=0.000 slow
+timestamped chunk at 103424: GPU 265.7 ms, per kernel:
+  gemm_expgu_iq4_xs    41113.6 us     40 x
+  pf_attn_pair         28244.5 us    160 x
+  pf_gdn_delta         26448.0 us     30 x
+  gemm_exp_q4_k        22590.0 us     40 x
+  gemm_f16:qkvz        18013.2 us     30 x
+  pf_attn_score        11746.4 us    160 x
+  gemm_f16:ssm_out     10206.2 us     30 x
+  pf_moe_sort          10197.3 us     40 x
+  attn_prep             9448.3 us     11 x
+  pf_hc_pre             8490.2 us     81 x
+  pf_hc_upmix           8213.1 us     81 x
+  gemm_f16:hc_down      8196.4 us     81 x
+  attn_topk             6152.3 us    160 x
+  pf_pair_union         5655.2 us    160 x
+  attn_combine          5588.0 us    160 x
+  moe_combine           5100.3 us     40 x
+  gemm_f16:attn_q       4904.4 us     10 x
+  gemm_f16:attn_out     3490.0 us     10 x
+  pf_gdn_conv           3044.8 us     30 x
+  gemm_f16:router       2952.0 us     40 x
+  pack16                2850.4 us     81 x
+  dq_q8_0               2737.3 us    300 x
+  pf_hc_mid             2696.4 us     81 x
+  pf_moe_gather         2556.8 us     40 x
+  copy                  2469.8 us    253 x
+  dq_q5_k               2183.0 us     35 x
+  gemm_f16:sh_down      1700.6 us     40 x
+  gdn_gnorm             1493.8 us     30 x
+  gemm_f16:sh_gate      1410.1 us     40 x
+  moe_route             1298.1 us     40 x
+  dq_f32                1217.0 us     80 x
+  gemm_f16:mtp_eh        872.8 us      1 x
+  gemm_f16:ple_key       491.4 us      1 x
+  dq_q6_k                368.8 us     80 x
+  gemm_f16:sh_up         236.8 us     40 x
+  pf_combine             196.7 us      2 x
+  pf_ple_conv            158.8 us      1 x
+  pf_iq16                137.2 us     10 x
+  pf_ple_mix             120.4 us      1 x
+  dq_bf16                111.1 us     23 x
+  gemm_f16:attn_iq       109.1 us     10 x
+  gemm_f16:mtp_k         104.2 us      1 x
+  pf_mtp_in               99.5 us      1 x
+  gemm_f16:attn_v         97.1 us     10 x
+  embed                   48.8 us      1 x
+  swiglu                  36.4 us     40 x
+  gemm_f16:ple_val        25.4 us      1 x
+  gemm_f16:sh_gin         15.1 us     40 x
+  gemm_f16:ba             11.4 us     30 x
+  gemm_f16:attn_k          4.0 us     10 x
+  gemm_f16:attn_ik         3.9 us     10 x
+  gemm_f16:mtp_v           0.4 us      1 x
+  gemm_f16:mtp_ik          0.4 us      1 x
+pf-trace t=99992.6 w=1796937135.332 pos=104448 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=241.718 flush=0.000 tier=1.299 copy=1.117 rerecord=0.181 rec=0.573 submit=0.013 wait=239.079 gpu=- ckpt=0.000 slow
+pf-trace t=100238.2 w=1796937135.577 pos=105472 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=237.152 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.582 submit=0.011 wait=234.679 gpu=- ckpt=0.000 slow
+pf-trace t=100480.7 w=1796937135.820 pos=106496 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=234.078 flush=0.000 tier=1.118 copy=1.117 rerecord=0.000 rec=0.575 submit=0.010 wait=231.632 gpu=- ckpt=0.000 slow
+pf-trace t=100720.7 w=1796937136.060 pos=107520 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=231.973 flush=0.000 tier=1.127 copy=1.127 rerecord=0.000 rec=0.575 submit=0.011 wait=229.519 gpu=- ckpt=0.000 slow
+pf-trace t=100963.0 w=1796937136.302 pos=108544 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=233.985 flush=0.000 tier=1.125 copy=1.124 rerecord=0.000 rec=0.579 submit=0.012 wait=231.529 gpu=- ckpt=0.000 slow
+pf-trace t=101245.4 w=1796937136.584 pos=109568 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=273.385 flush=0.000 tier=1.134 copy=1.134 rerecord=0.000 rec=0.721 submit=0.014 wait=270.654 gpu=270530.4 ckpt=0.000 slow
+timestamped chunk at 109568: GPU 270.5 ms, per kernel:
+  gemm_expgu_iq4_xs    40794.3 us     40 x
+  pf_attn_pair         32361.1 us    160 x
+  pf_gdn_delta         26008.3 us     30 x
+  gemm_exp_q4_k        22317.2 us     40 x
+  gemm_f16:qkvz        17808.8 us     30 x
+  pf_attn_score        11580.2 us    160 x
+  gemm_f16:ssm_out     10062.7 us     30 x
+  pf_moe_sort          10054.6 us     40 x
+  attn_prep             9280.2 us     11 x
+  pf_hc_pre             8459.1 us     81 x
+  pf_hc_upmix           8099.4 us     81 x
+  gemm_f16:hc_down      8073.9 us     81 x
+  attn_topk_wide1       6247.0 us    160 x
+  pf_pair_union         5513.1 us    160 x
+  moe_combine           5107.1 us     40 x
+  gemm_f16:attn_q       4790.0 us     10 x
+  attn_combine          4433.3 us    160 x
+  copy                  4421.0 us    253 x
+  gemm_f16:attn_out     3440.7 us     10 x
+  pf_gdn_conv           3009.5 us     30 x
+  gemm_f16:router       2908.3 us     40 x
+  pack16                2819.6 us     81 x
+  dq_q8_0               2743.6 us    300 x
+  pf_hc_mid             2673.0 us     81 x
+  pf_moe_gather         2544.2 us     40 x
+  attn_topk_wide2       2389.6 us    160 x
+  dq_q5_k               2164.1 us     35 x
+  gemm_f16:sh_down      1681.4 us     40 x
+  gdn_gnorm             1521.6 us     30 x
+  gemm_f16:sh_gate      1384.9 us     40 x
+  moe_route             1280.2 us     40 x
+  dq_f32                1212.3 us     80 x
+  gemm_f16:mtp_eh        862.0 us      1 x
+  gemm_f16:ple_key       489.2 us      1 x
+  dq_q6_k                364.5 us     80 x
+  gemm_f16:sh_up         233.0 us     40 x
+  pf_iq16                207.1 us     10 x
+  pf_combine             198.0 us      2 x
+  pf_ple_conv            158.2 us      1 x
+  pf_ple_mix             125.0 us      1 x
+  dq_bf16                118.2 us     23 x
+  gemm_f16:attn_v        114.5 us     10 x
+  gemm_f16:attn_iq       109.5 us     10 x
+  gemm_f16:mtp_k         103.4 us      1 x
+  pf_mtp_in               98.8 us      1 x
+  swiglu                  51.8 us     40 x
+  embed                   51.2 us      1 x
+  gemm_f16:ple_val        26.8 us      1 x
+  gemm_f16:sh_gin         14.8 us     40 x
+  gemm_f16:ba             11.4 us     30 x
+  gemm_f16:attn_k          4.2 us     10 x
+  gemm_f16:attn_ik         3.9 us     10 x
+  gemm_f16:mtp_v           0.4 us      1 x
+  gemm_f16:mtp_ik          0.4 us      1 x
+pf-trace t=101555.8 w=1796937136.895 pos=110592 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=276.177 flush=0.000 tier=1.144 copy=1.144 rerecord=0.000 rec=0.742 submit=0.013 wait=273.452 gpu=273278.8 ckpt=0.000 slow
+timestamped chunk at 110592: GPU 273.3 ms, per kernel:
+  gemm_expgu_iq4_xs    41216.6 us     40 x
+  pf_attn_pair         31879.4 us    160 x
+  pf_gdn_delta         26314.6 us     30 x
+  gemm_exp_q4_k        22635.9 us     40 x
+  gemm_f16:qkvz        17975.8 us     30 x
+  pf_attn_score        12497.7 us    160 x
+  gemm_f16:ssm_out     10167.6 us     30 x
+  pf_moe_sort          10089.2 us     40 x
+  attn_prep             9500.2 us     11 x
+  pf_hc_pre             8530.4 us     81 x
+  pf_hc_upmix           8174.0 us     81 x
+  gemm_f16:hc_down      8147.2 us     81 x
+  attn_topk_wide1       6307.3 us    160 x
+  pf_pair_union         5513.8 us    160 x
+  moe_combine           5136.7 us     40 x
+  gemm_f16:attn_q       4937.4 us     10 x
+  copy                  4531.0 us    253 x
+  attn_combine          4519.5 us    160 x
+  gemm_f16:attn_out     3454.8 us     10 x
+  pf_gdn_conv           3040.4 us     30 x
+  gemm_f16:router       2924.7 us     40 x
+  pack16                2839.0 us     81 x
+  dq_q8_0               2701.2 us    300 x
+  pf_hc_mid             2693.6 us     81 x
+  pf_moe_gather         2585.3 us     40 x
+  attn_topk_wide2       2420.5 us    160 x
+  dq_q5_k               2178.1 us     35 x
+  gemm_f16:sh_down      1689.8 us     40 x
+  gdn_gnorm             1523.8 us     30 x
+  gemm_f16:sh_gate      1399.4 us     40 x
+  moe_route             1285.9 us     40 x
+  dq_f32                1214.9 us     80 x
+  gemm_f16:mtp_eh        853.5 us      1 x
+  gemm_f16:ple_key       491.2 us      1 x
+  dq_q6_k                369.6 us     80 x
+  gemm_f16:sh_up         234.6 us     40 x
+  pf_combine             198.0 us      2 x
+  pf_ple_conv            158.6 us      1 x
+  pf_iq16                152.8 us     10 x
+  gemm_f16:attn_iq       118.7 us     10 x
+  dq_bf16                118.4 us     23 x
+  pf_ple_mix             104.5 us      1 x
+  gemm_f16:mtp_k         102.4 us      1 x
+  pf_mtp_in               98.6 us      1 x
+  gemm_f16:attn_v         93.3 us     10 x
+  embed                   50.2 us      1 x
+  swiglu                  47.2 us     40 x
+  gemm_f16:ple_val        25.5 us      1 x
+  gemm_f16:sh_gin         15.2 us     40 x
+  gemm_f16:ba             11.9 us     30 x
+  gemm_f16:attn_k          4.1 us     10 x
+  gemm_f16:attn_ik         4.0 us     10 x
+  gemm_f16:mtp_v           0.4 us      1 x
+  gemm_f16:mtp_ik          0.4 us      1 x
+pf-trace t=101866.9 w=1796937137.206 pos=111616 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=277.799 flush=0.000 tier=1.218 copy=1.218 rerecord=0.000 rec=0.678 submit=0.023 wait=275.053 gpu=274882.6 ckpt=0.000 slow
+timestamped chunk at 111616: GPU 274.9 ms, per kernel:
+  gemm_expgu_iq4_xs    40772.3 us     40 x
+  pf_attn_pair         34206.8 us    160 x
+  pf_gdn_delta         26202.6 us     30 x
+  gemm_exp_q4_k        22363.8 us     40 x
+  gemm_f16:qkvz        17938.6 us     30 x
+  pf_attn_score        12572.6 us    160 x
+  pf_moe_sort          10147.0 us     40 x
+  gemm_f16:ssm_out     10115.4 us     30 x
+  attn_prep             9523.5 us     11 x
+  pf_hc_pre             8442.7 us     81 x
+  pf_hc_upmix           8158.0 us     81 x
+  gemm_f16:hc_down      8128.5 us     81 x
+  attn_topk_wide1       6405.0 us    160 x
+  pf_pair_union         5616.8 us    160 x
+  moe_combine           5127.3 us     40 x
+  gemm_f16:attn_q       4890.6 us     10 x
+  copy                  4522.2 us    253 x
+  attn_combine          4496.3 us    160 x
+  gemm_f16:attn_out     3479.9 us     10 x
+  pf_gdn_conv           3032.4 us     30 x
+  gemm_f16:router       2928.3 us     40 x
+  pack16                2837.8 us     81 x
+  dq_q8_0               2733.6 us    300 x
+  pf_hc_mid             2687.7 us     81 x
+  pf_moe_gather         2588.0 us     40 x
+  attn_topk_wide2       2356.6 us    160 x
+  dq_q5_k               2177.8 us     35 x
+  gemm_f16:sh_down      1702.9 us     40 x
+  gdn_gnorm             1533.0 us     30 x
+  gemm_f16:sh_gate      1389.6 us     40 x
+  moe_route             1285.8 us     40 x
+  dq_f32                1214.3 us     80 x
+  gemm_f16:mtp_eh        864.0 us      1 x
+  gemm_f16:ple_key       492.7 us      1 x
+  dq_q6_k                369.0 us     80 x
+  gemm_f16:sh_up         241.4 us     40 x
+  pf_combine             199.4 us      2 x
+  pf_ple_conv            158.6 us      1 x
+  pf_iq16                153.2 us     10 x
+  pf_ple_mix             121.8 us      1 x
+  dq_bf16                120.0 us     23 x
+  gemm_f16:attn_iq       119.4 us     10 x
+  gemm_f16:attn_v        107.7 us     10 x
+  gemm_f16:mtp_k          98.9 us      1 x
+  pf_mtp_in               98.9 us      1 x
+  swiglu                  51.0 us     40 x
+  embed                   48.5 us      1 x
+  gemm_f16:ple_val        23.4 us      1 x
+  gemm_f16:sh_gin         15.1 us     40 x
+  gemm_f16:ba             12.0 us     30 x
+  gemm_f16:attn_k          4.0 us     10 x
+  gemm_f16:attn_ik         3.9 us     10 x
+  gemm_f16:mtp_v           1.4 us      1 x
+  gemm_f16:mtp_ik          0.5 us      1 x
+pf-trace t=102150.1 w=1796937137.489 pos=112640 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=249.430 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.579 submit=0.013 wait=246.946 gpu=- ckpt=0.000 slow
+pf-trace t=102405.1 w=1796937137.744 pos=113664 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=246.194 flush=0.000 tier=1.135 copy=1.135 rerecord=0.000 rec=0.579 submit=0.012 wait=243.727 gpu=- ckpt=0.000 slow
+pf-trace t=102661.4 w=1796937138.000 pos=114688 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=247.852 flush=0.000 tier=1.121 copy=1.120 rerecord=0.000 rec=0.577 submit=0.020 wait=245.385 gpu=- ckpt=0.000 slow
+pf-trace t=102911.5 w=1796937138.251 pos=115712 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=241.547 flush=0.000 tier=1.138 copy=1.138 rerecord=0.000 rec=0.582 submit=0.011 wait=239.072 gpu=- ckpt=0.000 slow
+pf-trace t=103156.6 w=1796937138.496 pos=116736 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=236.333 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.580 submit=0.012 wait=233.859 gpu=- ckpt=0.000 slow
+pf-trace t=103407.5 w=1796937138.747 pos=117760 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=242.405 flush=0.000 tier=1.136 copy=1.136 rerecord=0.000 rec=0.575 submit=0.012 wait=239.941 gpu=- ckpt=0.000 slow
+pf-trace t=103657.8 w=1796937138.997 pos=118784 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=241.776 flush=0.000 tier=1.142 copy=1.142 rerecord=0.000 rec=0.580 submit=0.012 wait=239.302 gpu=- ckpt=0.000 slow
+pf-trace t=103909.3 w=1796937139.248 pos=119808 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=243.163 flush=0.000 tier=1.133 copy=1.133 rerecord=0.000 rec=0.581 submit=0.018 wait=240.692 gpu=- ckpt=0.000 slow
+pf-trace t=104178.2 w=1796937139.517 pos=120832 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=260.639 flush=0.000 tier=1.121 copy=1.121 rerecord=0.000 rec=0.573 submit=0.012 wait=258.190 gpu=- ckpt=0.000 slow
+pf-trace t=104445.1 w=1796937139.784 pos=121856 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=258.049 flush=0.000 tier=1.139 copy=1.138 rerecord=0.000 rec=0.576 submit=0.011 wait=255.584 gpu=- ckpt=0.000 slow
+pf-trace t=104715.4 w=1796937140.054 pos=122880 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=261.629 flush=0.000 tier=1.123 copy=1.123 rerecord=0.000 rec=0.576 submit=0.010 wait=259.177 gpu=- ckpt=0.000 slow
+pf-trace t=105024.9 w=1796937140.364 pos=123904 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=300.901 flush=0.000 tier=1.127 copy=1.126 rerecord=0.000 rec=0.574 submit=0.012 wait=298.448 gpu=- ckpt=0.000 slow
+pf-trace t=105342.2 w=1796937140.681 pos=124928 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=308.691 flush=0.000 tier=1.142 copy=1.141 rerecord=0.000 rec=0.573 submit=0.011 wait=306.223 gpu=- ckpt=0.000 slow
+pf-trace t=105642.7 w=1796937140.982 pos=125952 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=292.421 flush=0.000 tier=1.743 copy=1.742 rerecord=0.000 rec=0.577 submit=0.011 wait=289.338 gpu=- ckpt=0.000 slow
+pf-trace t=105955.9 w=1796937141.295 pos=126976 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=305.139 flush=0.000 tier=1.123 copy=1.123 rerecord=0.000 rec=0.571 submit=0.011 wait=302.691 gpu=- ckpt=0.000 slow
+pf-trace t=106249.3 w=1796937141.588 pos=128000 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=284.701 flush=0.000 tier=1.139 copy=1.138 rerecord=0.000 rec=0.575 submit=0.013 wait=282.232 gpu=- ckpt=0.000 slow
+pf-trace t=106521.4 w=1796937141.860 pos=129024 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=263.564 flush=0.000 tier=1.136 copy=1.135 rerecord=0.000 rec=0.580 submit=0.012 wait=261.084 gpu=- ckpt=0.000 slow
+pf-trace t=106804.1 w=1796937142.143 pos=130048 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=274.326 flush=0.000 tier=1.134 copy=1.134 rerecord=0.000 rec=0.580 submit=0.012 wait=271.849 gpu=- ckpt=0.000 slow
+pf-trace t=107072.8 w=1796937142.412 pos=131072 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=260.436 flush=0.000 tier=1.127 copy=1.127 rerecord=0.000 rec=0.575 submit=0.011 wait=257.971 gpu=- ckpt=0.000 slow
+pf-trace t=107368.5 w=1796937142.707 pos=132096 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=287.438 flush=0.000 tier=1.118 copy=1.118 rerecord=0.000 rec=0.574 submit=0.012 wait=284.991 gpu=- ckpt=0.000 slow
+pf-trace t=107676.2 w=1796937143.015 pos=133120 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=299.207 flush=0.000 tier=1.138 copy=1.138 rerecord=0.000 rec=0.592 submit=0.012 wait=296.724 gpu=- ckpt=0.000 slow
+pf-trace t=107965.5 w=1796937143.304 pos=134144 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=280.469 flush=0.000 tier=1.132 copy=1.132 rerecord=0.000 rec=0.587 submit=0.011 wait=277.999 gpu=- ckpt=0.000 slow
+pf-trace t=108236.5 w=1796937143.575 pos=135168 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=262.788 flush=0.000 tier=1.114 copy=1.114 rerecord=0.000 rec=0.568 submit=0.011 wait=260.350 gpu=- ckpt=0.000 slow
+pf-trace t=108553.3 w=1796937143.892 pos=136192 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=308.456 flush=0.000 tier=1.139 copy=1.138 rerecord=0.000 rec=0.579 submit=0.011 wait=305.985 gpu=- ckpt=0.000 slow
+pf-trace t=108922.1 w=1796937144.261 pos=137216 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=360.476 flush=0.000 tier=1.127 copy=1.126 rerecord=0.000 rec=0.571 submit=0.011 wait=358.025 gpu=- ckpt=0.000 slow
+pf-trace t=109201.5 w=1796937144.541 pos=138240 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=271.308 flush=0.000 tier=1.145 copy=1.145 rerecord=0.000 rec=0.581 submit=0.010 wait=268.833 gpu=- ckpt=0.000 slow
+pf-trace t=109495.9 w=1796937144.835 pos=139264 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=286.479 flush=0.000 tier=1.119 copy=1.119 rerecord=0.000 rec=0.569 submit=0.012 wait=284.035 gpu=- ckpt=0.000 slow
+pf-trace t=109887.9 w=1796937145.227 pos=140288 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=383.892 flush=0.000 tier=1.148 copy=1.148 rerecord=0.000 rec=0.586 submit=0.012 wait=381.406 gpu=- ckpt=0.000 slow
+pf-trace t=110173.8 w=1796937145.513 pos=141312 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=277.618 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.580 submit=0.011 wait=275.146 gpu=- ckpt=0.000 slow
+pf-trace t=110501.2 w=1796937145.840 pos=142336 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=318.918 flush=0.000 tier=1.132 copy=1.131 rerecord=0.000 rec=0.585 submit=0.011 wait=316.451 gpu=- ckpt=0.000 slow
+pf-trace t=110895.1 w=1796937146.234 pos=143360 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=385.637 flush=0.000 tier=1.119 copy=1.119 rerecord=0.000 rec=0.567 submit=0.013 wait=383.194 gpu=- ckpt=0.000 slow
+pf-trace t=111335.3 w=1796937146.674 pos=144384 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=431.925 flush=0.000 tier=1.135 copy=1.134 rerecord=0.000 rec=0.577 submit=0.012 wait=429.450 gpu=- ckpt=0.000 slow
+pf-trace t=111744.3 w=1796937147.083 pos=145408 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=401.046 flush=0.000 tier=1.126 copy=1.126 rerecord=0.000 rec=0.570 submit=0.012 wait=398.594 gpu=- ckpt=0.000 slow
+pf-trace t=112196.2 w=1796937147.535 pos=146432 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=443.619 flush=0.000 tier=1.139 copy=1.138 rerecord=0.000 rec=0.577 submit=0.012 wait=441.147 gpu=- ckpt=0.000 slow
+pf-trace t=112607.0 w=1796937147.946 pos=147456 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=402.879 flush=0.000 tier=1.134 copy=1.134 rerecord=0.000 rec=0.579 submit=0.012 wait=400.405 gpu=- ckpt=0.000 slow
+pf-trace t=113023.4 w=1796937148.362 pos=148480 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=408.530 flush=0.000 tier=1.125 copy=1.125 rerecord=0.000 rec=0.576 submit=0.012 wait=406.072 gpu=- ckpt=0.000 slow
+pf-trace t=113376.4 w=1796937148.715 pos=149504 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=344.948 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.578 submit=0.016 wait=342.461 gpu=- ckpt=0.000 slow
+pf-trace t=113762.0 w=1796937149.101 pos=150528 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=377.320 flush=0.000 tier=1.130 copy=1.130 rerecord=0.000 rec=0.576 submit=0.011 wait=374.861 gpu=- ckpt=0.000 slow
+pf-trace t=114108.5 w=1796937149.447 pos=151552 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=338.068 flush=0.000 tier=1.122 copy=1.122 rerecord=0.000 rec=0.573 submit=0.012 wait=335.614 gpu=- ckpt=0.000 slow
+pf-trace t=114437.7 w=1796937149.777 pos=152576 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=320.447 flush=0.000 tier=1.141 copy=1.140 rerecord=0.000 rec=0.579 submit=0.010 wait=317.977 gpu=- ckpt=0.000 slow
+pf-trace t=114815.1 w=1796937150.154 pos=153600 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=369.233 flush=0.000 tier=1.130 copy=1.129 rerecord=0.000 rec=0.572 submit=0.013 wait=366.775 gpu=- ckpt=0.000 slow
+pf-trace t=115169.4 w=1796937150.508 pos=154624 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=346.295 flush=0.000 tier=1.135 copy=1.135 rerecord=0.000 rec=0.583 submit=0.012 wait=343.814 gpu=- ckpt=0.000 slow
+pf-trace t=115544.9 w=1796937150.884 pos=155648 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=367.479 flush=0.000 tier=1.137 copy=1.136 rerecord=0.000 rec=0.577 submit=0.012 wait=365.011 gpu=- ckpt=0.000 slow
+pf-trace t=115908.2 w=1796937151.247 pos=156672 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=355.597 flush=0.000 tier=1.134 copy=1.134 rerecord=0.000 rec=0.579 submit=0.011 wait=353.131 gpu=- ckpt=0.000 slow
+pf-trace t=116307.3 w=1796937151.646 pos=157696 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=391.008 flush=0.000 tier=1.130 copy=1.130 rerecord=0.000 rec=0.578 submit=0.012 wait=388.535 gpu=- ckpt=0.000 slow
+pf-trace t=116710.0 w=1796937152.049 pos=158720 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=394.322 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.597 submit=0.012 wait=391.832 gpu=- ckpt=0.000 slow
+pf-trace t=117176.2 w=1796937152.515 pos=159744 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=457.869 flush=0.000 tier=1.123 copy=1.122 rerecord=0.000 rec=0.577 submit=0.012 wait=455.413 gpu=- ckpt=0.000 slow
+pf-trace t=117541.5 w=1796937152.881 pos=160768 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=356.825 flush=0.000 tier=1.125 copy=1.125 rerecord=0.000 rec=0.581 submit=0.010 wait=354.366 gpu=- ckpt=0.000 slow
+pf-trace t=117936.7 w=1796937153.276 pos=161792 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=386.796 flush=0.000 tier=1.127 copy=1.126 rerecord=0.000 rec=0.577 submit=0.011 wait=384.338 gpu=- ckpt=0.000 slow
+pf-trace t=118355.5 w=1796937153.694 pos=162816 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=410.258 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.582 submit=0.012 wait=407.786 gpu=- ckpt=0.000 slow
+pf-trace t=118803.3 w=1796937154.142 pos=163840 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=439.114 flush=0.000 tier=1.136 copy=1.136 rerecord=0.000 rec=0.679 submit=0.014 wait=436.450 gpu=436259.8 ckpt=0.000 slow
+timestamped chunk at 163840: GPU 436.3 ms, per kernel:
+  pf_attn_pair        191104.8 us    160 x
+  gemm_expgu_iq4_xs    40079.8 us     40 x
+  pf_gdn_delta         26008.1 us     30 x
+  gemm_exp_q4_k        22020.1 us     40 x
+  gemm_f16:qkvz        17790.5 us     30 x
+  pf_attn_score        15672.6 us    160 x
+  pf_moe_sort          10135.0 us     40 x
+  gemm_f16:ssm_out     10044.4 us     30 x
+  attn_prep             9277.1 us     11 x
+  attn_topk_wide1       8516.1 us    160 x
+  pf_hc_pre             8454.1 us     81 x
+  pf_hc_upmix           8095.0 us     81 x
+  gemm_f16:hc_down      8067.6 us     81 x
+  pf_pair_union         5816.9 us    160 x
+  moe_combine           5071.5 us     40 x
+  gemm_f16:attn_q       4801.8 us     10 x
+  attn_combine          4619.0 us    160 x
+  copy                  4432.3 us    253 x
+  attn_topk_wide2       3743.6 us    160 x
+  gemm_f16:attn_out     3440.8 us     10 x
+  pf_gdn_conv           3000.6 us     30 x
+  gemm_f16:router       2904.4 us     40 x
+  pack16                2805.8 us     81 x
+  dq_q8_0               2710.7 us    300 x
+  pf_hc_mid             2665.4 us     81 x
+  pf_moe_gather         2519.0 us     40 x
+  dq_q5_k               2165.2 us     35 x
+  gemm_f16:sh_down      1671.4 us     40 x
+  gdn_gnorm             1503.2 us     30 x
+  gemm_f16:sh_gate      1386.4 us     40 x
+  moe_route             1272.0 us     40 x
+  dq_f32                1201.1 us     80 x
+  gemm_f16:mtp_eh        866.7 us      1 x
+  gemm_f16:ple_key       485.6 us      1 x
+  dq_q6_k                357.1 us     80 x
+  gemm_f16:sh_up         230.5 us     40 x
+  pf_combine             199.0 us      2 x
+  pf_ple_conv            158.2 us      1 x
+  pf_iq16                142.6 us     10 x
+  dq_bf16                125.2 us     23 x
+  pf_ple_mix             124.3 us      1 x
+  gemm_f16:attn_iq       114.6 us     10 x
+  gemm_f16:mtp_k         102.0 us      1 x
+  pf_mtp_in               97.0 us      1 x
+  gemm_f16:attn_v         94.4 us     10 x
+  swiglu                  55.2 us     40 x
+  embed                   49.5 us      1 x
+  gemm_f16:ple_val        26.5 us      1 x
+  gemm_f16:sh_gin         14.9 us     40 x
+  gemm_f16:ba             11.9 us     30 x
+  gemm_f16:attn_k          4.0 us     10 x
+  gemm_f16:attn_ik         3.8 us     10 x
+  gemm_f16:mtp_v           0.4 us      1 x
+  gemm_f16:mtp_ik          0.4 us      1 x
+pf-trace t=119345.7 w=1796937154.685 pos=164864 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=508.900 flush=0.000 tier=1.147 copy=1.146 rerecord=0.000 rec=0.680 submit=0.013 wait=506.230 gpu=506057.8 ckpt=0.000 slow
+timestamped chunk at 164864: GPU 506.1 ms, per kernel:
+  pf_attn_pair        259106.6 us    160 x
+  gemm_expgu_iq4_xs    41112.6 us     40 x
+  pf_gdn_delta         25995.4 us     30 x
+  gemm_exp_q4_k        22637.4 us     40 x
+  gemm_f16:qkvz        17789.1 us     30 x
+  pf_attn_score        15681.2 us    160 x
+  pf_moe_sort          10066.7 us     40 x
+  gemm_f16:ssm_out     10051.1 us     30 x
+  attn_prep             9252.3 us     11 x
+  attn_topk_wide1       8490.8 us    160 x
+  pf_hc_pre             8427.7 us     81 x
+  pf_hc_upmix           8095.8 us     81 x
+  gemm_f16:hc_down      8066.4 us     81 x
+  pf_pair_union         5724.5 us    160 x
+  moe_combine           5125.9 us     40 x
+  attn_combine          4822.7 us    160 x
+  gemm_f16:attn_q       4815.0 us     10 x
+  copy                  4431.4 us    253 x
+  attn_topk_wide2       3738.5 us    160 x
+  gemm_f16:attn_out     3439.4 us     10 x
+  pf_gdn_conv           3004.3 us     30 x
+  gemm_f16:router       2910.3 us     40 x
+  pack16                2810.6 us     81 x
+  dq_q8_0               2772.0 us    300 x
+  pf_hc_mid             2665.5 us     81 x
+  pf_moe_gather         2566.8 us     40 x
+  dq_q5_k               2165.3 us     35 x
+  gemm_f16:sh_down      1687.8 us     40 x
+  gdn_gnorm             1507.8 us     30 x
+  gemm_f16:sh_gate      1386.8 us     40 x
+  moe_route             1269.6 us     40 x
+  dq_f32                1204.4 us     80 x
+  gemm_f16:mtp_eh        857.9 us      1 x
+  gemm_f16:ple_key       487.7 us      1 x
+  dq_q6_k                370.7 us     80 x
+  gemm_f16:sh_up         232.0 us     40 x
+  pf_combine             197.7 us      2 x
+  pf_ple_conv            156.4 us      1 x
+  pf_iq16                118.4 us     10 x
+  dq_bf16                117.9 us     23 x
+  gemm_f16:attn_v        115.8 us     10 x
+  gemm_f16:attn_iq       115.0 us     10 x
+  pf_ple_mix             105.2 us      1 x
+  gemm_f16:mtp_k         102.7 us      1 x
+  pf_mtp_in               98.8 us      1 x
+  swiglu                  50.7 us     40 x
+  embed                   48.6 us      1 x
+  gemm_f16:ple_val        25.3 us      1 x
+  gemm_f16:sh_gin         15.0 us     40 x
+  gemm_f16:ba             11.9 us     30 x
+  gemm_f16:attn_k          4.0 us     10 x
+  gemm_f16:attn_ik         3.8 us     10 x
+  gemm_f16:mtp_v           0.4 us      1 x
+  gemm_f16:mtp_ik          0.4 us      1 x
+pf-trace t=119888.1 w=1796937155.227 pos=165888 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=508.652 flush=0.000 tier=1.145 copy=1.145 rerecord=0.000 rec=0.678 submit=0.014 wait=505.983 gpu=505809.0 ckpt=0.000 slow
+timestamped chunk at 165888: GPU 505.8 ms, per kernel:
+  pf_attn_pair        258774.2 us    160 x
+  gemm_expgu_iq4_xs    41097.4 us     40 x
+  pf_gdn_delta         26002.8 us     30 x
+  gemm_exp_q4_k        22618.8 us     40 x
+  gemm_f16:qkvz        17801.9 us     30 x
+  pf_attn_score        15695.1 us    160 x
+  pf_moe_sort          10059.2 us     40 x
+  gemm_f16:ssm_out     10046.8 us     30 x
+  attn_prep             9286.1 us     11 x
+  attn_topk_wide1       8515.8 us    160 x
+  pf_hc_pre             8430.0 us     81 x
+  pf_hc_upmix           8092.2 us     81 x
+  gemm_f16:hc_down      8063.7 us     81 x
+  pf_pair_union         5867.8 us    160 x
+  moe_combine           5131.7 us     40 x
+  gemm_f16:attn_q       4798.6 us     10 x
+  attn_combine          4734.0 us    160 x
+  copy                  4435.8 us    253 x
+  attn_topk_wide2       3716.8 us    160 x
+  gemm_f16:attn_out     3442.4 us     10 x
+  pf_gdn_conv           2998.8 us     30 x
+  gemm_f16:router       2910.4 us     40 x
+  pack16                2813.3 us     81 x
+  dq_q8_0               2707.0 us    300 x
+  pf_hc_mid             2666.6 us     81 x
+  pf_moe_gather         2564.0 us     40 x
+  dq_q5_k               2158.0 us     35 x
+  gemm_f16:sh_down      1693.8 us     40 x
+  gdn_gnorm             1505.6 us     30 x
+  gemm_f16:sh_gate      1391.8 us     40 x
+  moe_route             1268.7 us     40 x
+  dq_f32                1200.3 us     80 x
+  gemm_f16:mtp_eh        857.4 us      1 x
+  gemm_f16:ple_key       486.9 us      1 x
+  dq_q6_k                369.7 us     80 x
+  gemm_f16:sh_up         226.5 us     40 x
+  pf_combine             197.7 us      2 x
+  pf_iq16                188.2 us     10 x
+  pf_ple_conv            156.0 us      1 x
+  pf_ple_mix             125.5 us      1 x
+  gemm_f16:attn_iq       123.5 us     10 x
+  dq_bf16                117.4 us     23 x
+  gemm_f16:mtp_k         103.4 us      1 x
+  pf_mtp_in               98.8 us      1 x
+  gemm_f16:attn_v         97.1 us     10 x
+  swiglu                  59.4 us     40 x
+  embed                   49.4 us      1 x
+  gemm_f16:ple_val        27.1 us      1 x
+  gemm_f16:sh_gin         15.0 us     40 x
+  gemm_f16:ba             11.9 us     30 x
+  gemm_f16:attn_k          4.0 us     10 x
+  gemm_f16:attn_ik         3.8 us     10 x
+  gemm_f16:mtp_v           0.4 us      1 x
+  gemm_f16:mtp_ik          0.4 us      1 x
+pf-trace t=120307.4 w=1796937155.646 pos=166912 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=386.386 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.573 submit=0.013 wait=383.918 gpu=- ckpt=0.000 slow
+pf-trace t=120746.4 w=1796937156.085 pos=167936 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=430.938 flush=0.000 tier=1.142 copy=1.142 rerecord=0.000 rec=0.579 submit=0.012 wait=428.464 gpu=- ckpt=0.000 slow
+pf-trace t=121231.8 w=1796937156.571 pos=168960 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=477.257 flush=0.000 tier=1.144 copy=1.144 rerecord=0.000 rec=0.578 submit=0.012 wait=474.774 gpu=- ckpt=0.000 slow
+pf-trace t=121678.9 w=1796937157.018 pos=169984 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=438.666 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.578 submit=0.011 wait=436.195 gpu=- ckpt=0.000 slow
+pf-trace t=122084.4 w=1796937157.423 pos=171008 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=397.564 flush=0.000 tier=1.128 copy=1.127 rerecord=0.000 rec=0.578 submit=0.011 wait=395.094 gpu=- ckpt=0.000 slow
+pf-trace t=122481.8 w=1796937157.821 pos=172032 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=389.256 flush=0.000 tier=1.142 copy=1.142 rerecord=0.000 rec=0.578 submit=0.012 wait=386.781 gpu=- ckpt=0.000 slow
+pf-trace t=122891.3 w=1796937158.230 pos=173056 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=401.009 flush=0.000 tier=1.114 copy=1.113 rerecord=0.000 rec=0.580 submit=0.013 wait=398.560 gpu=- ckpt=0.000 slow
+pf-trace t=123337.2 w=1796937158.676 pos=174080 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=437.554 flush=0.000 tier=1.140 copy=1.140 rerecord=0.000 rec=0.579 submit=0.012 wait=435.076 gpu=- ckpt=0.000 slow
+pf-trace t=123795.7 w=1796937159.135 pos=175104 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=450.456 flush=0.000 tier=1.139 copy=1.139 rerecord=0.000 rec=0.617 submit=0.019 wait=447.933 gpu=- ckpt=0.000 slow
+pf-trace t=124189.3 w=1796937159.528 pos=176128 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=384.959 flush=0.001 tier=1.138 copy=1.138 rerecord=0.000 rec=0.575 submit=0.017 wait=382.471 gpu=- ckpt=0.000 slow
+pf-trace t=124544.1 w=1796937159.883 pos=177152 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=346.091 flush=0.000 tier=1.136 copy=1.136 rerecord=0.000 rec=0.580 submit=0.012 wait=343.620 gpu=- ckpt=0.000 slow
+pf-trace t=124935.3 w=1796937160.274 pos=178176 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=382.683 flush=0.000 tier=1.142 copy=1.142 rerecord=0.000 rec=0.578 submit=0.011 wait=380.209 gpu=- ckpt=0.000 slow
+pf-trace t=125361.7 w=1796937160.701 pos=179200 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=417.588 flush=0.000 tier=1.140 copy=1.139 rerecord=0.000 rec=0.581 submit=0.012 wait=415.115 gpu=- ckpt=0.000 slow
+pf-trace t=125746.0 w=1796937161.085 pos=180224 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=375.560 flush=0.000 tier=1.138 copy=1.138 rerecord=0.000 rec=0.576 submit=0.012 wait=373.092 gpu=- ckpt=0.000 slow
+pf-trace t=126152.9 w=1796937161.492 pos=181248 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=398.593 flush=0.000 tier=1.132 copy=1.131 rerecord=0.000 rec=0.577 submit=0.012 wait=396.129 gpu=- ckpt=0.000 slow
+pf-trace t=126553.2 w=1796937161.892 pos=182272 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=392.473 flush=0.000 tier=1.139 copy=1.139 rerecord=0.000 rec=0.579 submit=0.018 wait=389.993 gpu=- ckpt=0.000 slow
+pf-trace t=126898.8 w=1796937162.238 pos=183296 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=337.568 flush=0.000 tier=1.113 copy=1.112 rerecord=0.000 rec=0.606 submit=0.013 wait=335.094 gpu=- ckpt=0.000 slow
+pf-trace t=127222.8 w=1796937162.562 pos=184320 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=315.774 flush=0.000 tier=1.139 copy=1.139 rerecord=0.000 rec=0.582 submit=0.012 wait=313.298 gpu=- ckpt=0.000 slow
+pf-trace t=127569.9 w=1796937162.909 pos=185344 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=338.735 flush=0.000 tier=1.133 copy=1.133 rerecord=0.000 rec=0.583 submit=0.012 wait=336.267 gpu=- ckpt=0.000 slow
+pf-trace t=127948.2 w=1796937163.287 pos=186368 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=370.558 flush=0.000 tier=1.117 copy=1.117 rerecord=0.000 rec=0.564 submit=0.012 wait=368.121 gpu=- ckpt=0.000 slow
+pf-trace t=128298.1 w=1796937163.637 pos=187392 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=341.144 flush=0.000 tier=1.143 copy=1.143 rerecord=0.000 rec=0.577 submit=0.011 wait=338.672 gpu=- ckpt=0.000 slow
+pf-trace t=128609.7 w=1796937163.949 pos=188416 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=303.537 flush=0.000 tier=1.138 copy=1.138 rerecord=0.000 rec=0.573 submit=0.011 wait=301.066 gpu=- ckpt=0.000 slow
+pf-trace t=128918.1 w=1796937164.257 pos=189440 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=299.783 flush=0.000 tier=1.139 copy=1.138 rerecord=0.000 rec=0.578 submit=0.011 wait=297.314 gpu=- ckpt=0.000 slow
+pf-trace t=129325.5 w=1796937164.664 pos=190464 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=398.689 flush=0.000 tier=1.130 copy=1.130 rerecord=0.000 rec=0.577 submit=0.012 wait=396.226 gpu=- ckpt=0.000 slow
+pf-trace t=129754.8 w=1796937165.094 pos=191488 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=420.478 flush=0.000 tier=1.126 copy=1.125 rerecord=0.000 rec=0.587 submit=0.011 wait=418.014 gpu=- ckpt=0.000 slow
+pf-trace t=130162.3 w=1796937165.501 pos=192512 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=398.956 flush=0.000 tier=1.131 copy=1.131 rerecord=0.000 rec=0.578 submit=0.013 wait=396.489 gpu=- ckpt=0.000 slow
+pf-trace t=130554.0 w=1796937165.893 pos=193536 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=382.959 flush=0.000 tier=1.152 copy=1.152 rerecord=0.000 rec=0.582 submit=0.012 wait=380.472 gpu=- ckpt=0.000 slow
+pf-trace t=130981.5 w=1796937166.321 pos=194560 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=419.431 flush=0.000 tier=1.116 copy=1.116 rerecord=0.000 rec=0.580 submit=0.012 wait=416.974 gpu=- ckpt=0.000 slow
+pf-trace t=131364.2 w=1796937166.703 pos=195584 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=374.185 flush=0.000 tier=1.132 copy=1.131 rerecord=0.000 rec=0.581 submit=0.011 wait=371.721 gpu=- ckpt=0.000 slow
+pf-trace t=131738.4 w=1796937167.077 pos=196608 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=365.694 flush=0.000 tier=1.126 copy=1.126 rerecord=0.000 rec=0.575 submit=0.013 wait=363.236 gpu=- ckpt=0.000 slow
+pf-trace t=132168.7 w=1796937167.508 pos=197632 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=421.768 flush=0.000 tier=1.121 copy=1.121 rerecord=0.000 rec=0.577 submit=0.012 wait=419.315 gpu=- ckpt=0.000 slow
+pf-trace t=132575.2 w=1796937167.914 pos=198656 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=398.000 flush=0.000 tier=1.139 copy=1.139 rerecord=0.000 rec=0.589 submit=0.013 wait=395.517 gpu=- ckpt=0.000 slow
+pf-trace t=132956.7 w=1796937168.296 pos=199680 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=373.140 flush=0.000 tier=1.139 copy=1.138 rerecord=0.000 rec=0.577 submit=0.012 wait=370.662 gpu=- ckpt=0.000 slow
+pf-trace t=133332.6 w=1796937168.672 pos=200704 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=367.639 flush=0.000 tier=1.130 copy=1.130 rerecord=0.000 rec=0.581 submit=0.012 wait=365.173 gpu=- ckpt=0.000 slow
+pf-trace t=133721.4 w=1796937169.060 pos=201728 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=380.349 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.583 submit=0.011 wait=377.873 gpu=- ckpt=0.000 slow
+pf-trace t=134074.9 w=1796937169.414 pos=202752 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=345.457 flush=0.000 tier=1.128 copy=1.127 rerecord=0.000 rec=0.588 submit=0.011 wait=342.989 gpu=- ckpt=0.000 slow
+pf-trace t=134422.2 w=1796937169.761 pos=203776 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=339.302 flush=0.000 tier=1.123 copy=1.123 rerecord=0.000 rec=0.576 submit=0.011 wait=336.850 gpu=- ckpt=0.000 slow
+pf-trace t=134860.7 w=1796937170.200 pos=204800 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=430.052 flush=0.000 tier=1.119 copy=1.119 rerecord=0.000 rec=0.679 submit=0.014 wait=427.411 gpu=427234.3 ckpt=0.000 slow
+timestamped chunk at 204800: GPU 427.2 ms, per kernel:
+  pf_attn_pair        179098.6 us    160 x
+  gemm_expgu_iq4_xs    40138.7 us     40 x
+  pf_gdn_delta         26004.3 us     30 x
+  gemm_exp_q4_k        22177.0 us     40 x
+  pf_attn_score        18211.3 us    160 x
+  gemm_f16:qkvz        17790.3 us     30 x
+  gemm_f16:ssm_out     10048.7 us     30 x
+  pf_moe_sort          10033.9 us     40 x
+  attn_prep             9254.6 us     11 x
+  attn_topk_wide1       9049.0 us    160 x
+  pf_hc_pre             8424.6 us     81 x
+  pf_hc_upmix           8094.2 us     81 x
+  gemm_f16:hc_down      8065.3 us     81 x
+  pf_pair_union         5919.4 us    160 x
+  moe_combine           5102.0 us     40 x
+  attn_combine          4828.6 us    160 x
+  gemm_f16:attn_q       4804.4 us     10 x
+  copy                  4436.2 us    253 x
+  gemm_f16:attn_out     3437.4 us     10 x
+  attn_topk_wide2       3177.6 us    160 x
+  pf_gdn_conv           2999.7 us     30 x
+  gemm_f16:router       2913.2 us     40 x
+  pack16                2811.5 us     81 x
+  dq_q8_0               2753.1 us    300 x
+  pf_hc_mid             2660.8 us     81 x
+  pf_moe_gather         2519.2 us     40 x
+  dq_q5_k               2159.1 us     35 x
+  gemm_f16:sh_down      1684.0 us     40 x
+  gdn_gnorm             1501.4 us     30 x
+  gemm_f16:sh_gate      1396.0 us     40 x
+  moe_route             1270.2 us     40 x
+  dq_f32                1200.8 us     80 x
+  gemm_f16:mtp_eh        858.0 us      1 x
+  gemm_f16:ple_key       485.8 us      1 x
+  dq_q6_k                373.2 us     80 x
+  gemm_f16:sh_up         220.4 us     40 x
+  pf_combine             197.7 us      2 x
+  pf_ple_conv            158.8 us      1 x
+  pf_iq16                144.2 us     10 x
+  gemm_f16:attn_iq       126.4 us     10 x
+  pf_ple_mix             124.2 us      1 x
+  dq_bf16                120.0 us     23 x
+  gemm_f16:mtp_k         103.3 us      1 x
+  pf_mtp_in               98.7 us      1 x
+  gemm_f16:attn_v         94.3 us     10 x
+  swiglu                  53.4 us     40 x
+  embed                   49.1 us      1 x
+  gemm_f16:ple_val        26.8 us      1 x
+  gemm_f16:sh_gin         14.8 us     40 x
+  gemm_f16:ba             12.0 us     30 x
+  gemm_f16:attn_k          4.0 us     10 x
+  gemm_f16:attn_ik         3.9 us     10 x
+  gemm_f16:mtp_v           0.4 us      1 x
+  gemm_f16:mtp_ik          0.4 us      1 x
+pf-trace t=135349.4 w=1796937170.688 pos=205824 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=455.761 flush=0.000 tier=1.145 copy=1.144 rerecord=0.000 rec=0.677 submit=0.015 wait=453.093 gpu=452915.4 ckpt=0.000 slow
+timestamped chunk at 205824: GPU 452.9 ms, per kernel:
+  pf_attn_pair        204597.9 us    160 x
+  gemm_expgu_iq4_xs    40319.7 us     40 x
+  pf_gdn_delta         25977.8 us     30 x
+  gemm_exp_q4_k        22285.9 us     40 x
+  pf_attn_score        18253.4 us    160 x
+  gemm_f16:qkvz        17796.0 us     30 x
+  gemm_f16:ssm_out     10048.0 us     30 x
+  pf_moe_sort          10039.9 us     40 x
+  attn_prep             9274.5 us     11 x
+  attn_topk_wide1       9128.8 us    160 x
+  pf_hc_pre             8438.8 us     81 x
+  pf_hc_upmix           8098.9 us     81 x
+  gemm_f16:hc_down      8063.9 us     81 x
+  pf_pair_union         5934.6 us    160 x
+  moe_combine           5119.1 us     40 x
+  gemm_f16:attn_q       4801.6 us     10 x
+  attn_combine          4622.1 us    160 x
+  copy                  4440.4 us    253 x
+  gemm_f16:attn_out     3444.8 us     10 x
+  attn_topk_wide2       3130.5 us    160 x
+  pf_gdn_conv           3011.8 us     30 x
+  gemm_f16:router       2900.8 us     40 x
+  pack16                2818.4 us     81 x
+  dq_q8_0               2723.9 us    300 x
+  pf_hc_mid             2670.3 us     81 x
+  pf_moe_gather         2491.8 us     40 x
+  dq_q5_k               2167.2 us     35 x
+  gemm_f16:sh_down      1690.2 us     40 x
+  gdn_gnorm             1514.2 us     30 x
+  gemm_f16:sh_gate      1386.2 us     40 x
+  moe_route             1267.1 us     40 x
+  dq_f32                1202.1 us     80 x
+  gemm_f16:mtp_eh        857.3 us      1 x
+  gemm_f16:ple_key       487.1 us      1 x
+  dq_q6_k                371.5 us     80 x
+  gemm_f16:sh_up         234.4 us     40 x
+  pf_combine             195.8 us      2 x
+  pf_ple_conv            157.5 us      1 x
+  pf_iq16                145.4 us     10 x
+  gemm_f16:attn_iq       122.1 us     10 x
+  dq_bf16                114.2 us     23 x
+  pf_ple_mix             104.7 us      1 x
+  gemm_f16:mtp_k         102.3 us      1 x
+  pf_mtp_in               98.7 us      1 x
+  gemm_f16:attn_v         96.6 us     10 x
+  swiglu                  58.8 us     40 x
+  embed                   48.8 us      1 x
+  gemm_f16:ple_val        25.5 us      1 x
+  gemm_f16:sh_gin         14.8 us     40 x
+  gemm_f16:ba             10.9 us     30 x
+  gemm_f16:attn_k          3.8 us     10 x
+  gemm_f16:attn_ik         3.8 us     10 x
+  gemm_f16:mtp_v           0.4 us      1 x
+  gemm_f16:mtp_ik          0.4 us      1 x
+pf-trace t=135922.2 w=1796937171.261 pos=206848 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=539.454 flush=0.000 tier=1.145 copy=1.144 rerecord=0.000 rec=0.690 submit=0.016 wait=536.771 gpu=536591.8 ckpt=0.000 slow
+timestamped chunk at 206848: GPU 536.6 ms, per kernel:
+  pf_attn_pair        288559.2 us    160 x
+  gemm_expgu_iq4_xs    40289.7 us     40 x
+  pf_gdn_delta         26015.5 us     30 x
+  gemm_exp_q4_k        22159.2 us     40 x
+  pf_attn_score        18249.0 us    160 x
+  gemm_f16:qkvz        17797.2 us     30 x
+  pf_moe_sort          10066.8 us     40 x
+  gemm_f16:ssm_out     10052.8 us     30 x
+  attn_prep             9264.1 us     11 x
+  attn_topk_wide1       9134.1 us    160 x
+  pf_hc_pre             8403.6 us     81 x
+  pf_hc_upmix           8096.0 us     81 x
+  gemm_f16:hc_down      8063.0 us     81 x
+  pf_pair_union         5870.6 us    160 x
+  moe_combine           5080.6 us     40 x
+  gemm_f16:attn_q       4798.3 us     10 x
+  attn_combine          4623.6 us    160 x
+  copy                  4424.5 us    253 x
+  gemm_f16:attn_out     3446.7 us     10 x
+  attn_topk_wide2       3148.3 us    160 x
+  pf_gdn_conv           2998.9 us     30 x
+  gemm_f16:router       2908.8 us     40 x
+  pack16                2815.7 us     81 x
+  dq_q8_0               2701.4 us    300 x
+  pf_hc_mid             2668.4 us     81 x
+  pf_moe_gather         2525.0 us     40 x
+  dq_q5_k               2167.7 us     35 x
+  gemm_f16:sh_down      1673.9 us     40 x
+  gdn_gnorm             1495.2 us     30 x
+  gemm_f16:sh_gate      1397.8 us     40 x
+  moe_route             1269.9 us     40 x
+  dq_f32                1200.4 us     80 x
+  gemm_f16:mtp_eh        857.5 us      1 x
+  gemm_f16:ple_key       487.4 us      1 x
+  dq_q6_k                372.3 us     80 x
+  gemm_f16:sh_up         220.9 us     40 x
+  pf_combine             198.1 us      2 x
+  pf_ple_conv            157.6 us      1 x
+  pf_iq16                129.6 us     10 x
+  dq_bf16                123.2 us     23 x
+  gemm_f16:attn_iq       113.5 us     10 x
+  gemm_f16:mtp_k         104.1 us      1 x
+  pf_ple_mix             104.0 us      1 x
+  pf_mtp_in               98.7 us      1 x
+  gemm_f16:attn_v         94.9 us     10 x
+  swiglu                  54.3 us     40 x
+  embed                   48.6 us      1 x
+  gemm_f16:ple_val        25.7 us      1 x
+  gemm_f16:sh_gin         14.7 us     40 x
+  gemm_f16:ba             11.9 us     30 x
+  gemm_f16:attn_k          4.0 us     10 x
+  gemm_f16:attn_ik         3.9 us     10 x
+  gemm_f16:mtp_v           0.4 us      1 x
+  gemm_f16:mtp_ik          0.4 us      1 x
+pf-trace t=136489.5 w=1796937171.828 pos=207872 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=532.749 flush=0.000 tier=1.145 copy=1.145 rerecord=0.000 rec=0.581 submit=0.012 wait=530.268 gpu=- ckpt=0.000 slow
+pf-trace t=136930.1 w=1796937172.269 pos=208896 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=432.479 flush=0.000 tier=1.129 copy=1.128 rerecord=0.000 rec=0.577 submit=0.012 wait=430.016 gpu=- ckpt=0.000 slow
+pf-trace t=137337.1 w=1796937172.676 pos=209920 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=398.584 flush=0.000 tier=1.129 copy=1.129 rerecord=0.000 rec=0.577 submit=0.011 wait=396.125 gpu=- ckpt=0.000 slow
+pf-trace t=137718.9 w=1796937173.058 pos=210944 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=373.417 flush=0.000 tier=1.140 copy=1.140 rerecord=0.000 rec=0.583 submit=0.012 wait=370.940 gpu=- ckpt=0.000 slow
+pf-trace t=138130.4 w=1796937173.469 pos=211968 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=402.660 flush=0.000 tier=1.114 copy=1.113 rerecord=0.000 rec=0.577 submit=0.011 wait=400.216 gpu=- ckpt=0.000 slow
+pf-trace t=138605.7 w=1796937173.945 pos=212992 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=466.864 flush=0.000 tier=1.119 copy=1.118 rerecord=0.000 rec=0.573 submit=0.012 wait=464.418 gpu=- ckpt=0.000 slow
+pf-trace t=139120.6 w=1796937174.460 pos=214016 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=506.323 flush=0.000 tier=1.136 copy=1.136 rerecord=0.000 rec=0.580 submit=0.012 wait=503.851 gpu=- ckpt=0.000 slow
+pf-trace t=139554.9 w=1796937174.894 pos=215040 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=426.686 flush=0.000 tier=1.139 copy=1.139 rerecord=0.000 rec=0.580 submit=0.011 wait=424.216 gpu=- ckpt=0.000 slow
+pf-trace t=139974.4 w=1796937175.313 pos=216064 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=411.667 flush=0.000 tier=1.125 copy=1.125 rerecord=0.000 rec=0.578 submit=0.012 wait=409.209 gpu=- ckpt=0.000 slow
+pf-trace t=140429.6 w=1796937175.769 pos=217088 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=447.447 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.578 submit=0.012 wait=444.974 gpu=- ckpt=0.000 slow
+pf-trace t=140787.7 w=1796937176.127 pos=218112 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=350.344 flush=0.000 tier=1.139 copy=1.139 rerecord=0.000 rec=0.576 submit=0.012 wait=347.873 gpu=- ckpt=0.000 slow
+pf-trace t=141164.9 w=1796937176.504 pos=219136 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=369.459 flush=0.000 tier=1.135 copy=1.135 rerecord=0.000 rec=0.576 submit=0.011 wait=366.997 gpu=- ckpt=0.000 slow
+pf-trace t=141525.9 w=1796937176.865 pos=220160 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=353.458 flush=0.000 tier=1.124 copy=1.124 rerecord=0.000 rec=0.575 submit=0.011 wait=351.005 gpu=- ckpt=0.000 slow
+pf-trace t=141866.0 w=1796937177.205 pos=221184 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=332.397 flush=0.000 tier=1.135 copy=1.135 rerecord=0.000 rec=0.576 submit=0.013 wait=329.929 gpu=- ckpt=0.000 slow
+pf-trace t=142221.7 w=1796937177.561 pos=222208 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=347.678 flush=0.000 tier=1.144 copy=1.143 rerecord=0.000 rec=0.580 submit=0.012 wait=345.192 gpu=- ckpt=0.000 slow
+pf-trace t=142688.8 w=1796937178.028 pos=223232 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=458.671 flush=0.000 tier=1.136 copy=1.136 rerecord=0.000 rec=0.578 submit=0.012 wait=456.205 gpu=- ckpt=0.000 slow
+pf-trace t=143170.2 w=1796937178.509 pos=224256 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=473.034 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.581 submit=0.012 wait=470.563 gpu=- ckpt=0.000 slow
+pf-trace t=143558.2 w=1796937178.897 pos=225280 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=380.246 flush=0.000 tier=1.136 copy=1.136 rerecord=0.000 rec=0.593 submit=0.012 wait=377.765 gpu=- ckpt=0.000 slow
+pf-trace t=144049.5 w=1796937179.388 pos=226304 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=483.016 flush=0.000 tier=1.128 copy=1.128 rerecord=0.000 rec=0.577 submit=0.012 wait=480.556 gpu=- ckpt=0.000 slow
+pf-trace t=144548.1 w=1796937179.887 pos=227328 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=489.911 flush=0.000 tier=1.138 copy=1.137 rerecord=0.000 rec=0.584 submit=0.011 wait=487.439 gpu=- ckpt=0.000 slow
+pf-trace t=145049.9 w=1796937180.389 pos=228352 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=493.703 flush=0.000 tier=1.131 copy=1.131 rerecord=0.000 rec=0.575 submit=0.013 wait=491.232 gpu=- ckpt=0.000 slow
+pf-trace t=145411.5 w=1796937180.750 pos=229376 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=353.605 flush=0.000 tier=1.143 copy=1.143 rerecord=0.000 rec=0.581 submit=0.011 wait=351.128 gpu=- ckpt=0.000 slow
+pf-trace t=145733.3 w=1796937181.072 pos=230400 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=314.224 flush=0.000 tier=1.113 copy=1.113 rerecord=0.000 rec=0.570 submit=0.010 wait=311.789 gpu=- ckpt=0.000 slow
+pf-trace t=146031.6 w=1796937181.371 pos=231424 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=290.408 flush=0.000 tier=1.125 copy=1.125 rerecord=0.000 rec=0.580 submit=0.011 wait=287.952 gpu=- ckpt=0.000 slow
+pf-trace t=146328.8 w=1796937181.668 pos=232448 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=289.272 flush=0.000 tier=1.113 copy=1.113 rerecord=0.000 rec=0.573 submit=0.012 wait=286.822 gpu=- ckpt=0.000 slow
+pf-trace t=146788.4 w=1796937182.127 pos=233472 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=451.380 flush=0.000 tier=1.136 copy=1.136 rerecord=0.000 rec=0.594 submit=0.012 wait=448.899 gpu=- ckpt=0.000 slow
+pf-trace t=147254.5 w=1796937182.593 pos=234496 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=457.912 flush=0.000 tier=1.123 copy=1.122 rerecord=0.000 rec=0.574 submit=0.011 wait=455.462 gpu=- ckpt=0.000 slow
+pf-trace t=147722.8 w=1796937183.062 pos=235520 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=460.109 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.585 submit=0.012 wait=457.633 gpu=- ckpt=0.000 slow
+pf-trace t=148100.0 w=1796937183.439 pos=236544 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=369.371 flush=0.000 tier=1.132 copy=1.131 rerecord=0.000 rec=0.573 submit=0.011 wait=366.912 gpu=- ckpt=0.000 slow
+pf-trace t=148491.3 w=1796937183.830 pos=237568 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=383.087 flush=0.000 tier=1.139 copy=1.139 rerecord=0.000 rec=0.591 submit=0.012 wait=380.606 gpu=- ckpt=0.000 slow
+pf-trace t=148892.1 w=1796937184.231 pos=238592 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=392.826 flush=0.000 tier=1.128 copy=1.128 rerecord=0.000 rec=0.572 submit=0.012 wait=390.370 gpu=- ckpt=0.000 slow
+pf-trace t=149291.8 w=1796937184.631 pos=239616 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=391.280 flush=0.000 tier=1.141 copy=1.141 rerecord=0.000 rec=0.576 submit=0.011 wait=388.810 gpu=- ckpt=0.000 slow
+pf-trace t=149677.8 w=1796937185.017 pos=240640 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=378.057 flush=0.000 tier=1.137 copy=1.137 rerecord=0.000 rec=0.580 submit=0.012 wait=375.584 gpu=- ckpt=0.000 slow
+pf-trace t=150015.4 w=1796937185.354 pos=241664 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=329.255 flush=0.000 tier=1.135 copy=1.134 rerecord=0.000 rec=0.583 submit=0.011 wait=326.787 gpu=- ckpt=0.000 slow
+pf-trace t=150484.1 w=1796937185.823 pos=242688 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=460.329 flush=0.000 tier=1.128 copy=1.127 rerecord=0.000 rec=0.578 submit=0.012 wait=457.867 gpu=- ckpt=0.000 slow
+pf-trace t=150941.5 w=1796937186.281 pos=243712 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=449.908 flush=0.000 tier=1.146 copy=1.145 rerecord=0.000 rec=0.580 submit=0.012 wait=447.425 gpu=- ckpt=0.000 slow
+pf-trace t=151276.5 w=1796937186.616 pos=244736 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=327.302 flush=0.000 tier=1.134 copy=1.133 rerecord=0.000 rec=0.582 submit=0.012 wait=324.833 gpu=- ckpt=0.000 slow
+pf-trace t=151686.7 w=1796937187.026 pos=245760 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=401.957 flush=0.000 tier=1.131 copy=1.131 rerecord=0.000 rec=0.676 submit=0.013 wait=399.309 gpu=399135.0 ckpt=0.000 slow
+timestamped chunk at 245760: GPU 399.1 ms, per kernel:
+  pf_attn_pair        149162.0 us    160 x
+  gemm_expgu_iq4_xs    39031.2 us     40 x
+  pf_gdn_delta         26048.7 us     30 x
+  gemm_exp_q4_k        21649.4 us     40 x
+  pf_attn_score        21392.1 us    160 x
+  gemm_f16:qkvz        17811.0 us     30 x
+  gemm_f16:ssm_out     10049.0 us     30 x
+  pf_moe_sort          10007.0 us     40 x
+  attn_topk_wide1       9957.8 us    160 x
+  attn_prep             9273.7 us     11 x
+  pf_hc_pre             8453.0 us     81 x
+  pf_hc_upmix           8097.6 us     81 x
+  gemm_f16:hc_down      8068.0 us     81 x
+  pf_pair_union         6207.3 us    160 x
+  moe_combine           5021.5 us     40 x
+  gemm_f16:attn_q       4807.9 us     10 x
+  attn_combine          4798.1 us    160 x
+  copy                  4448.2 us    253 x
+  gemm_f16:attn_out     3444.0 us     10 x
+  pf_gdn_conv           2990.2 us     30 x
+  gemm_f16:router       2902.2 us     40 x
+  pack16                2808.1 us     81 x
+  dq_q8_0               2721.7 us    300 x
+  pf_hc_mid             2663.7 us     81 x
+  pf_moe_gather         2457.6 us     40 x
+  attn_topk_wide2       2364.6 us    160 x
+  dq_q5_k               2159.3 us     35 x
+  gemm_f16:sh_down      1685.3 us     40 x
+  gdn_gnorm             1482.0 us     30 x
+  gemm_f16:sh_gate      1381.2 us     40 x
+  moe_route             1268.4 us     40 x
+  dq_f32                1206.3 us     80 x
+  gemm_f16:mtp_eh        859.1 us      1 x
+  gemm_f16:ple_key       487.4 us      1 x
+  dq_q6_k                373.2 us     80 x
+  gemm_f16:sh_up         244.2 us     40 x
+  pf_combine             197.6 us      2 x
+  pf_iq16                196.0 us     10 x
+  pf_ple_conv            159.4 us      1 x
+  dq_bf16                117.0 us     23 x
+  gemm_f16:attn_iq       111.7 us     10 x
+  pf_ple_mix             104.2 us      1 x
+  gemm_f16:attn_v        103.3 us     10 x
+  gemm_f16:mtp_k         102.8 us      1 x
+  pf_mtp_in               98.7 us      1 x
+  swiglu                  52.1 us     40 x
+  embed                   50.4 us      1 x
+  gemm_f16:ple_val        24.2 us      1 x
+  gemm_f16:sh_gin         15.0 us     40 x
+  gemm_f16:ba             12.0 us     30 x
+  gemm_f16:attn_k          4.0 us     10 x
+  gemm_f16:attn_ik         3.8 us     10 x
+  gemm_f16:mtp_v           0.4 us      1 x
+  gemm_f16:mtp_ik          0.4 us      1 x
+pf-trace t=152239.2 w=1796937187.578 pos=246784 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=518.732 flush=0.000 tier=1.171 copy=1.170 rerecord=0.000 rec=0.676 submit=0.015 wait=516.038 gpu=515861.0 ckpt=0.000 slow
+timestamped chunk at 246784: GPU 515.9 ms, per kernel:
+  pf_attn_pair        263344.2 us    160 x
+  gemm_expgu_iq4_xs    40753.1 us     40 x
+  pf_gdn_delta         26044.3 us     30 x
+  gemm_exp_q4_k        22468.6 us     40 x
+  pf_attn_score        21438.7 us    160 x
+  gemm_f16:qkvz        17802.9 us     30 x
+  gemm_f16:ssm_out     10058.7 us     30 x
+  attn_topk_wide1       9979.2 us    160 x
+  pf_moe_sort           9951.2 us     40 x
+  attn_prep             9296.0 us     11 x
+  pf_hc_pre             8441.1 us     81 x
+  pf_hc_upmix           8102.4 us     81 x
+  gemm_f16:hc_down      8075.7 us     81 x
+  pf_pair_union         6033.5 us    160 x
+  moe_combine           5175.6 us     40 x
+  gemm_f16:attn_q       4800.6 us     10 x
+  attn_combine          4763.9 us    160 x
+  copy                  4436.1 us    253 x
+  gemm_f16:attn_out     3446.6 us     10 x
+  pf_gdn_conv           3014.4 us     30 x
+  gemm_f16:router       2906.6 us     40 x
+  pack16                2794.9 us     81 x
+  dq_q8_0               2692.8 us    300 x
+  pf_hc_mid             2664.1 us     81 x
+  pf_moe_gather         2554.3 us     40 x
+  attn_topk_wide2       2334.3 us    160 x
+  dq_q5_k               2164.5 us     35 x
+  gemm_f16:sh_down      1686.0 us     40 x
+  gdn_gnorm             1496.4 us     30 x
+  gemm_f16:sh_gate      1386.7 us     40 x
+  moe_route             1272.7 us     40 x
+  dq_f32                1209.5 us     80 x
+  gemm_f16:mtp_eh        858.0 us      1 x
+  gemm_f16:ple_key       493.1 us      1 x
+  dq_q6_k                368.5 us     80 x
+  gemm_f16:sh_up         234.4 us     40 x
+  pf_combine             197.9 us      2 x
+  pf_ple_conv            158.0 us      1 x
+  pf_iq16                145.9 us     10 x
+  pf_ple_mix             121.1 us      1 x
+  dq_bf16                115.6 us     23 x
+  gemm_f16:attn_iq       110.2 us     10 x
+  gemm_f16:mtp_k         103.8 us      1 x
+  gemm_f16:attn_v        101.2 us     10 x
+  pf_mtp_in               98.7 us      1 x
+  swiglu                  55.7 us     40 x
+  embed                   48.9 us      1 x
+  gemm_f16:ple_val        25.8 us      1 x
+  gemm_f16:sh_gin         15.0 us     40 x
+  gemm_f16:ba             11.1 us     30 x
+  gemm_f16:attn_k          3.9 us     10 x
+  gemm_f16:attn_ik         3.9 us     10 x
+  gemm_f16:mtp_v           0.4 us      1 x
+  gemm_f16:mtp_ik          0.4 us      1 x
+pf-trace t=152866.1 w=1796937188.205 pos=247808 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=593.282 flush=0.000 tier=1.232 copy=1.232 rerecord=0.000 rec=0.681 submit=0.014 wait=590.523 gpu=590346.2 ckpt=0.000 slow
+timestamped chunk at 247808: GPU 590.3 ms, per kernel:
+  pf_attn_pair        339462.4 us    160 x
+  gemm_expgu_iq4_xs    39625.0 us     40 x
+  pf_gdn_delta         26021.0 us     30 x
+  gemm_exp_q4_k        21899.6 us     40 x
+  pf_attn_score        21427.4 us    160 x
+  gemm_f16:qkvz        17810.3 us     30 x
+  pf_moe_sort          10068.9 us     40 x
+  gemm_f16:ssm_out     10045.2 us     30 x
+  attn_topk_wide1       9882.4 us    160 x
+  attn_prep             9256.0 us     11 x
+  pf_hc_pre             8440.0 us     81 x
+  pf_hc_upmix           8103.2 us     81 x
+  gemm_f16:hc_down      8080.8 us     81 x
+  pf_pair_union         6258.0 us    160 x
+  moe_combine           5048.5 us     40 x
+  gemm_f16:attn_q       4800.0 us     10 x
+  attn_combine          4718.8 us    160 x
+  copy                  4427.6 us    253 x
+  gemm_f16:attn_out     3443.8 us     10 x
+  pf_gdn_conv           3012.1 us     30 x
+  gemm_f16:router       2910.2 us     40 x
+  pack16                2787.2 us     81 x
+  dq_q8_0               2720.0 us    300 x
+  pf_hc_mid             2660.0 us     81 x
+  pf_moe_gather         2506.0 us     40 x
+  attn_topk_wide2       2401.0 us    160 x
+  dq_q5_k               2204.3 us     35 x
+  gemm_f16:sh_down      1679.8 us     40 x
+  gdn_gnorm             1500.8 us     30 x
+  gemm_f16:sh_gate      1389.4 us     40 x
+  moe_route             1268.3 us     40 x
+  dq_f32                1211.0 us     80 x
+  gemm_f16:mtp_eh        859.1 us      1 x
+  gemm_f16:ple_key       487.5 us      1 x
+  dq_q6_k                369.0 us     80 x
+  gemm_f16:sh_up         235.5 us     40 x
+  pf_combine             197.8 us      2 x
+  pf_ple_conv            158.3 us      1 x
+  pf_iq16                129.2 us     10 x
+  dq_bf16                123.4 us     23 x
+  pf_ple_mix             119.7 us      1 x
+  gemm_f16:attn_iq       119.4 us     10 x
+  gemm_f16:mtp_k         103.3 us      1 x
+  pf_mtp_in               98.8 us      1 x
+  gemm_f16:attn_v         95.6 us     10 x
+  embed                   63.3 us      1 x
+  swiglu                  55.9 us     40 x
+  gemm_f16:ple_val        26.0 us      1 x
+  gemm_f16:sh_gin         14.9 us     40 x
+  gemm_f16:ba             11.9 us     30 x
+  gemm_f16:attn_k          4.1 us     10 x
+  gemm_f16:attn_ik         3.9 us     10 x
+  gemm_f16:mtp_v           0.4 us      1 x
+  gemm_f16:mtp_ik          0.4 us      1 x
+pf-trace t=153788.0 w=1796937189.127 pos=248832 n=1024 nr=1024 form=f16 kv=q8 hot=106496 wall=893.131 flush=0.000 tier=1.129 copy=1.129 rerecord=0.000 rec=0.680 submit=0.017 wait=890.473 gpu=890296.8 ckpt=0.000 slow
+recall chunk at 248832 (248832 tokens behind): 897.1 ms = 1141 tok/s
+test prefill_profile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 157.35s
+

@@ -1,0 +1,328 @@
+# B8 round profile | power level high | ctx 262144 Q8_0 | shortlist 40960 + 8192
+weight bytes by class (GB):
+  routed experts    17.448
+  GDN                0.795
+  mtp experts        0.554
+  LM head            0.417
+  token embedding    0.350
+  mixers             0.326
+  attention          0.316
+  shared expert      0.134
+  router             0.084
+  PLE                0.042
+  mtp dense          0.040
+dense read once per window 2.113 GB; per draft step 0.140 GB
+
+## depth 131072: prefill 28.5 s (sequence at 131072)
+
+### depth 131072, 2 columns (ablation at positions 133424 … 133516)
+cold (first 64 rounds): wall 7597 µs (p10 7497 / p90 7704), draft GPU 455 µs, window GPU 6988 µs
+wall per round 7471 µs = PLE gather 19 + draft call 463 + window call 6984
+GPU span: draft 452 µs, window 6948 µs → host (span-round wall − GPU, same rounds) 150 µs (2.0 %)
+window: 965 dispatches, 649 barriers
+bytes per round 3.198 GB (dense 2.113, experts 0.944 from 13.9 distinct / layer, drafts 0.140) → 428 GB/s over the round wall, 432 GB/s over draft + window GPU
+ablation (window GPU span, median of 24 positions): full 6649 µs
+  without mixers      5935 µs   family     714 µs    9.6 % of the round wall
+  without gdn         5445 µs   family    1203 µs   16.1 % of the round wall
+  without attn        4839 µs   family    1809 µs   24.2 % of the round wall
+  without ple         6555 µs   family      93 µs    1.2 % of the round wall
+  without routed      5223 µs   family    1425 µs   19.1 % of the round wall
+  without shared      6751 µs   family    -103 µs   -1.4 % of the round wall
+  without head        6132 µs   family     516 µs    6.9 % of the round wall
+  without sampler     6493 µs   family     156 µs    2.1 % of the round wall
+  without all          128 µs   family    6520 µs   87.3 % of the round wall
+per-dispatch timestamps (µs per round, dispatches), top 16:
+  window:hc_up_q6_k                     2133  80
+  window:hc_down_q8_0                   2091  81
+  window:mvr_iq4_xs                     1917  80
+  window:mvr_q4_k                       1607  40
+  window:mvd_q8_0                       1515  40
+  window:mvd_q5_k                       1388  30
+  window:mv_f32                         1207  80
+  window:gdn_delta_win                  1058  30
+  window:moe_route                      1018  40
+  window:moe_combine                     999  40
+  window:swiglu                          827  80
+  window:attn_sparse                     713  10
+  window:attn_score_win                  618  10
+  window:mv_q8_0                         612  180
+  window:gdn_gnorm                       569  30
+  window:mv_q6_k                         494  1
+
+### depth 131072, 3 columns (ablation at positions 133424 … 133516)
+cold (first 64 rounds): wall 8683 µs (p10 8587 / p90 8918), draft GPU 867 µs, window GPU 7657 µs
+wall per round 8641 µs = PLE gather 29 + draft call 883 + window call 7729
+GPU span: draft 870 µs, window 7700 µs → host (span-round wall − GPU, same rounds) 165 µs (1.9 %)
+window: 969 dispatches, 649 barriers
+bytes per round 3.603 GB (dense 2.113, experts 1.209 from 17.7 distinct / layer, drafts 0.280) → 417 GB/s over the round wall, 420 GB/s over draft + window GPU
+ablation (window GPU span, median of 24 positions): full 7404 µs
+  without mixers      6752 µs   family     652 µs    7.5 % of the round wall
+  without gdn         6245 µs   family    1160 µs   13.4 % of the round wall
+  without attn        5585 µs   family    1819 µs   21.1 % of the round wall
+  without ple         7325 µs   family      79 µs    0.9 % of the round wall
+  without routed      5758 µs   family    1646 µs   19.0 % of the round wall
+  without shared      7680 µs   family    -276 µs   -3.2 % of the round wall
+  without head        6877 µs   family     527 µs    6.1 % of the round wall
+  without sampler     7260 µs   family     144 µs    1.7 % of the round wall
+  without all          132 µs   family    7272 µs   84.2 % of the round wall
+per-dispatch timestamps (µs per round, dispatches), top 16:
+  window:mvr_iq4_xs                     2203  80
+  window:hc_down_q8_0                   2157  81
+  window:hc_up_q6_k                     2086  80
+  window:mvr_q4_k                       1748  40
+  window:mvd_q8_0                       1557  40
+  window:mvd_q5_k                       1381  30
+  window:mv_f32                         1222  80
+  window:gdn_delta_win                  1115  30
+  window:moe_combine                    1054  40
+  window:moe_route                       973  40
+  window:swiglu                          970  80
+  window:attn_sparse                     717  10
+  window:mv_q8_0                         687  180
+  window:attn_score_win                  579  10
+  window:mv_q6_k                         534  1
+  window:gdn_gnorm                       502  30
+
+### depth 131072, 4 columns (ablation at positions 133424 … 133516)
+cold (first 64 rounds): wall 10417 µs (p10 10202 / p90 10649), draft GPU 1290 µs, window GPU 8945 µs
+wall per round 10215 µs = PLE gather 35 + draft call 1297 + window call 8888
+GPU span: draft 1277 µs, window 8846 µs → host (span-round wall − GPU, same rounds) 182 µs (1.8 %)
+window: 973 dispatches, 649 barriers
+bytes per round 3.969 GB (dense 2.113, experts 1.435 from 21.1 distinct / layer, drafts 0.420) → 389 GB/s over the round wall, 392 GB/s over draft + window GPU
+ablation (window GPU span, median of 24 positions): full 8656 µs
+  without mixers      7939 µs   family     717 µs    7.0 % of the round wall
+  without gdn         7373 µs   family    1283 µs   12.6 % of the round wall
+  without attn        6670 µs   family    1986 µs   19.4 % of the round wall
+  without ple         8528 µs   family     127 µs    1.2 % of the round wall
+  without routed      6783 µs   family    1873 µs   18.3 % of the round wall
+  without shared      9011 µs   family    -355 µs   -3.5 % of the round wall
+  without head        8017 µs   family     639 µs    6.3 % of the round wall
+  without sampler     8468 µs   family     188 µs    1.8 % of the round wall
+  without all          135 µs   family    8521 µs   83.4 % of the round wall
+per-dispatch timestamps (µs per round, dispatches), top 16:
+  window:mvr_iq4_xs                     2413  80
+  window:hc_down_q8_0                   2214  81
+  window:hc_up_q6_k                     2055  80
+  window:mvr_q4_k                       1907  40
+  window:mvd_q8_0                       1593  40
+  window:mvd_q5_k                       1485  30
+  window:gdn_delta_win                  1170  30
+  window:mv_f32                         1123  80
+  window:mv_q8_0                         967  180
+  window:moe_combine                     884  40
+  window:moe_route                       845  40
+  window:swiglu                          797  80
+  window:attn_sparse                     712  10
+  window:gdn_conv_win                    663  30
+  window:attn_score_win                  623  10
+  window:mv_q6_k                         609  1
+
+## depth 200000: prefill 23.5 s (sequence at 200000)
+
+### depth 200000, 2 columns (ablation at positions 202352 … 202444)
+cold (first 64 rounds): wall 7699 µs (p10 7590 / p90 7835), draft GPU 464 µs, window GPU 7094 µs
+wall per round 7585 µs = PLE gather 19 + draft call 469 + window call 7090
+GPU span: draft 456 µs, window 7040 µs → host (span-round wall − GPU, same rounds) 145 µs (1.9 %)
+window: 965 dispatches, 649 barriers
+bytes per round 3.170 GB (dense 2.113, experts 0.916 from 13.4 distinct / layer, drafts 0.140) → 418 GB/s over the round wall, 423 GB/s over draft + window GPU
+ablation (window GPU span, median of 24 positions): full 6820 µs
+  without mixers      6658 µs   family     162 µs    2.1 % of the round wall
+  without gdn         6295 µs   family     524 µs    6.9 % of the round wall
+  without attn        4845 µs   family    1974 µs   26.0 % of the round wall
+  without ple         6737 µs   family      82 µs    1.1 % of the round wall
+  without routed      5916 µs   family     903 µs   11.9 % of the round wall
+  without shared      7656 µs   family    -836 µs  -11.0 % of the round wall
+  without head        6270 µs   family     549 µs    7.2 % of the round wall
+  without sampler     6575 µs   family     244 µs    3.2 % of the round wall
+  without all          128 µs   family    6691 µs   88.2 % of the round wall
+per-dispatch timestamps (µs per round, dispatches), top 16:
+  window:hc_up_q6_k                     2138  80
+  window:hc_down_q8_0                   2090  81
+  window:mvr_iq4_xs                     1948  80
+  window:mvr_q4_k                       1631  40
+  window:mvd_q8_0                       1519  40
+  window:mvd_q5_k                       1387  30
+  window:mv_f32                         1209  80
+  window:gdn_delta_win                  1058  30
+  window:moe_route                      1022  40
+  window:moe_combine                    1000  40
+  window:swiglu                          820  80
+  window:attn_sparse                     689  10
+  window:attn_score_win                  672  10
+  window:mv_q8_0                         609  180
+  window:gdn_gnorm                       570  30
+  window:mv_q6_k                         495  1
+
+### depth 200000, 3 columns (ablation at positions 202352 … 202444)
+cold (first 64 rounds): wall 8878 µs (p10 8756 / p90 9078), draft GPU 888 µs, window GPU 7818 µs
+wall per round 8729 µs = PLE gather 26 + draft call 895 + window call 7803
+GPU span: draft 881 µs, window 7927 µs → host (span-round wall − GPU, same rounds) 162 µs (1.9 %)
+window: 969 dispatches, 649 barriers
+bytes per round 3.647 GB (dense 2.113, experts 1.253 from 18.4 distinct / layer, drafts 0.280) → 418 GB/s over the round wall, 414 GB/s over draft + window GPU
+ablation (window GPU span, median of 24 positions): full 7656 µs
+  without mixers      7833 µs   family    -177 µs   -2.0 % of the round wall
+  without gdn         7637 µs   family      19 µs    0.2 % of the round wall
+  without attn        5599 µs   family    2057 µs   23.6 % of the round wall
+  without ple         7583 µs   family      73 µs    0.8 % of the round wall
+  without routed      6766 µs   family     890 µs   10.2 % of the round wall
+  without shared      9036 µs   family   -1380 µs  -15.8 % of the round wall
+  without head        7052 µs   family     604 µs    6.9 % of the round wall
+  without sampler     7382 µs   family     274 µs    3.1 % of the round wall
+  without all          132 µs   family    7524 µs   86.2 % of the round wall
+per-dispatch timestamps (µs per round, dispatches), top 16:
+  window:mvr_iq4_xs                     2248  80
+  window:hc_down_q8_0                   2154  81
+  window:hc_up_q6_k                     2085  80
+  window:mvr_q4_k                       1766  40
+  window:mvd_q8_0                       1560  40
+  window:mvd_q5_k                       1380  30
+  window:mv_f32                         1224  80
+  window:gdn_delta_win                  1113  30
+  window:moe_combine                    1052  40
+  window:moe_route                       980  40
+  window:swiglu                          964  80
+  window:attn_sparse                     698  10
+  window:mv_q8_0                         687  180
+  window:attn_score_win                  670  10
+  window:mv_q6_k                         533  1
+  window:gdn_gnorm                       503  30
+
+### depth 200000, 4 columns (ablation at positions 202352 … 202444)
+cold (first 64 rounds): wall 10781 µs (p10 10521 / p90 10985), draft GPU 1321 µs, window GPU 9271 µs
+wall per round 10515 µs = PLE gather 35 + draft call 1328 + window call 9125
+GPU span: draft 1323 µs, window 9200 µs → host (span-round wall − GPU, same rounds) 176 µs (1.7 %)
+window: 973 dispatches, 649 barriers
+bytes per round 4.019 GB (dense 2.113, experts 1.485 from 21.8 distinct / layer, drafts 0.420) → 382 GB/s over the round wall, 382 GB/s over draft + window GPU
+ablation (window GPU span, median of 24 positions): full 8909 µs
+  without mixers      9440 µs   family    -531 µs   -5.0 % of the round wall
+  without gdn         9174 µs   family    -265 µs   -2.5 % of the round wall
+  without attn        6646 µs   family    2263 µs   21.5 % of the round wall
+  without ple         8916 µs   family      -7 µs   -0.1 % of the round wall
+  without routed      8214 µs   family     695 µs    6.6 % of the round wall
+  without shared     10775 µs   family   -1866 µs  -17.7 % of the round wall
+  without head        8232 µs   family     677 µs    6.4 % of the round wall
+  without sampler     8613 µs   family     297 µs    2.8 % of the round wall
+  without all          135 µs   family    8774 µs   83.4 % of the round wall
+per-dispatch timestamps (µs per round, dispatches), top 16:
+  window:mvr_iq4_xs                     2386  80
+  window:hc_down_q8_0                   2216  81
+  window:hc_up_q6_k                     2056  80
+  window:mvr_q4_k                       1891  40
+  window:mvd_q8_0                       1589  40
+  window:mvd_q5_k                       1483  30
+  window:gdn_delta_win                  1167  30
+  window:mv_f32                         1122  80
+  window:mv_q8_0                         959  180
+  window:moe_combine                     889  40
+  window:moe_route                       845  40
+  window:swiglu                          802  80
+  window:attn_score_win                  748  10
+  window:attn_sparse                     681  10
+  window:gdn_conv_win                    664  30
+  window:mv_q6_k                         608  1
+
+## depth 246000: prefill 16.7 s (sequence at 246000)
+
+### depth 246000, 2 columns (ablation at positions 248352 … 248444)
+cold (first 64 rounds): wall 7720 µs (p10 7572 / p90 7983), draft GPU 466 µs, window GPU 7106 µs
+wall per round 7562 µs = PLE gather 15 + draft call 469 + window call 7075
+GPU span: draft 464 µs, window 7049 µs → host (span-round wall − GPU, same rounds) 143 µs (1.9 %)
+window: 965 dispatches, 649 barriers
+bytes per round 3.153 GB (dense 2.113, experts 0.899 from 13.2 distinct / layer, drafts 0.140) → 417 GB/s over the round wall, 420 GB/s over draft + window GPU
+ablation (window GPU span, median of 24 positions): full 7073 µs
+  without mixers      7465 µs   family    -392 µs   -5.2 % of the round wall
+  without gdn         6547 µs   family     527 µs    7.0 % of the round wall
+  without attn        4807 µs   family    2267 µs   30.0 % of the round wall
+  without ple         6866 µs   family     207 µs    2.7 % of the round wall
+  without routed      6558 µs   family     516 µs    6.8 % of the round wall
+  without shared      7823 µs   family    -749 µs   -9.9 % of the round wall
+  without head        6401 µs   family     673 µs    8.9 % of the round wall
+  without sampler     6619 µs   family     454 µs    6.0 % of the round wall
+  without all          128 µs   family    6945 µs   91.8 % of the round wall
+per-dispatch timestamps (µs per round, dispatches), top 16:
+  window:hc_up_q6_k                     2137  80
+  window:hc_down_q8_0                   2088  81
+  window:mvr_iq4_xs                     1919  80
+  window:mvr_q4_k                       1611  40
+  window:mvd_q8_0                       1520  40
+  window:mvd_q5_k                       1386  30
+  window:mv_f32                         1210  80
+  window:gdn_delta_win                  1057  30
+  window:moe_route                      1018  40
+  window:moe_combine                    1001  40
+  window:swiglu                          829  80
+  window:attn_score_win                  716  10
+  window:attn_sparse                     658  10
+  window:mv_q8_0                         610  180
+  window:gdn_gnorm                       570  30
+  window:mv_q6_k                         496  1
+
+### depth 246000, 3 columns (ablation at positions 248352 … 248444)
+cold (first 64 rounds): wall 9112 µs (p10 8931 / p90 9296), draft GPU 924 µs, window GPU 8020 µs
+wall per round 8914 µs = PLE gather 29 + draft call 921 + window call 7962
+GPU span: draft 891 µs, window 7926 µs → host (span-round wall − GPU, same rounds) 164 µs (1.8 %)
+window: 969 dispatches, 649 barriers
+bytes per round 3.549 GB (dense 2.113, experts 1.156 from 17.0 distinct / layer, drafts 0.280) → 398 GB/s over the round wall, 403 GB/s over draft + window GPU
+ablation (window GPU span, median of 24 positions): full 7991 µs
+  without mixers      8885 µs   family    -894 µs  -10.0 % of the round wall
+  without gdn         7999 µs   family      -8 µs   -0.1 % of the round wall
+  without attn        5522 µs   family    2469 µs   27.7 % of the round wall
+  without ple         7775 µs   family     215 µs    2.4 % of the round wall
+  without routed      7648 µs   family     343 µs    3.8 % of the round wall
+  without shared      9350 µs   family   -1359 µs  -15.3 % of the round wall
+  without head        7221 µs   family     770 µs    8.6 % of the round wall
+  without sampler     7408 µs   family     583 µs    6.5 % of the round wall
+  without all          132 µs   family    7859 µs   88.2 % of the round wall
+per-dispatch timestamps (µs per round, dispatches), top 16:
+  window:mvr_iq4_xs                     2209  80
+  window:hc_down_q8_0                   2156  81
+  window:hc_up_q6_k                     2086  80
+  window:mvr_q4_k                       1753  40
+  window:mvd_q8_0                       1557  40
+  window:mvd_q5_k                       1379  30
+  window:mv_f32                         1222  80
+  window:gdn_delta_win                  1114  30
+  window:moe_combine                    1055  40
+  window:moe_route                       975  40
+  window:swiglu                          966  80
+  window:attn_score_win                  735  10
+  window:attn_sparse                     691  10
+  window:mv_q8_0                         687  180
+  window:mv_q6_k                         534  1
+  window:gdn_gnorm                       502  30
+
+### depth 246000, 4 columns (ablation at positions 248352 … 248444)
+cold (first 64 rounds): wall 10943 µs (p10 10746 / p90 11296), draft GPU 1388 µs, window GPU 9390 µs
+wall per round 10934 µs = PLE gather 35 + draft call 1422 + window call 9476
+GPU span: draft 1386 µs, window 9335 µs → host (span-round wall − GPU, same rounds) 184 µs (1.7 %)
+window: 973 dispatches, 649 barriers
+bytes per round 3.911 GB (dense 2.113, experts 1.378 from 20.2 distinct / layer, drafts 0.420) → 358 GB/s over the round wall, 365 GB/s over draft + window GPU
+ablation (window GPU span, median of 24 positions): full 9305 µs
+  without mixers     10729 µs   family   -1423 µs  -13.0 % of the round wall
+  without gdn         9640 µs   family    -335 µs   -3.1 % of the round wall
+  without attn        6549 µs   family    2756 µs   25.2 % of the round wall
+  without ple         9072 µs   family     233 µs    2.1 % of the round wall
+  without routed      9377 µs   family     -72 µs   -0.7 % of the round wall
+  without shared     11098 µs   family   -1792 µs  -16.4 % of the round wall
+  without head        8499 µs   family     806 µs    7.4 % of the round wall
+  without sampler     8688 µs   family     617 µs    5.6 % of the round wall
+  without all          135 µs   family    9170 µs   83.9 % of the round wall
+per-dispatch timestamps (µs per round, dispatches), top 16:
+  window:mvr_iq4_xs                     2372  80
+  window:hc_down_q8_0                   2220  81
+  window:hc_up_q6_k                     2061  80
+  window:mvr_q4_k                       1890  40
+  window:mvd_q8_0                       1587  40
+  window:mvd_q5_k                       1485  30
+  window:gdn_delta_win                  1169  30
+  window:mv_f32                         1122  80
+  window:mv_q8_0                         957  180
+  window:moe_combine                     893  40
+  window:moe_route                       850  40
+  window:attn_score_win                  838  10
+  window:swiglu                          802  80
+  window:attn_sparse                     691  10
+  window:gdn_conv_win                    665  30
+  window:mv_q6_k                         608  1
+
+wrote bench/results/DC-20261210-220651/round-slots4096.jsonl
