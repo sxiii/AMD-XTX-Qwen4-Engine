@@ -21,6 +21,49 @@ Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first
 | Model & Quant | Unsloth Qwen4-35B-A3B-UD-IQQ_XS |
 | Long-prompt test | RFC 9110 prompt, 20,092 tokens |
 
+## Download & run test data
+To download the test data, please follow this manual. Model & engine seems to work pretty good on large~ish prompt (80 KB). I've prepared it this way:
+```sh
+mkdir -p ~/ai-models/bench-prompts
+cd ~/ai-models/bench-prompts
+
+curl -L --fail --retry 3 \
+  https://www.rfc-editor.org/rfc/rfc9110.txt \
+  -o rfc9110-full.txt
+
+# This takes first 80 KB, ending on newline
+head -c 80000 rfc9110-full.txt | sed '$d' > rfc9110-18k.txt
+
+wc -c -w rfc9110-18k.txt
+```
+
+To use this file in prompt, run the following:
+```sh
+cd ~/ai-models/bench-prompts
+
+jq -n --rawfile doc rfc9110-18k.txt '{
+  model: "Qwen4-35B-A3B-UD-IQ3_XXS",
+  messages: [{
+    role: "user",
+    content: (
+      "Analyze the following technical specification in detail. " +
+      "Explain its architecture, major concepts, protocol rules, " +
+      "important constraints, and relationships between sections. " +
+      "Identify subtle technical details and provide a structured summary. " +
+      "Do not omit important information.\n\n" +
+      "DOCUMENT START\n\n" + $doc +
+      "\n\nDOCUMENT END"
+    )
+  }],
+  max_tokens: 1024,
+  temperature: 0.7
+}' | curl -sS http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  --data-binary @- | jq '.usage, .timings'
+```
+
+Apply to prompt like this:
+
 ## Next steps
 * Porting and testing other model quants
 * Testing with 512 and 1M context windows
