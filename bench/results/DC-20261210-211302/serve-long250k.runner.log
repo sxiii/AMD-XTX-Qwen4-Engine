@@ -1,0 +1,10 @@
+benchrun: hashing /home/sn/ai-models/MAD-Engine/bench/workloads/long250k.txt (cached afterwards)
+warm-up: 0.32 s
+long250k seed 1: 249978 + 0 cached prompt tokens, 512 tokens at 271.6 tok/s (length), drafts 303/371, wall 93.13 s
+long250k seed 2: 249978 + 0 cached prompt tokens, 512 tokens at 281.7 tok/s (length), drafts 311/362, wall 93.09 s
+
+decode tok/s, min / p10 / median / p90 / max over 2 seeds; round ms p10 / median / p90:
+  long250k           271.6 / 272.6 / 276.7 / 280.7 / 281.7   rounds 8.25 / 9.12 / 9.56 ms
+  long250k           prefill tok/s 2740.5 / 2740.6 / 2741.0 / 2741.3 / 2741.4   TTFT ms 91195.1 / 91198.1 / 91210.0 / 91221.9 / 91224.9   cached 0.0
+                     host µs per round: ple 12.1 · params 0.4 · write 2.9 · sync 0.2 · draft_submit 7.3 · draft_wait 892.7 · draft_host 1.0 · trunk_submit 6.9 · trunk_wait 8092.3 · trunk_host 2.8 · readback 8.5 · compare 0.4 · commit 0.2 · stream 2.3 · ckpt 0.0 · stamps 0.0 · other 0.7 · round 9030.6
+wrote bench/results/DC-20261210-211302/serve-long250k.jsonl

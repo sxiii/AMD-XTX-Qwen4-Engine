@@ -1,0 +1,310 @@
+amd-engine-server: listening on http://127.0.0.1:18090
+engine: model loaded in 7.47 s
+engine: memory (MiB)            device       BAR      host
+engine:   weights                19221.9     333.4          
+engine:   step buffer                          0.1          
+engine:   decode scratch             2.7                    
+engine:   GDN states                62.8                    
+engine:   K/V caches              1265.0                    
+engine:   MTP K/V cache            126.5                    
+engine:   K/V history (host)                          2992.0
+engine:   K/V slots                189.9                    
+engine:   window scratch            16.7                    
+engine:   draft shortlist           78.8       0.2          
+engine:   prefill scratch          419.4                    
+engine:   prefill step + PLE                  16.0          
+engine:   = listed               21383.7     349.8    2992.0
+engine:   process holds          21383.7     349.8    2992.0
+engine:     high-water           21383.7     349.8    2992.0
+engine:   heap size              24560.0   24560.0   32098.4
+engine:   budget                 24040.2   24040.2   31460.7
+engine:   usage (driver)         21734.9   21734.9    2992.1
+engine:   free                    2305.3    2305.3   28468.6
+engine:   checkpoints held 0; park copies 12.7 KB per position + its checkpoints
+engine:   prefill scratch, chunks of 2048 tokens: 419.4 MiB
+engine:     decoded weights | mixer input tiles        73.0
+engine:     mixer down partials | mixed                48.0
+engine:     residual                                   64.0
+engine:     small                                       3.1
+engine:     family region                             229.3
+engine:     exact-mode inputs                           2.1
+engine:     family region = largest of: GDN 160.5, attention 165.5, MoE 229.3, PLE 144.3, MTP 122.5
+engine: n-gram table locked in RAM after 0.4 s
+pf-trace t=0.0 w=1796936206.318 pos=0 n=192 nr=168 form=f16 kv=q8 hot=106496 wall=73.870 flush=0.000 tier=0.328 copy=0.328 rerecord=0.000 rec=0.575 submit=0.014 wait=71.908 gpu=- ckpt=0.000
+pf-trace t=1630.9 w=1796936207.948 pos=0 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=372.617 flush=0.000 tier=0.001 copy=0.000 rerecord=0.000 rec=0.841 submit=0.034 wait=368.392 gpu=- ckpt=0.000 slow
+pf-trace t=2013.0 w=1796936208.331 pos=2048 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=382.067 flush=0.000 tier=1.917 copy=1.916 rerecord=0.000 rec=0.733 submit=0.024 wait=377.535 gpu=- ckpt=0.000 slow
+pf-trace t=2398.9 w=1796936208.716 pos=4096 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=385.825 flush=0.000 tier=1.919 copy=1.919 rerecord=0.000 rec=0.589 submit=0.020 wait=381.783 gpu=- ckpt=0.000 slow
+pf-trace t=2785.6 w=1796936209.103 pos=6144 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=386.661 flush=0.000 tier=1.902 copy=1.902 rerecord=0.000 rec=0.652 submit=0.027 wait=382.569 gpu=- ckpt=0.000 slow
+pf-trace t=3173.5 w=1796936209.491 pos=8192 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=387.919 flush=0.000 tier=1.907 copy=1.907 rerecord=0.000 rec=0.588 submit=0.017 wait=383.873 gpu=- ckpt=0.000 slow
+pf-trace t=3563.0 w=1796936209.881 pos=10240 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=389.478 flush=0.000 tier=1.888 copy=1.887 rerecord=0.000 rec=0.581 submit=0.018 wait=385.437 gpu=- ckpt=0.000 slow
+pf-trace t=3954.4 w=1796936210.272 pos=12288 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=391.345 flush=0.000 tier=1.907 copy=1.907 rerecord=0.000 rec=0.584 submit=0.018 wait=387.317 gpu=- ckpt=0.000 slow
+pf-trace t=4346.9 w=1796936210.665 pos=14336 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=392.469 flush=0.000 tier=1.904 copy=1.903 rerecord=0.000 rec=0.573 submit=0.021 wait=388.469 gpu=- ckpt=0.000 slow
+pf-trace t=4738.7 w=1796936211.056 pos=16384 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=391.681 flush=0.000 tier=1.881 copy=1.881 rerecord=0.000 rec=0.563 submit=0.015 wait=387.716 gpu=- ckpt=0.000 slow
+pf-trace t=4975.6 w=1796936211.293 pos=18432 n=1088 nr=1072 form=f16 kv=q8 hot=106496 wall=236.964 flush=0.000 tier=1.880 copy=1.880 rerecord=0.000 rec=0.435 submit=0.012 wait=233.850 gpu=- ckpt=0.000 slow
+pf-trace t=7036.2 w=1796936213.354 pos=0 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=367.611 flush=0.000 tier=0.001 copy=0.000 rerecord=0.000 rec=0.715 submit=0.090 wait=364.933 gpu=- ckpt=0.000 slow
+pf-trace t=7421.1 w=1796936213.739 pos=2048 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=384.813 flush=0.000 tier=2.041 copy=2.040 rerecord=0.000 rec=0.615 submit=0.026 wait=380.425 gpu=- ckpt=0.000 slow
+pf-trace t=7809.3 w=1796936214.127 pos=4096 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=388.133 flush=0.000 tier=1.897 copy=1.897 rerecord=0.000 rec=0.593 submit=0.034 wait=383.892 gpu=- ckpt=0.000 slow
+pf-trace t=8198.2 w=1796936214.516 pos=6144 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=388.866 flush=0.000 tier=1.903 copy=1.903 rerecord=0.000 rec=0.573 submit=0.021 wait=384.864 gpu=- ckpt=0.000 slow
+pf-trace t=8588.8 w=1796936214.906 pos=8192 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=390.537 flush=0.000 tier=1.891 copy=1.890 rerecord=0.000 rec=0.575 submit=0.021 wait=386.533 gpu=- ckpt=0.000 slow
+pf-trace t=8981.8 w=1796936215.299 pos=10240 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=392.986 flush=0.000 tier=1.930 copy=1.929 rerecord=0.000 rec=0.583 submit=0.021 wait=388.930 gpu=- ckpt=0.000 slow
+pf-trace t=9377.1 w=1796936215.695 pos=12288 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=395.270 flush=0.000 tier=1.921 copy=1.921 rerecord=0.000 rec=0.588 submit=0.020 wait=391.228 gpu=- ckpt=0.000 slow
+pf-trace t=9772.6 w=1796936216.090 pos=14336 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=395.488 flush=0.000 tier=1.893 copy=1.893 rerecord=0.000 rec=0.577 submit=0.015 wait=391.477 gpu=- ckpt=0.000 slow
+pf-trace t=10168.3 w=1796936216.486 pos=16384 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=395.628 flush=0.000 tier=1.897 copy=1.896 rerecord=0.000 rec=0.565 submit=0.014 wait=391.672 gpu=- ckpt=0.000 slow
+pf-trace t=10405.3 w=1796936216.723 pos=18432 n=1088 nr=1072 form=f16 kv=q8 hot=106496 wall=236.978 flush=0.000 tier=1.869 copy=1.869 rerecord=0.000 rec=0.428 submit=0.010 wait=233.883 gpu=- ckpt=0.000 slow
+pf-trace t=12352.0 w=1796936218.670 pos=0 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=369.025 flush=0.000 tier=0.001 copy=0.000 rerecord=0.000 rec=0.682 submit=0.110 wait=366.440 gpu=- ckpt=0.000 slow
+pf-trace t=12738.6 w=1796936219.056 pos=2048 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=386.508 flush=0.000 tier=1.956 copy=1.955 rerecord=0.000 rec=0.593 submit=0.029 wait=382.194 gpu=- ckpt=0.000 slow
+pf-trace t=13128.0 w=1796936219.446 pos=4096 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=389.334 flush=0.000 tier=1.918 copy=1.917 rerecord=0.000 rec=0.631 submit=0.026 wait=385.092 gpu=- ckpt=0.000 slow
+pf-trace t=13519.1 w=1796936219.837 pos=6144 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=391.035 flush=0.000 tier=3.452 copy=3.452 rerecord=0.000 rec=0.686 submit=0.018 wait=385.394 gpu=- ckpt=0.000 slow
+pf-trace t=13910.7 w=1796936220.228 pos=8192 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=391.564 flush=0.000 tier=2.601 copy=2.601 rerecord=0.000 rec=0.569 submit=0.017 wait=386.869 gpu=- ckpt=0.000 slow
+pf-trace t=14305.0 w=1796936220.623 pos=10240 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=394.253 flush=0.000 tier=1.905 copy=1.904 rerecord=0.000 rec=0.574 submit=0.017 wait=390.236 gpu=- ckpt=0.000 slow
+pf-trace t=14700.7 w=1796936221.018 pos=12288 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=395.695 flush=0.000 tier=1.920 copy=1.920 rerecord=0.000 rec=0.583 submit=0.024 wait=391.650 gpu=- ckpt=0.000 slow
+pf-trace t=15096.9 w=1796936221.415 pos=14336 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=396.191 flush=0.000 tier=1.900 copy=1.900 rerecord=0.000 rec=0.580 submit=0.021 wait=392.189 gpu=- ckpt=0.000 slow
+pf-trace t=15493.2 w=1796936221.811 pos=16384 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=396.224 flush=0.000 tier=1.895 copy=1.895 rerecord=0.000 rec=0.567 submit=0.014 wait=392.267 gpu=- ckpt=0.000 slow
+pf-trace t=15730.1 w=1796936222.048 pos=18432 n=1088 nr=1072 form=f16 kv=q8 hot=106496 wall=236.913 flush=0.000 tier=1.870 copy=1.870 rerecord=0.000 rec=0.443 submit=0.012 wait=233.801 gpu=- ckpt=0.000 slow
+pf-trace t=17446.0 w=1796936223.764 pos=0 n=192 nr=168 form=f16 kv=q8 hot=106496 wall=71.986 flush=0.000 tier=0.000 copy=0.000 rerecord=0.000 rec=0.331 submit=0.019 wait=71.488 gpu=- ckpt=0.000
+pf-trace t=18250.6 w=1796936224.568 pos=0 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=384.136 flush=0.000 tier=0.001 copy=0.000 rerecord=0.000 rec=0.835 submit=0.071 wait=381.729 gpu=- ckpt=0.000 slow
+pf-trace t=18640.8 w=1796936224.958 pos=2048 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=390.100 flush=0.000 tier=2.020 copy=2.019 rerecord=0.000 rec=0.601 submit=0.028 wait=385.544 gpu=- ckpt=0.000 slow
+pf-trace t=19030.1 w=1796936225.348 pos=4096 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=389.315 flush=0.000 tier=1.912 copy=1.912 rerecord=0.000 rec=0.614 submit=0.024 wait=385.112 gpu=- ckpt=0.000 slow
+pf-trace t=19419.3 w=1796936225.737 pos=6144 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=389.158 flush=0.000 tier=1.907 copy=1.906 rerecord=0.000 rec=0.580 submit=0.019 wait=385.138 gpu=- ckpt=0.000 slow
+pf-trace t=19809.5 w=1796936226.127 pos=8192 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=390.170 flush=0.000 tier=2.745 copy=2.745 rerecord=0.000 rec=0.564 submit=0.018 wait=385.316 gpu=- ckpt=0.000 slow
+pf-trace t=20201.4 w=1796936226.519 pos=10240 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=391.860 flush=0.000 tier=1.906 copy=1.906 rerecord=0.000 rec=0.586 submit=0.019 wait=387.841 gpu=- ckpt=0.000 slow
+pf-trace t=20596.1 w=1796936226.914 pos=12288 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=394.590 flush=0.000 tier=1.973 copy=1.973 rerecord=0.000 rec=0.605 submit=0.020 wait=390.460 gpu=- ckpt=0.000 slow
+pf-trace t=20991.2 w=1796936227.309 pos=14336 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=395.089 flush=0.000 tier=1.883 copy=1.883 rerecord=0.000 rec=0.631 submit=0.017 wait=391.043 gpu=- ckpt=0.000 slow
+pf-trace t=21388.8 w=1796936227.706 pos=16384 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=397.560 flush=0.000 tier=1.905 copy=1.904 rerecord=0.000 rec=0.593 submit=0.020 wait=393.508 gpu=- ckpt=0.000 slow
+pf-trace t=21787.8 w=1796936228.105 pos=18432 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=398.918 flush=0.000 tier=1.882 copy=1.882 rerecord=0.000 rec=0.580 submit=0.017 wait=394.922 gpu=- ckpt=0.000 slow
+pf-trace t=22186.5 w=1796936228.504 pos=20480 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=398.658 flush=0.000 tier=1.983 copy=1.982 rerecord=0.000 rec=0.578 submit=0.018 wait=394.575 gpu=- ckpt=0.000 slow
+pf-trace t=22586.5 w=1796936228.904 pos=22528 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=399.993 flush=0.000 tier=1.891 copy=1.891 rerecord=0.000 rec=0.574 submit=0.023 wait=395.984 gpu=- ckpt=0.000 slow
+pf-trace t=22986.6 w=1796936229.304 pos=24576 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=400.055 flush=0.000 tier=1.907 copy=1.906 rerecord=0.000 rec=0.587 submit=0.019 wait=395.960 gpu=- ckpt=0.000 slow
+pf-trace t=23387.8 w=1796936229.705 pos=26624 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=401.138 flush=0.000 tier=1.883 copy=1.883 rerecord=0.000 rec=0.590 submit=0.017 wait=397.025 gpu=- ckpt=0.000 slow
+pf-trace t=23789.2 w=1796936230.107 pos=28672 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=401.382 flush=0.000 tier=1.913 copy=1.913 rerecord=0.000 rec=0.592 submit=0.018 wait=397.324 gpu=- ckpt=0.000 slow
+pf-trace t=24192.0 w=1796936230.510 pos=30720 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=402.775 flush=0.000 tier=1.905 copy=1.905 rerecord=0.000 rec=0.574 submit=0.021 wait=398.759 gpu=- ckpt=0.000 slow
+pf-trace t=24594.3 w=1796936230.912 pos=32768 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=402.187 flush=0.000 tier=1.910 copy=1.909 rerecord=0.000 rec=0.577 submit=0.019 wait=398.101 gpu=- ckpt=0.000 slow
+pf-trace t=24998.1 w=1796936231.316 pos=34816 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=403.812 flush=0.000 tier=1.886 copy=1.886 rerecord=0.000 rec=0.575 submit=0.016 wait=399.819 gpu=- ckpt=0.000 slow
+pf-trace t=25402.7 w=1796936231.720 pos=36864 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=404.506 flush=0.000 tier=1.908 copy=1.908 rerecord=0.000 rec=0.576 submit=0.020 wait=400.480 gpu=- ckpt=0.000 slow
+pf-trace t=25809.5 w=1796936232.127 pos=38912 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=406.780 flush=0.000 tier=1.952 copy=1.951 rerecord=0.000 rec=0.580 submit=0.023 wait=402.652 gpu=- ckpt=0.000 slow
+pf-trace t=26215.7 w=1796936232.533 pos=40960 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=406.154 flush=0.000 tier=1.916 copy=1.915 rerecord=0.000 rec=0.572 submit=0.020 wait=402.125 gpu=- ckpt=0.000 slow
+pf-trace t=26621.9 w=1796936232.939 pos=43008 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=406.132 flush=0.000 tier=1.889 copy=1.889 rerecord=0.000 rec=0.577 submit=0.019 wait=402.125 gpu=- ckpt=0.000 slow
+pf-trace t=27028.3 w=1796936233.346 pos=45056 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=406.335 flush=0.000 tier=1.928 copy=1.928 rerecord=0.000 rec=0.576 submit=0.019 wait=402.289 gpu=- ckpt=0.000 slow
+pf-trace t=27434.1 w=1796936233.752 pos=47104 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=405.832 flush=0.000 tier=1.894 copy=1.894 rerecord=0.000 rec=0.621 submit=0.019 wait=401.784 gpu=- ckpt=0.000 slow
+pf-trace t=27842.8 w=1796936234.160 pos=49152 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=408.586 flush=0.000 tier=1.900 copy=1.900 rerecord=0.000 rec=0.573 submit=0.018 wait=404.507 gpu=- ckpt=0.000 slow
+pf-trace t=28251.1 w=1796936234.569 pos=51200 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=408.290 flush=0.000 tier=1.902 copy=1.902 rerecord=0.000 rec=0.572 submit=0.016 wait=404.290 gpu=- ckpt=0.000 slow
+pf-trace t=28659.6 w=1796936234.977 pos=53248 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=408.484 flush=0.000 tier=2.009 copy=2.008 rerecord=0.000 rec=0.574 submit=0.020 wait=404.361 gpu=- ckpt=0.000 slow
+pf-trace t=29068.4 w=1796936235.386 pos=55296 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=408.694 flush=0.000 tier=1.889 copy=1.888 rerecord=0.000 rec=0.751 submit=0.021 wait=404.020 gpu=- ckpt=0.000 slow
+pf-trace t=29477.8 w=1796936235.795 pos=57344 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=409.369 flush=0.000 tier=1.916 copy=1.915 rerecord=0.000 rec=0.581 submit=0.016 wait=405.339 gpu=- ckpt=0.000 slow
+pf-trace t=29888.5 w=1796936236.206 pos=59392 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=410.693 flush=0.000 tier=1.890 copy=1.890 rerecord=0.000 rec=0.569 submit=0.018 wait=406.463 gpu=- ckpt=0.000 slow
+pf-trace t=30301.2 w=1796936236.619 pos=61440 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=412.595 flush=0.000 tier=1.902 copy=1.901 rerecord=0.000 rec=0.585 submit=0.019 wait=408.559 gpu=- ckpt=0.000 slow
+pf-trace t=30712.2 w=1796936237.030 pos=63488 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=410.956 flush=0.000 tier=1.890 copy=1.889 rerecord=0.000 rec=0.562 submit=0.016 wait=406.717 gpu=- ckpt=0.000 slow
+pf-trace t=31124.2 w=1796936237.442 pos=65536 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=412.009 flush=0.000 tier=1.973 copy=1.973 rerecord=0.000 rec=0.574 submit=0.018 wait=407.942 gpu=- ckpt=0.000 slow
+pf-trace t=31534.3 w=1796936237.852 pos=67584 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=410.058 flush=0.000 tier=1.887 copy=1.887 rerecord=0.000 rec=0.609 submit=0.021 wait=405.778 gpu=- ckpt=0.000 slow
+pf-trace t=31944.0 w=1796936238.262 pos=69632 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=409.632 flush=0.000 tier=1.905 copy=1.904 rerecord=0.000 rec=0.579 submit=0.018 wait=405.624 gpu=- ckpt=0.000 slow
+pf-trace t=32354.9 w=1796936238.673 pos=71680 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=410.906 flush=0.000 tier=1.896 copy=1.896 rerecord=0.000 rec=0.562 submit=0.020 wait=406.666 gpu=- ckpt=0.000 slow
+pf-trace t=32769.4 w=1796936239.087 pos=73728 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=414.455 flush=0.000 tier=1.909 copy=1.909 rerecord=0.000 rec=0.584 submit=0.018 wait=410.448 gpu=- ckpt=0.000 slow
+pf-trace t=33182.7 w=1796936239.500 pos=75776 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=413.225 flush=0.000 tier=1.893 copy=1.892 rerecord=0.000 rec=0.575 submit=0.017 wait=408.988 gpu=- ckpt=0.000 slow
+pf-trace t=33594.7 w=1796936239.912 pos=77824 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=411.994 flush=0.000 tier=1.952 copy=1.952 rerecord=0.000 rec=0.622 submit=0.020 wait=407.896 gpu=- ckpt=0.000 slow
+pf-trace t=34011.6 w=1796936240.329 pos=79872 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=416.866 flush=0.000 tier=1.883 copy=1.883 rerecord=0.000 rec=0.567 submit=0.023 wait=412.632 gpu=- ckpt=0.000 slow
+pf-trace t=34426.9 w=1796936240.745 pos=81920 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=415.252 flush=0.000 tier=1.917 copy=1.916 rerecord=0.000 rec=0.586 submit=0.025 wait=411.223 gpu=- ckpt=0.000 slow
+pf-trace t=34844.5 w=1796936241.162 pos=83968 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=417.535 flush=0.000 tier=3.475 copy=3.475 rerecord=0.000 rec=0.569 submit=0.017 wait=411.768 gpu=- ckpt=0.000 slow
+pf-trace t=35260.2 w=1796936241.578 pos=86016 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=415.668 flush=0.000 tier=1.904 copy=1.904 rerecord=0.000 rec=0.587 submit=0.020 wait=411.655 gpu=- ckpt=0.000 slow
+pf-trace t=35675.7 w=1796936241.993 pos=88064 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=415.427 flush=0.000 tier=1.955 copy=1.954 rerecord=0.000 rec=0.577 submit=0.018 wait=411.121 gpu=- ckpt=0.000 slow
+pf-trace t=36091.9 w=1796936242.410 pos=90112 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=416.177 flush=0.000 tier=1.886 copy=1.886 rerecord=0.000 rec=0.583 submit=0.016 wait=412.189 gpu=- ckpt=0.000 slow
+pf-trace t=36508.8 w=1796936242.826 pos=92160 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=416.863 flush=0.000 tier=1.909 copy=1.908 rerecord=0.000 rec=0.565 submit=0.017 wait=412.619 gpu=- ckpt=0.000 slow
+pf-trace t=36925.7 w=1796936243.243 pos=94208 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=416.810 flush=0.000 tier=1.897 copy=1.896 rerecord=0.000 rec=0.580 submit=0.017 wait=412.818 gpu=- ckpt=0.000 slow
+pf-trace t=37344.3 w=1796936243.662 pos=96256 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=418.624 flush=0.000 tier=1.894 copy=1.894 rerecord=0.000 rec=0.579 submit=0.019 wait=414.384 gpu=- ckpt=0.000 slow
+pf-trace t=37763.4 w=1796936244.081 pos=98304 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=419.000 flush=0.000 tier=1.888 copy=1.888 rerecord=0.000 rec=0.573 submit=0.017 wait=414.931 gpu=- ckpt=0.000 slow
+pf-trace t=38181.7 w=1796936244.499 pos=100352 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=418.299 flush=0.000 tier=1.908 copy=1.907 rerecord=0.000 rec=0.577 submit=0.017 wait=414.037 gpu=- ckpt=0.000 slow
+pf-trace t=38602.2 w=1796936244.920 pos=102400 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=420.404 flush=0.000 tier=1.901 copy=1.901 rerecord=0.000 rec=0.575 submit=0.016 wait=416.401 gpu=- ckpt=0.000 slow
+pf-trace t=39039.6 w=1796936245.357 pos=104448 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=437.410 flush=0.000 tier=2.776 copy=2.199 rerecord=0.577 rec=0.722 submit=0.020 wait=432.067 gpu=- ckpt=0.000 slow
+pf-trace t=39474.2 w=1796936245.792 pos=106496 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=434.510 flush=0.000 tier=1.888 copy=1.887 rerecord=0.000 rec=0.666 submit=0.018 wait=430.392 gpu=- ckpt=0.000 slow
+pf-trace t=39931.0 w=1796936246.249 pos=108544 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=456.822 flush=0.000 tier=1.925 copy=1.925 rerecord=0.000 rec=0.615 submit=0.018 wait=452.523 gpu=- ckpt=0.000 slow
+pf-trace t=40373.3 w=1796936246.691 pos=110592 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=442.215 flush=0.000 tier=1.895 copy=1.895 rerecord=0.000 rec=0.634 submit=0.019 wait=438.140 gpu=- ckpt=0.000 slow
+pf-trace t=40838.0 w=1796936247.156 pos=112640 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=464.617 flush=0.000 tier=1.888 copy=1.888 rerecord=0.000 rec=0.638 submit=0.023 wait=460.220 gpu=- ckpt=0.000 slow
+pf-trace t=41346.3 w=1796936247.664 pos=114688 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=508.270 flush=0.000 tier=1.890 copy=1.890 rerecord=0.000 rec=0.647 submit=0.025 wait=504.181 gpu=- ckpt=0.000 slow
+pf-trace t=41805.7 w=1796936248.123 pos=116736 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=459.442 flush=0.000 tier=1.906 copy=1.906 rerecord=0.000 rec=0.626 submit=0.018 wait=455.133 gpu=- ckpt=0.000 slow
+pf-trace t=42291.5 w=1796936248.609 pos=118784 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=485.745 flush=0.000 tier=1.904 copy=1.904 rerecord=0.000 rec=0.629 submit=0.017 wait=481.694 gpu=- ckpt=0.000 slow
+pf-trace t=42811.2 w=1796936249.129 pos=120832 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=519.572 flush=0.000 tier=1.896 copy=1.896 rerecord=0.000 rec=0.619 submit=0.016 wait=515.280 gpu=- ckpt=0.000 slow
+pf-trace t=43400.8 w=1796936249.718 pos=122880 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=589.574 flush=0.000 tier=1.905 copy=1.905 rerecord=0.000 rec=0.629 submit=0.022 wait=585.512 gpu=- ckpt=0.000 slow
+pf-trace t=44107.5 w=1796936250.425 pos=124928 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=706.706 flush=0.000 tier=1.903 copy=1.902 rerecord=0.000 rec=0.633 submit=0.019 wait=702.403 gpu=- ckpt=0.000 slow
+pf-trace t=44827.8 w=1796936251.145 pos=126976 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=720.224 flush=0.000 tier=1.904 copy=1.904 rerecord=0.000 rec=0.634 submit=0.020 wait=716.152 gpu=- ckpt=0.000 slow
+pf-trace t=45428.0 w=1796936251.746 pos=129024 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=600.210 flush=0.000 tier=1.908 copy=1.908 rerecord=0.000 rec=0.625 submit=0.017 wait=595.898 gpu=- ckpt=0.000 slow
+pf-trace t=46098.5 w=1796936252.416 pos=131072 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=670.432 flush=0.000 tier=1.920 copy=1.920 rerecord=0.000 rec=0.655 submit=0.018 wait=666.334 gpu=- ckpt=0.000 slow
+pf-trace t=46830.5 w=1796936253.148 pos=133120 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=731.974 flush=0.000 tier=1.915 copy=1.915 rerecord=0.000 rec=0.635 submit=0.021 wait=727.634 gpu=- ckpt=0.000 slow
+pf-trace t=47613.6 w=1796936253.931 pos=135168 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=783.006 flush=0.000 tier=1.900 copy=1.900 rerecord=0.000 rec=0.637 submit=0.018 wait=778.936 gpu=- ckpt=0.000 slow
+pf-trace t=48427.6 w=1796936254.745 pos=137216 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=814.020 flush=0.000 tier=1.915 copy=1.915 rerecord=0.000 rec=0.634 submit=0.020 wait=809.715 gpu=- ckpt=0.000 slow
+pf-trace t=49305.7 w=1796936255.623 pos=139264 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=878.005 flush=0.000 tier=1.909 copy=1.908 rerecord=0.000 rec=0.637 submit=0.019 wait=873.931 gpu=- ckpt=0.000 slow
+pf-trace t=50038.2 w=1796936256.356 pos=141312 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=732.455 flush=0.000 tier=1.922 copy=1.921 rerecord=0.000 rec=0.667 submit=0.022 wait=728.082 gpu=- ckpt=0.000 slow
+pf-trace t=51003.1 w=1796936257.321 pos=143360 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=964.861 flush=0.000 tier=1.930 copy=1.929 rerecord=0.000 rec=0.633 submit=0.025 wait=960.746 gpu=- ckpt=0.000 slow
+pf-trace t=52007.1 w=1796936258.325 pos=145408 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1003.977 flush=0.000 tier=1.920 copy=1.920 rerecord=0.000 rec=0.618 submit=0.027 wait=999.622 gpu=- ckpt=0.000 slow
+pf-trace t=53133.0 w=1796936259.451 pos=147456 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1125.815 flush=0.000 tier=1.930 copy=1.930 rerecord=0.000 rec=0.626 submit=0.022 wait=1121.728 gpu=- ckpt=0.000 slow
+pf-trace t=54102.6 w=1796936260.420 pos=149504 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=969.629 flush=0.000 tier=1.932 copy=1.931 rerecord=0.000 rec=0.634 submit=0.025 wait=965.281 gpu=- ckpt=0.000 slow
+pf-trace t=54808.8 w=1796936261.126 pos=151552 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=706.173 flush=0.000 tier=1.954 copy=1.954 rerecord=0.000 rec=0.637 submit=0.022 wait=702.057 gpu=- ckpt=0.000 slow
+pf-trace t=55762.3 w=1796936262.080 pos=153600 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=953.388 flush=0.000 tier=2.543 copy=2.542 rerecord=0.000 rec=0.642 submit=0.023 wait=948.422 gpu=- ckpt=0.000 slow
+pf-trace t=56776.6 w=1796936263.094 pos=155648 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1014.266 flush=0.000 tier=2.022 copy=2.022 rerecord=0.000 rec=0.629 submit=0.021 wait=1010.084 gpu=- ckpt=0.000 slow
+pf-trace t=57783.1 w=1796936264.101 pos=157696 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1006.433 flush=0.000 tier=1.964 copy=1.963 rerecord=0.000 rec=0.621 submit=0.022 wait=1002.076 gpu=- ckpt=0.000 slow
+pf-trace t=58708.4 w=1796936265.026 pos=159744 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=925.321 flush=0.000 tier=1.923 copy=1.922 rerecord=0.000 rec=0.628 submit=0.023 wait=921.247 gpu=- ckpt=0.000 slow
+pf-trace t=59652.2 w=1796936265.970 pos=161792 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=943.785 flush=0.000 tier=3.455 copy=3.455 rerecord=0.000 rec=0.616 submit=0.020 wait=937.983 gpu=- ckpt=0.000 slow
+pf-trace t=60779.7 w=1796936267.097 pos=163840 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1127.406 flush=0.000 tier=2.441 copy=2.440 rerecord=0.000 rec=0.625 submit=0.024 wait=1122.777 gpu=- ckpt=0.000 slow
+pf-trace t=61773.8 w=1796936268.091 pos=165888 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=994.100 flush=0.000 tier=1.921 copy=1.921 rerecord=0.000 rec=0.623 submit=0.024 wait=989.779 gpu=- ckpt=0.000 slow
+pf-trace t=62976.4 w=1796936269.294 pos=167936 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1202.531 flush=0.000 tier=1.929 copy=1.929 rerecord=0.000 rec=0.631 submit=0.023 wait=1198.447 gpu=- ckpt=0.000 slow
+pf-trace t=64107.5 w=1796936270.425 pos=169984 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1131.038 flush=0.000 tier=2.647 copy=2.646 rerecord=0.000 rec=0.614 submit=0.023 wait=1126.015 gpu=- ckpt=0.000 slow
+pf-trace t=65144.4 w=1796936271.462 pos=172032 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1036.887 flush=0.000 tier=1.970 copy=1.969 rerecord=0.000 rec=0.638 submit=0.029 wait=1032.733 gpu=- ckpt=0.000 slow
+pf-trace t=66448.5 w=1796936272.766 pos=174080 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1304.057 flush=0.000 tier=1.950 copy=1.950 rerecord=0.000 rec=0.622 submit=0.024 wait=1299.698 gpu=- ckpt=0.000 slow
+pf-trace t=67307.9 w=1796936273.625 pos=176128 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=859.298 flush=0.000 tier=3.481 copy=3.480 rerecord=0.000 rec=0.615 submit=0.019 wait=853.695 gpu=- ckpt=0.000 slow
+pf-trace t=68276.8 w=1796936274.594 pos=178176 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=968.916 flush=0.000 tier=1.922 copy=1.922 rerecord=0.000 rec=0.630 submit=0.022 wait=964.567 gpu=- ckpt=0.000 slow
+pf-trace t=69289.5 w=1796936275.607 pos=180224 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1012.598 flush=0.000 tier=2.417 copy=2.417 rerecord=0.000 rec=0.628 submit=0.025 wait=1007.857 gpu=- ckpt=0.000 slow
+pf-trace t=70313.6 w=1796936276.631 pos=182272 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1024.075 flush=0.000 tier=1.916 copy=1.915 rerecord=0.000 rec=0.642 submit=0.021 wait=1019.737 gpu=- ckpt=0.000 slow
+pf-trace t=71424.7 w=1796936277.742 pos=184320 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1111.016 flush=0.000 tier=1.926 copy=1.926 rerecord=0.000 rec=0.653 submit=0.023 wait=1106.916 gpu=- ckpt=0.000 slow
+pf-trace t=72493.4 w=1796936278.811 pos=186368 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1068.731 flush=0.000 tier=2.635 copy=2.635 rerecord=0.000 rec=0.622 submit=0.020 wait=1063.708 gpu=- ckpt=0.000 slow
+pf-trace t=73461.7 w=1796936279.779 pos=188416 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=968.241 flush=0.000 tier=2.400 copy=2.399 rerecord=0.000 rec=0.637 submit=0.022 wait=963.666 gpu=- ckpt=0.000 slow
+pf-trace t=74389.7 w=1796936280.707 pos=190464 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=927.913 flush=0.000 tier=1.924 copy=1.924 rerecord=0.000 rec=0.641 submit=0.025 wait=923.489 gpu=- ckpt=0.000 slow
+pf-trace t=75331.3 w=1796936281.649 pos=192512 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=941.603 flush=0.000 tier=1.924 copy=1.924 rerecord=0.000 rec=0.635 submit=0.024 wait=937.479 gpu=- ckpt=0.000 slow
+pf-trace t=76309.1 w=1796936282.627 pos=194560 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=977.776 flush=0.000 tier=3.056 copy=3.056 rerecord=0.000 rec=0.643 submit=0.020 wait=972.335 gpu=- ckpt=0.000 slow
+pf-trace t=77237.4 w=1796936283.555 pos=196608 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=928.271 flush=0.000 tier=2.014 copy=2.013 rerecord=0.000 rec=0.629 submit=0.023 wait=924.085 gpu=- ckpt=0.000 slow
+pf-trace t=78194.6 w=1796936284.512 pos=198656 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=957.125 flush=0.000 tier=3.428 copy=3.427 rerecord=0.000 rec=0.615 submit=0.017 wait=951.361 gpu=- ckpt=0.000 slow
+pf-trace t=79232.9 w=1796936285.551 pos=200704 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1038.260 flush=0.000 tier=1.916 copy=1.915 rerecord=0.000 rec=0.631 submit=0.021 wait=1034.192 gpu=- ckpt=0.000 slow
+pf-trace t=80337.9 w=1796936286.656 pos=202752 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1104.963 flush=0.000 tier=3.349 copy=3.348 rerecord=0.000 rec=0.616 submit=0.018 wait=1099.277 gpu=- ckpt=0.000 slow
+pf-trace t=81504.8 w=1796936287.822 pos=204800 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1166.801 flush=0.000 tier=1.922 copy=1.921 rerecord=0.000 rec=0.637 submit=0.024 wait=1162.710 gpu=- ckpt=0.000 slow
+pf-trace t=82710.8 w=1796936289.028 pos=206848 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1206.014 flush=0.000 tier=1.928 copy=1.928 rerecord=0.000 rec=0.630 submit=0.022 wait=1201.620 gpu=- ckpt=0.000 slow
+pf-trace t=83867.4 w=1796936290.185 pos=208896 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1156.525 flush=0.000 tier=1.915 copy=1.914 rerecord=0.000 rec=0.636 submit=0.022 wait=1152.450 gpu=- ckpt=0.000 slow
+pf-trace t=84891.5 w=1796936291.209 pos=210944 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1024.030 flush=0.000 tier=1.914 copy=1.913 rerecord=0.000 rec=0.636 submit=0.021 wait=1019.716 gpu=- ckpt=0.000 slow
+pf-trace t=86015.0 w=1796936292.333 pos=212992 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1123.494 flush=0.000 tier=1.921 copy=1.921 rerecord=0.000 rec=0.635 submit=0.021 wait=1119.400 gpu=- ckpt=0.000 slow
+pf-trace t=87492.3 w=1796936293.810 pos=215040 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1477.244 flush=0.000 tier=1.917 copy=1.917 rerecord=0.000 rec=0.615 submit=0.020 wait=1472.919 gpu=- ckpt=0.000 slow
+pf-trace t=88876.7 w=1796936295.194 pos=217088 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1384.402 flush=0.000 tier=1.921 copy=1.920 rerecord=0.000 rec=0.636 submit=0.020 wait=1380.259 gpu=- ckpt=0.000 slow
+pf-trace t=90245.3 w=1796936296.563 pos=219136 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1368.578 flush=0.000 tier=1.911 copy=1.911 rerecord=0.000 rec=0.628 submit=0.022 wait=1364.252 gpu=- ckpt=0.000 slow
+pf-trace t=91451.1 w=1796936297.769 pos=221184 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1205.703 flush=0.000 tier=1.912 copy=1.912 rerecord=0.000 rec=0.629 submit=0.023 wait=1201.628 gpu=- ckpt=0.000 slow
+pf-trace t=92738.6 w=1796936299.056 pos=223232 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1287.444 flush=0.000 tier=1.930 copy=1.929 rerecord=0.000 rec=0.614 submit=0.022 wait=1283.100 gpu=- ckpt=0.000 slow
+pf-trace t=94197.8 w=1796936300.515 pos=225280 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1459.159 flush=0.000 tier=1.916 copy=1.916 rerecord=0.000 rec=0.637 submit=0.023 wait=1455.084 gpu=- ckpt=0.000 slow
+pf-trace t=95598.4 w=1796936301.916 pos=227328 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1400.537 flush=0.000 tier=1.928 copy=1.928 rerecord=0.000 rec=0.614 submit=0.023 wait=1396.147 gpu=- ckpt=0.000 slow
+pf-trace t=96920.7 w=1796936303.238 pos=229376 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1322.286 flush=0.000 tier=1.932 copy=1.932 rerecord=0.000 rec=0.632 submit=0.032 wait=1318.163 gpu=- ckpt=0.000 slow
+pf-trace t=98046.9 w=1796936304.365 pos=231424 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1126.225 flush=0.000 tier=1.939 copy=1.939 rerecord=0.000 rec=0.638 submit=0.026 wait=1121.854 gpu=- ckpt=0.000 slow
+pf-trace t=99390.0 w=1796936305.708 pos=233472 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1343.011 flush=0.000 tier=1.913 copy=1.913 rerecord=0.000 rec=0.638 submit=0.024 wait=1338.906 gpu=- ckpt=0.000 slow
+pf-trace t=100569.3 w=1796936306.887 pos=235520 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1179.284 flush=0.000 tier=1.953 copy=1.953 rerecord=0.000 rec=0.614 submit=0.023 wait=1174.903 gpu=- ckpt=0.000 slow
+pf-trace t=101612.3 w=1796936307.930 pos=237568 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1042.975 flush=0.000 tier=1.931 copy=1.931 rerecord=0.000 rec=0.633 submit=0.025 wait=1038.875 gpu=- ckpt=0.000 slow
+pf-trace t=102664.1 w=1796936308.982 pos=239616 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1051.709 flush=0.000 tier=1.916 copy=1.916 rerecord=0.000 rec=0.626 submit=0.021 wait=1047.389 gpu=- ckpt=0.000 slow
+pf-trace t=103830.8 w=1796936310.148 pos=241664 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1166.608 flush=0.000 tier=1.922 copy=1.921 rerecord=0.000 rec=0.634 submit=0.021 wait=1162.518 gpu=- ckpt=0.000 slow
+pf-trace t=105616.3 w=1796936311.934 pos=243712 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1785.516 flush=0.000 tier=1.921 copy=1.921 rerecord=0.000 rec=0.627 submit=0.023 wait=1781.204 gpu=- ckpt=0.000 slow
+pf-trace t=107145.0 w=1796936313.463 pos=245760 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1528.604 flush=0.000 tier=1.930 copy=1.930 rerecord=0.000 rec=0.632 submit=0.023 wait=1524.509 gpu=- ckpt=0.000 slow
+pf-trace t=108675.1 w=1796936314.993 pos=247808 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1530.091 flush=0.000 tier=1.906 copy=1.905 rerecord=0.000 rec=0.613 submit=0.018 wait=1525.855 gpu=- ckpt=0.000 slow
+pf-trace t=108806.3 w=1796936315.124 pos=249856 n=128 nr=121 form=f16 kv=q8 hot=106496 wall=131.223 flush=0.000 tier=1.890 copy=1.890 rerecord=0.000 rec=0.313 submit=0.009 wait=128.918 gpu=- ckpt=0.000 slow
+pf-trace t=111141.8 w=1796936317.459 pos=0 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=382.951 flush=0.000 tier=0.564 copy=0.110 rerecord=0.454 rec=0.810 submit=0.077 wait=379.998 gpu=- ckpt=0.000 slow
+pf-trace t=111531.0 w=1796936317.849 pos=2048 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=389.175 flush=0.000 tier=1.951 copy=1.951 rerecord=0.000 rec=0.620 submit=0.029 wait=384.862 gpu=- ckpt=0.000 slow
+pf-trace t=111920.4 w=1796936318.238 pos=4096 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=389.319 flush=0.000 tier=1.934 copy=1.933 rerecord=0.000 rec=0.596 submit=0.056 wait=385.037 gpu=- ckpt=0.000 slow
+pf-trace t=112310.5 w=1796936318.628 pos=6144 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=390.049 flush=0.000 tier=1.904 copy=1.904 rerecord=0.000 rec=0.576 submit=0.020 wait=386.027 gpu=- ckpt=0.000 slow
+pf-trace t=112701.5 w=1796936319.019 pos=8192 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=391.043 flush=0.000 tier=1.895 copy=1.894 rerecord=0.000 rec=0.568 submit=0.016 wait=387.029 gpu=- ckpt=0.000 slow
+pf-trace t=113094.5 w=1796936319.412 pos=10240 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=392.914 flush=0.000 tier=1.898 copy=1.897 rerecord=0.000 rec=0.573 submit=0.019 wait=388.906 gpu=- ckpt=0.000 slow
+pf-trace t=113489.7 w=1796936319.807 pos=12288 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=395.140 flush=0.000 tier=1.885 copy=1.885 rerecord=0.000 rec=0.571 submit=0.019 wait=391.135 gpu=- ckpt=0.000 slow
+pf-trace t=113886.1 w=1796936320.204 pos=14336 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=396.368 flush=0.000 tier=1.898 copy=1.897 rerecord=0.000 rec=0.575 submit=0.020 wait=392.352 gpu=- ckpt=0.000 slow
+pf-trace t=114284.4 w=1796936320.602 pos=16384 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=398.265 flush=0.000 tier=1.903 copy=1.903 rerecord=0.000 rec=0.571 submit=0.019 wait=394.231 gpu=- ckpt=0.000 slow
+pf-trace t=114684.4 w=1796936321.002 pos=18432 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=399.952 flush=0.000 tier=1.906 copy=1.905 rerecord=0.000 rec=0.567 submit=0.018 wait=395.938 gpu=- ckpt=0.000 slow
+pf-trace t=115084.8 w=1796936321.402 pos=20480 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=400.342 flush=0.000 tier=1.886 copy=1.886 rerecord=0.000 rec=0.568 submit=0.017 wait=396.349 gpu=- ckpt=0.000 slow
+pf-trace t=115485.9 w=1796936321.804 pos=22528 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=401.115 flush=0.000 tier=1.909 copy=1.908 rerecord=0.000 rec=0.581 submit=0.019 wait=397.080 gpu=- ckpt=0.000 slow
+pf-trace t=115887.4 w=1796936322.205 pos=24576 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=401.386 flush=0.000 tier=1.893 copy=1.892 rerecord=0.000 rec=0.578 submit=0.017 wait=397.367 gpu=- ckpt=0.000 slow
+pf-trace t=116289.9 w=1796936322.607 pos=26624 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=402.459 flush=0.000 tier=1.897 copy=1.896 rerecord=0.000 rec=0.571 submit=0.015 wait=398.447 gpu=- ckpt=0.000 slow
+pf-trace t=116692.8 w=1796936323.010 pos=28672 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=402.896 flush=0.000 tier=1.884 copy=1.884 rerecord=0.000 rec=0.569 submit=0.015 wait=398.904 gpu=- ckpt=0.000 slow
+pf-trace t=117097.3 w=1796936323.415 pos=30720 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=404.444 flush=0.000 tier=1.895 copy=1.894 rerecord=0.000 rec=0.575 submit=0.016 wait=400.446 gpu=- ckpt=0.000 slow
+pf-trace t=117501.1 w=1796936323.819 pos=32768 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=403.775 flush=0.000 tier=1.887 copy=1.887 rerecord=0.000 rec=0.568 submit=0.015 wait=399.785 gpu=- ckpt=0.000 slow
+pf-trace t=117906.3 w=1796936324.224 pos=34816 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=405.128 flush=0.000 tier=1.886 copy=1.886 rerecord=0.000 rec=0.569 submit=0.015 wait=401.131 gpu=- ckpt=0.000 slow
+pf-trace t=118312.9 w=1796936324.631 pos=36864 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=406.584 flush=0.000 tier=1.894 copy=1.893 rerecord=0.000 rec=0.565 submit=0.016 wait=402.580 gpu=- ckpt=0.000 slow
+pf-trace t=118721.5 w=1796936325.039 pos=38912 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=408.580 flush=0.000 tier=1.917 copy=1.916 rerecord=0.000 rec=0.571 submit=0.014 wait=404.542 gpu=- ckpt=0.000 slow
+pf-trace t=119129.6 w=1796936325.447 pos=40960 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=408.058 flush=0.000 tier=1.899 copy=1.898 rerecord=0.000 rec=0.570 submit=0.018 wait=404.060 gpu=- ckpt=0.000 slow
+pf-trace t=119538.0 w=1796936325.856 pos=43008 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=408.307 flush=0.000 tier=1.887 copy=1.886 rerecord=0.000 rec=0.571 submit=0.017 wait=404.320 gpu=- ckpt=0.000 slow
+pf-trace t=119945.6 w=1796936326.263 pos=45056 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=407.581 flush=0.000 tier=1.879 copy=1.879 rerecord=0.000 rec=0.572 submit=0.016 wait=403.584 gpu=- ckpt=0.000 slow
+pf-trace t=120353.7 w=1796936326.671 pos=47104 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=408.052 flush=0.000 tier=1.910 copy=1.910 rerecord=0.000 rec=0.575 submit=0.016 wait=404.025 gpu=- ckpt=0.000 slow
+pf-trace t=120763.8 w=1796936327.081 pos=49152 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=410.099 flush=0.000 tier=1.883 copy=1.883 rerecord=0.000 rec=0.572 submit=0.015 wait=406.116 gpu=- ckpt=0.000 slow
+pf-trace t=121173.6 w=1796936327.491 pos=51200 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=409.774 flush=0.000 tier=1.893 copy=1.892 rerecord=0.000 rec=0.582 submit=0.016 wait=405.708 gpu=- ckpt=0.000 slow
+pf-trace t=121585.0 w=1796936327.903 pos=53248 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=411.282 flush=0.000 tier=1.883 copy=1.883 rerecord=0.000 rec=0.558 submit=0.015 wait=406.541 gpu=- ckpt=0.000 slow
+pf-trace t=121995.0 w=1796936328.313 pos=55296 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=409.975 flush=0.000 tier=1.893 copy=1.893 rerecord=0.000 rec=0.556 submit=0.015 wait=405.466 gpu=- ckpt=0.000 slow
+pf-trace t=122406.3 w=1796936328.724 pos=57344 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=411.325 flush=0.000 tier=1.882 copy=1.881 rerecord=0.000 rec=0.556 submit=0.014 wait=407.002 gpu=- ckpt=0.000 slow
+pf-trace t=122819.7 w=1796936329.137 pos=59392 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=413.286 flush=0.000 tier=1.894 copy=1.894 rerecord=0.000 rec=0.557 submit=0.016 wait=408.797 gpu=- ckpt=0.000 slow
+pf-trace t=123234.5 w=1796936329.552 pos=61440 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=414.797 flush=0.000 tier=1.880 copy=1.879 rerecord=0.000 rec=0.557 submit=0.015 wait=410.465 gpu=- ckpt=0.000 slow
+pf-trace t=123648.0 w=1796936329.966 pos=63488 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=413.456 flush=0.000 tier=1.940 copy=1.939 rerecord=0.000 rec=0.562 submit=0.016 wait=408.895 gpu=- ckpt=0.000 slow
+pf-trace t=124062.8 w=1796936330.380 pos=65536 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=414.778 flush=0.000 tier=1.887 copy=1.886 rerecord=0.000 rec=0.553 submit=0.016 wait=410.435 gpu=- ckpt=0.000 slow
+pf-trace t=124475.5 w=1796936330.793 pos=67584 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=412.633 flush=0.000 tier=1.907 copy=1.907 rerecord=0.000 rec=0.558 submit=0.015 wait=408.052 gpu=- ckpt=0.000 slow
+pf-trace t=124888.0 w=1796936331.206 pos=69632 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=412.416 flush=0.000 tier=1.878 copy=1.877 rerecord=0.000 rec=0.559 submit=0.013 wait=408.152 gpu=- ckpt=0.000 slow
+pf-trace t=125301.5 w=1796936331.619 pos=71680 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=413.461 flush=0.000 tier=1.943 copy=1.942 rerecord=0.000 rec=0.561 submit=0.019 wait=408.944 gpu=- ckpt=0.000 slow
+pf-trace t=125718.2 w=1796936332.036 pos=73728 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=416.625 flush=0.000 tier=1.892 copy=1.892 rerecord=0.000 rec=0.558 submit=0.015 wait=412.256 gpu=- ckpt=0.000 slow
+pf-trace t=126133.8 w=1796936332.451 pos=75776 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=415.615 flush=0.000 tier=1.902 copy=1.901 rerecord=0.000 rec=0.562 submit=0.017 wait=411.076 gpu=- ckpt=0.000 slow
+pf-trace t=126548.4 w=1796936332.866 pos=77824 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=414.553 flush=0.000 tier=1.880 copy=1.880 rerecord=0.000 rec=0.557 submit=0.017 wait=410.248 gpu=- ckpt=0.000 slow
+pf-trace t=126967.9 w=1796936333.285 pos=79872 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=419.411 flush=0.000 tier=1.898 copy=1.898 rerecord=0.000 rec=0.560 submit=0.016 wait=414.854 gpu=- ckpt=0.000 slow
+pf-trace t=127385.9 w=1796936333.703 pos=81920 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=417.981 flush=0.000 tier=1.904 copy=1.903 rerecord=0.000 rec=0.569 submit=0.018 wait=413.562 gpu=- ckpt=0.000 slow
+pf-trace t=127805.0 w=1796936334.123 pos=83968 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=419.060 flush=0.000 tier=1.889 copy=1.889 rerecord=0.000 rec=0.559 submit=0.014 wait=414.540 gpu=- ckpt=0.000 slow
+pf-trace t=128223.0 w=1796936334.541 pos=86016 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=417.952 flush=0.000 tier=1.896 copy=1.895 rerecord=0.000 rec=0.554 submit=0.016 wait=413.605 gpu=- ckpt=0.000 slow
+pf-trace t=128641.1 w=1796936334.959 pos=88064 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=418.029 flush=0.000 tier=1.892 copy=1.891 rerecord=0.000 rec=0.558 submit=0.015 wait=413.564 gpu=- ckpt=0.000 slow
+pf-trace t=129059.7 w=1796936335.377 pos=90112 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=418.612 flush=0.000 tier=1.895 copy=1.895 rerecord=0.000 rec=0.555 submit=0.018 wait=414.234 gpu=- ckpt=0.000 slow
+pf-trace t=129479.5 w=1796936335.797 pos=92160 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=419.768 flush=0.000 tier=1.894 copy=1.893 rerecord=0.000 rec=0.554 submit=0.017 wait=415.255 gpu=- ckpt=0.000 slow
+pf-trace t=129899.0 w=1796936336.217 pos=94208 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=419.440 flush=0.000 tier=1.893 copy=1.893 rerecord=0.000 rec=0.572 submit=0.020 wait=415.095 gpu=- ckpt=0.000 slow
+pf-trace t=130320.6 w=1796936336.638 pos=96256 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=421.572 flush=0.000 tier=1.893 copy=1.893 rerecord=0.000 rec=0.557 submit=0.023 wait=417.046 gpu=- ckpt=0.000 slow
+pf-trace t=130742.1 w=1796936337.060 pos=98304 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=421.396 flush=0.000 tier=1.887 copy=1.887 rerecord=0.000 rec=0.557 submit=0.013 wait=417.069 gpu=- ckpt=0.000 slow
+pf-trace t=131162.6 w=1796936337.480 pos=100352 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=420.554 flush=0.000 tier=1.891 copy=1.890 rerecord=0.000 rec=0.558 submit=0.015 wait=416.039 gpu=- ckpt=0.000 slow
+pf-trace t=131585.9 w=1796936337.904 pos=102400 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=423.225 flush=0.000 tier=1.892 copy=1.892 rerecord=0.000 rec=0.567 submit=0.015 wait=418.921 gpu=- ckpt=0.000 slow
+pf-trace t=132026.1 w=1796936338.344 pos=104448 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=440.149 flush=0.000 tier=2.610 copy=2.288 rerecord=0.322 rec=0.613 submit=0.013 wait=434.981 gpu=- ckpt=0.000 slow
+pf-trace t=132462.6 w=1796936338.780 pos=106496 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=436.432 flush=0.000 tier=1.901 copy=1.900 rerecord=0.000 rec=0.615 submit=0.014 wait=431.990 gpu=- ckpt=0.000 slow
+pf-trace t=132921.0 w=1796936339.239 pos=108544 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=458.357 flush=0.000 tier=1.888 copy=1.887 rerecord=0.000 rec=0.612 submit=0.015 wait=453.755 gpu=- ckpt=0.000 slow
+pf-trace t=133365.0 w=1796936339.683 pos=110592 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=443.974 flush=0.000 tier=1.898 copy=1.898 rerecord=0.000 rec=0.622 submit=0.017 wait=439.538 gpu=- ckpt=0.000 slow
+pf-trace t=133830.6 w=1796936340.148 pos=112640 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=465.538 flush=0.000 tier=1.889 copy=1.888 rerecord=0.000 rec=0.615 submit=0.015 wait=460.975 gpu=- ckpt=0.000 slow
+pf-trace t=134338.3 w=1796936340.656 pos=114688 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=507.637 flush=0.000 tier=1.902 copy=1.902 rerecord=0.000 rec=0.619 submit=0.017 wait=503.204 gpu=- ckpt=0.000 slow
+pf-trace t=134799.2 w=1796936341.117 pos=116736 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=460.908 flush=0.000 tier=1.902 copy=1.901 rerecord=0.000 rec=0.616 submit=0.015 wait=456.307 gpu=- ckpt=0.000 slow
+pf-trace t=135285.7 w=1796936341.603 pos=118784 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=486.458 flush=0.000 tier=1.890 copy=1.890 rerecord=0.000 rec=0.619 submit=0.019 wait=482.086 gpu=- ckpt=0.000 slow
+pf-trace t=135806.5 w=1796936342.124 pos=120832 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=520.800 flush=0.000 tier=1.908 copy=1.908 rerecord=0.000 rec=0.617 submit=0.017 wait=516.203 gpu=- ckpt=0.000 slow
+pf-trace t=136396.2 w=1796936342.714 pos=122880 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=589.592 flush=0.000 tier=1.886 copy=1.886 rerecord=0.000 rec=0.620 submit=0.018 wait=585.274 gpu=- ckpt=0.000 slow
+pf-trace t=137103.2 w=1796936343.421 pos=124928 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=706.959 flush=0.000 tier=1.889 copy=1.889 rerecord=0.000 rec=0.620 submit=0.014 wait=702.381 gpu=- ckpt=0.000 slow
+pf-trace t=137824.1 w=1796936344.142 pos=126976 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=720.894 flush=0.000 tier=1.899 copy=1.899 rerecord=0.000 rec=0.621 submit=0.018 wait=716.505 gpu=- ckpt=0.000 slow
+pf-trace t=138424.3 w=1796936344.742 pos=129024 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=600.187 flush=0.000 tier=1.888 copy=1.888 rerecord=0.000 rec=0.616 submit=0.016 wait=595.569 gpu=- ckpt=0.000 slow
+pf-trace t=139096.7 w=1796936345.414 pos=131072 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=672.313 flush=0.000 tier=1.905 copy=1.905 rerecord=0.000 rec=0.619 submit=0.018 wait=667.847 gpu=- ckpt=0.000 slow
+pf-trace t=139829.0 w=1796936346.147 pos=133120 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=732.276 flush=0.000 tier=1.901 copy=1.900 rerecord=0.000 rec=0.616 submit=0.018 wait=727.739 gpu=- ckpt=0.000 slow
+pf-trace t=140612.5 w=1796936346.930 pos=135168 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=783.410 flush=0.000 tier=1.890 copy=1.889 rerecord=0.000 rec=0.612 submit=0.018 wait=778.997 gpu=- ckpt=0.000 slow
+pf-trace t=141428.0 w=1796936347.746 pos=137216 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=815.526 flush=0.000 tier=1.904 copy=1.904 rerecord=0.000 rec=0.626 submit=0.017 wait=810.963 gpu=- ckpt=0.000 slow
+pf-trace t=142306.7 w=1796936348.624 pos=139264 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=878.665 flush=0.000 tier=1.898 copy=1.898 rerecord=0.000 rec=0.616 submit=0.020 wait=874.265 gpu=- ckpt=0.000 slow
+pf-trace t=143039.0 w=1796936349.357 pos=141312 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=732.248 flush=0.000 tier=1.938 copy=1.937 rerecord=0.000 rec=0.618 submit=0.022 wait=727.635 gpu=- ckpt=0.000 slow
+pf-trace t=144002.9 w=1796936350.321 pos=143360 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=963.874 flush=0.000 tier=1.904 copy=1.903 rerecord=0.000 rec=0.616 submit=0.020 wait=959.490 gpu=- ckpt=0.000 slow
+pf-trace t=145008.1 w=1796936351.326 pos=145408 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1005.117 flush=0.000 tier=1.909 copy=1.908 rerecord=0.000 rec=0.617 submit=0.034 wait=1000.546 gpu=- ckpt=0.000 slow
+pf-trace t=146135.0 w=1796936352.453 pos=147456 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1126.838 flush=0.000 tier=1.923 copy=1.922 rerecord=0.000 rec=0.621 submit=0.021 wait=1122.411 gpu=- ckpt=0.000 slow
+pf-trace t=147104.3 w=1796936353.422 pos=149504 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=969.304 flush=0.000 tier=1.918 copy=1.917 rerecord=0.000 rec=0.616 submit=0.021 wait=964.740 gpu=- ckpt=0.000 slow
+pf-trace t=147810.8 w=1796936354.128 pos=151552 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=706.457 flush=0.000 tier=1.904 copy=1.903 rerecord=0.000 rec=0.622 submit=0.021 wait=702.060 gpu=- ckpt=0.000 slow
+pf-trace t=148763.8 w=1796936355.081 pos=153600 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=952.969 flush=0.000 tier=1.902 copy=1.902 rerecord=0.000 rec=0.618 submit=0.018 wait=948.364 gpu=- ckpt=0.000 slow
+pf-trace t=149779.4 w=1796936356.097 pos=155648 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1015.487 flush=0.000 tier=1.910 copy=1.910 rerecord=0.000 rec=0.617 submit=0.019 wait=1011.112 gpu=- ckpt=0.000 slow
+pf-trace t=150787.4 w=1796936357.105 pos=157696 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1008.026 flush=0.000 tier=1.913 copy=1.913 rerecord=0.000 rec=0.618 submit=0.021 wait=1003.463 gpu=- ckpt=0.000 slow
+pf-trace t=151714.5 w=1796936358.032 pos=159744 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=926.974 flush=0.000 tier=1.907 copy=1.907 rerecord=0.000 rec=0.619 submit=0.022 wait=922.542 gpu=- ckpt=0.000 slow
+pf-trace t=152656.0 w=1796936358.974 pos=161792 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=941.516 flush=0.000 tier=1.912 copy=1.911 rerecord=0.000 rec=0.620 submit=0.022 wait=936.957 gpu=- ckpt=0.000 slow
+pf-trace t=153782.7 w=1796936360.100 pos=163840 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1126.633 flush=0.000 tier=1.904 copy=1.903 rerecord=0.000 rec=0.618 submit=0.022 wait=1122.173 gpu=- ckpt=0.000 slow
+pf-trace t=154777.5 w=1796936361.095 pos=165888 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=994.757 flush=0.000 tier=1.931 copy=1.930 rerecord=0.000 rec=0.616 submit=0.025 wait=990.106 gpu=- ckpt=0.000 slow
+pf-trace t=155981.4 w=1796936362.299 pos=167936 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1203.868 flush=0.000 tier=1.918 copy=1.918 rerecord=0.000 rec=0.617 submit=0.023 wait=1199.417 gpu=- ckpt=0.000 slow
+pf-trace t=157110.6 w=1796936363.428 pos=169984 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1129.196 flush=0.000 tier=1.925 copy=1.925 rerecord=0.000 rec=0.628 submit=0.023 wait=1124.573 gpu=- ckpt=0.000 slow
+pf-trace t=158148.8 w=1796936364.466 pos=172032 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1038.070 flush=0.000 tier=1.916 copy=1.915 rerecord=0.000 rec=0.620 submit=0.022 wait=1033.625 gpu=- ckpt=0.000 slow
+pf-trace t=159454.4 w=1796936365.772 pos=174080 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1305.566 flush=0.000 tier=1.944 copy=1.944 rerecord=0.000 rec=0.617 submit=0.023 wait=1300.942 gpu=- ckpt=0.000 slow
+pf-trace t=160313.6 w=1796936366.631 pos=176128 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=859.175 flush=0.000 tier=2.956 copy=2.955 rerecord=0.000 rec=0.618 submit=0.023 wait=853.800 gpu=- ckpt=0.000 slow
+pf-trace t=161282.8 w=1796936367.600 pos=178176 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=969.192 flush=0.000 tier=1.915 copy=1.914 rerecord=0.000 rec=0.616 submit=0.023 wait=964.607 gpu=- ckpt=0.000 slow
+pf-trace t=162295.1 w=1796936368.613 pos=180224 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1012.276 flush=0.000 tier=1.932 copy=1.931 rerecord=0.000 rec=0.619 submit=0.024 wait=1007.800 gpu=- ckpt=0.000 slow
+pf-trace t=163320.7 w=1796936369.638 pos=182272 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1025.518 flush=0.000 tier=3.430 copy=3.429 rerecord=0.000 rec=0.620 submit=0.018 wait=1019.582 gpu=- ckpt=0.000 slow
+pf-trace t=164433.0 w=1796936370.751 pos=184320 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1112.313 flush=0.000 tier=1.917 copy=1.917 rerecord=0.000 rec=0.616 submit=0.022 wait=1107.895 gpu=- ckpt=0.000 slow
+pf-trace t=165504.3 w=1796936371.822 pos=186368 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1071.237 flush=0.000 tier=2.026 copy=2.025 rerecord=0.000 rec=0.623 submit=0.024 wait=1066.502 gpu=- ckpt=0.000 slow
+pf-trace t=166475.3 w=1796936372.793 pos=188416 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=970.966 flush=0.000 tier=2.087 copy=2.086 rerecord=0.000 rec=0.618 submit=0.023 wait=966.358 gpu=- ckpt=0.000 slow
+pf-trace t=167404.7 w=1796936373.722 pos=190464 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=929.351 flush=0.000 tier=1.924 copy=1.923 rerecord=0.000 rec=0.617 submit=0.024 wait=924.729 gpu=- ckpt=0.000 slow
+pf-trace t=168348.1 w=1796936374.666 pos=192512 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=943.285 flush=0.000 tier=1.918 copy=1.917 rerecord=0.000 rec=0.614 submit=0.020 wait=938.815 gpu=- ckpt=0.000 slow
+pf-trace t=169325.1 w=1796936375.643 pos=194560 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=977.003 flush=0.000 tier=1.908 copy=1.907 rerecord=0.000 rec=0.612 submit=0.020 wait=972.369 gpu=- ckpt=0.000 slow
+pf-trace t=170253.6 w=1796936376.571 pos=196608 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=928.480 flush=0.000 tier=1.928 copy=1.927 rerecord=0.000 rec=0.616 submit=0.022 wait=924.069 gpu=- ckpt=0.000 slow
+pf-trace t=171209.3 w=1796936377.527 pos=198656 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=955.633 flush=0.000 tier=1.918 copy=1.917 rerecord=0.000 rec=0.610 submit=0.022 wait=951.044 gpu=- ckpt=0.000 slow
+pf-trace t=172247.2 w=1796936378.565 pos=200704 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1037.869 flush=0.000 tier=1.915 copy=1.914 rerecord=0.000 rec=0.610 submit=0.023 wait=1033.430 gpu=- ckpt=0.000 slow
+pf-trace t=173351.2 w=1796936379.669 pos=202752 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1103.917 flush=0.000 tier=1.916 copy=1.916 rerecord=0.000 rec=0.615 submit=0.024 wait=1099.307 gpu=- ckpt=0.000 slow
+pf-trace t=174518.8 w=1796936380.836 pos=204800 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1167.622 flush=0.000 tier=1.908 copy=1.908 rerecord=0.000 rec=0.618 submit=0.022 wait=1163.176 gpu=- ckpt=0.000 slow
+pf-trace t=175724.8 w=1796936382.042 pos=206848 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1205.901 flush=0.000 tier=1.926 copy=1.926 rerecord=0.000 rec=0.617 submit=0.023 wait=1201.263 gpu=- ckpt=0.000 slow
+pf-trace t=176881.3 w=1796936383.199 pos=208896 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1156.473 flush=0.000 tier=1.924 copy=1.924 rerecord=0.000 rec=0.612 submit=0.025 wait=1151.999 gpu=- ckpt=0.000 slow
+pf-trace t=177907.3 w=1796936384.225 pos=210944 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1026.028 flush=0.000 tier=2.135 copy=2.134 rerecord=0.000 rec=0.613 submit=0.021 wait=1021.228 gpu=- ckpt=0.000 slow
+pf-trace t=179030.6 w=1796936385.348 pos=212992 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1123.210 flush=0.000 tier=1.970 copy=1.969 rerecord=0.000 rec=0.614 submit=0.022 wait=1118.752 gpu=- ckpt=0.000 slow
+pf-trace t=180508.7 w=1796936386.826 pos=215040 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1478.017 flush=0.000 tier=1.921 copy=1.921 rerecord=0.000 rec=0.618 submit=0.023 wait=1473.379 gpu=- ckpt=0.000 slow
+pf-trace t=181894.5 w=1796936388.212 pos=217088 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1385.798 flush=0.000 tier=1.913 copy=1.913 rerecord=0.000 rec=0.614 submit=0.024 wait=1381.404 gpu=- ckpt=0.000 slow
+pf-trace t=183263.2 w=1796936389.581 pos=219136 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1368.629 flush=0.000 tier=1.919 copy=1.919 rerecord=0.000 rec=0.611 submit=0.022 wait=1364.049 gpu=- ckpt=0.000 slow
+pf-trace t=184471.0 w=1796936390.789 pos=221184 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1207.747 flush=0.000 tier=1.918 copy=1.917 rerecord=0.000 rec=0.615 submit=0.022 wait=1203.314 gpu=- ckpt=0.000 slow
+pf-trace t=185760.5 w=1796936392.078 pos=223232 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1289.518 flush=0.000 tier=2.411 copy=2.410 rerecord=0.000 rec=0.611 submit=0.022 wait=1284.468 gpu=- ckpt=0.000 slow
+pf-trace t=187221.3 w=1796936393.539 pos=225280 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1460.762 flush=0.000 tier=1.920 copy=1.920 rerecord=0.000 rec=0.624 submit=0.025 wait=1456.296 gpu=- ckpt=0.000 slow
+pf-trace t=188621.1 w=1796936394.939 pos=227328 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1399.692 flush=0.000 tier=2.390 copy=2.390 rerecord=0.000 rec=0.613 submit=0.023 wait=1394.650 gpu=- ckpt=0.000 slow
+pf-trace t=189944.4 w=1796936396.262 pos=229376 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1323.291 flush=0.000 tier=1.927 copy=1.927 rerecord=0.000 rec=0.615 submit=0.035 wait=1318.861 gpu=- ckpt=0.000 slow
+pf-trace t=191070.5 w=1796936397.388 pos=231424 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1126.052 flush=0.000 tier=1.916 copy=1.915 rerecord=0.000 rec=0.613 submit=0.022 wait=1121.454 gpu=- ckpt=0.000 slow
+pf-trace t=192414.8 w=1796936398.732 pos=233472 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1344.275 flush=0.000 tier=1.921 copy=1.920 rerecord=0.000 rec=0.617 submit=0.024 wait=1339.865 gpu=- ckpt=0.000 slow
+pf-trace t=193594.2 w=1796936399.912 pos=235520 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1179.316 flush=0.000 tier=1.937 copy=1.937 rerecord=0.000 rec=0.616 submit=0.021 wait=1174.684 gpu=- ckpt=0.000 slow
+pf-trace t=194637.6 w=1796936400.955 pos=237568 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1043.357 flush=0.000 tier=1.919 copy=1.919 rerecord=0.000 rec=0.616 submit=0.024 wait=1038.909 gpu=- ckpt=0.000 slow
+pf-trace t=195689.8 w=1796936402.007 pos=239616 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1052.158 flush=0.000 tier=1.913 copy=1.913 rerecord=0.000 rec=0.614 submit=0.022 wait=1047.569 gpu=- ckpt=0.000 slow
+pf-trace t=196856.7 w=1796936403.174 pos=241664 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1166.846 flush=0.000 tier=1.926 copy=1.926 rerecord=0.000 rec=0.620 submit=0.022 wait=1162.416 gpu=- ckpt=0.000 slow
+pf-trace t=198643.6 w=1796936404.961 pos=243712 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1786.884 flush=0.000 tier=1.928 copy=1.927 rerecord=0.000 rec=0.612 submit=0.022 wait=1782.333 gpu=- ckpt=0.000 slow
+pf-trace t=200173.5 w=1796936406.491 pos=245760 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1529.868 flush=0.000 tier=1.934 copy=1.934 rerecord=0.000 rec=0.616 submit=0.020 wait=1525.364 gpu=- ckpt=0.000 slow
+pf-trace t=201703.6 w=1796936408.021 pos=247808 n=2048 nr=2048 form=f16 kv=q8 hot=106496 wall=1530.108 flush=0.000 tier=1.910 copy=1.910 rerecord=0.000 rec=0.615 submit=0.015 wait=1525.710 gpu=- ckpt=0.000 slow
+pf-trace t=201834.4 w=1796936408.152 pos=249856 n=128 nr=121 form=f16 kv=q8 hot=106496 wall=130.761 flush=0.000 tier=1.901 copy=1.901 rerecord=0.000 rec=0.308 submit=0.017 wait=128.441 gpu=- ckpt=0.000 slow

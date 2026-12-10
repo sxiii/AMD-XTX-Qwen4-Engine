@@ -1,0 +1,307 @@
+turn   1 calibrate                      prompt   10534 cache       0 ttft   2447.4 ms flips 0
+turn   2 A@64K grow +8192               prompt   15818 cache   10534 ttft   1069.0 ms flips 0
+turn   3 A@64K grow +8192               prompt   20538 cache   15818 ttft    987.7 ms flips 0
+turn   4 A@64K grow +8192               prompt   25250 cache   20538 ttft    992.0 ms flips 0
+turn   5 A@64K grow +8192               prompt   30146 cache   25250 ttft   1059.4 ms flips 0
+turn   6 A@64K grow +8192               prompt   35443 cache   30146 ttft   1128.2 ms flips 0
+turn   7 A@64K grow +8192               prompt   40066 cache   35443 ttft   1011.9 ms flips 0
+turn   8 A@64K grow +8192               prompt   45181 cache   40066 ttft   1068.6 ms flips 0
+turn   9 A@64K grow +8192               prompt   50027 cache   45181 ttft   1029.3 ms flips 0
+turn  10 A@64K grow +8192               prompt   55003 cache   50027 ttft   1058.8 ms flips 0
+turn  11 A@64K grow +8192               prompt   59658 cache   55003 ttft   1008.6 ms flips 0
+turn  12 A@64K grow +4342               prompt   62255 cache   59658 ttft    593.5 ms flips 0
+turn  13 A@64K grow +1745               prompt   63331 cache   62255 ttft    257.0 ms flips 0
+turn  14 A@64K grow +669                prompt   63900 cache   63331 ttft    169.7 ms flips 0
+turn  15 A@64K grow +100                prompt   64025 cache   63900 ttft     76.1 ms flips 0
+turn  16 A@64K sweep +16                prompt   64121 cache   64025 ttft     74.3 ms flips 0
+turn  17 A@64K sweep +256               prompt   64338 cache   64121 ttft    102.2 ms flips 0
+turn  18 A@64K sweep +2048              prompt   65503 cache   64338 ttft    277.5 ms flips 0
+turn  19 A@64K sweep +8192              prompt   70165 cache   65503 ttft   1015.7 ms flips 0
+turn  20 A@64K sweep +30000             prompt   87803 cache   70165 ttft   3672.8 ms flips 0
+turn  21 A@128K grow +8192              prompt   92485 cache   87803 ttft   1041.4 ms flips 0
+turn  22 A@128K grow +8192              prompt   97244 cache   92485 ttft   1051.7 ms flips 0
+turn  23 A@128K grow +8192              prompt  102358 cache   97244 ttft   1108.1 ms flips 0
+turn  24 A@128K grow +8192              prompt  107711 cache  102358 ttft   1180.6 ms flips 1
+turn  25 A@128K grow +8192              prompt  112562 cache  107711 ttft   1158.9 ms flips 0
+turn  26 A@128K grow +8192              prompt  117325 cache  112562 ttft   1284.8 ms flips 0
+turn  27 A@128K grow +8192              prompt  121944 cache  117325 ttft   1306.5 ms flips 0
+turn  28 A@128K grow +6056              prompt  125362 cache  121944 ttft   1030.8 ms flips 0
+turn  29 A@128K grow +2638              prompt  127205 cache  125362 ttft    581.7 ms flips 0
+turn  30 A@128K grow +795               prompt  127902 cache  127205 ttft    266.9 ms flips 0
+turn  31 A@128K grow +98                prompt  128033 cache  127902 ttft    100.1 ms flips 0
+turn  32 A@128K sweep +16               prompt  128124 cache  128033 ttft     81.2 ms flips 0
+turn  33 A@128K sweep +256              prompt  128349 cache  128124 ttft    136.9 ms flips 0
+turn  34 A@128K sweep +2048             prompt  129674 cache  128349 ttft    514.3 ms flips 0
+turn  35 A@128K sweep +8192             prompt  134530 cache  129674 ttft   1867.3 ms flips 0
+turn  36 A@128K sweep +30000            prompt  150726 cache  134530 ttft   7023.5 ms flips 0
+turn  37 A@200K grow +8192              prompt  155546 cache  150726 ttft   2458.5 ms flips 0
+turn  38 A@200K grow +8192              prompt  160672 cache  155546 ttft   2621.3 ms flips 0
+turn  39 A@200K grow +8192              prompt  165291 cache  160672 ttft   2148.6 ms flips 0
+turn  40 A@200K grow +8192              prompt  170001 cache  165291 ttft   2548.6 ms flips 0
+turn  41 A@200K grow +8192              prompt  175059 cache  170001 ttft   2695.2 ms flips 0
+turn  42 A@200K grow +8192              prompt  179629 cache  175059 ttft   2492.7 ms flips 0
+turn  43 A@200K grow +8192              prompt  184099 cache  179629 ttft   2521.5 ms flips 0
+turn  44 A@200K grow +8192              prompt  189069 cache  184099 ttft   2891.8 ms flips 0
+turn  45 A@200K grow +8192              prompt  193697 cache  189069 ttft   2651.3 ms flips 0
+turn  46 A@200K grow +6303              prompt  197351 cache  193697 ttft   2144.2 ms flips 0
+turn  47 A@200K grow +2649              prompt  199126 cache  197351 ttft    966.3 ms flips 0
+turn  48 A@200K grow +874               prompt  199796 cache  199126 ttft    410.2 ms flips 0
+turn  49 A@200K grow +204               prompt  199982 cache  199796 ttft    158.8 ms flips 0
+turn  50 A@200K grow +18                prompt  200076 cache  199982 ttft     98.8 ms flips 0
+turn  51 A@200K sweep +16               prompt  200172 cache  200076 ttft    101.4 ms flips 0
+turn  52 A@200K sweep +256              prompt  200406 cache  200172 ttft    193.7 ms flips 0
+turn  53 A@200K sweep +2048             prompt  201626 cache  200406 ttft    772.2 ms flips 0
+turn  54 A@200K sweep +8192             prompt  206893 cache  201626 ttft   3367.3 ms flips 0
+turn  55 A@200K sweep +30000            prompt  223562 cache  206893 ttft  10262.3 ms flips 0
+turn  56 A@241K grow +8192              prompt  228716 cache  223562 ttft   3506.8 ms flips 0
+turn  57 A@241K grow +8192              prompt  233839 cache  228716 ttft   3576.7 ms flips 0
+turn  58 A@241K grow +7661              prompt  238400 cache  233839 ttft   3126.6 ms flips 0
+turn  59 A@241K grow +3100              prompt  240136 cache  238400 ttft   1058.0 ms flips 0
+turn  60 A@241K grow +1364              prompt  241174 cache  240136 ttft    720.2 ms flips 0
+turn  61 A@241K grow +326               prompt  241437 cache  241174 ttft    243.8 ms flips 0
+turn  62 A@241K grow +63                prompt  241552 cache  241437 ttft    113.4 ms flips 0
+turn  63 A@241K sweep +16               prompt  241650 cache  241552 ttft    107.9 ms flips 0
+turn  64 A@241K sweep +256              prompt  241899 cache  241650 ttft    215.8 ms flips 0
+turn  65 A@241K sweep +2048             prompt  243246 cache  241899 ttft   1079.4 ms flips 0
+turn  66 A@241K sweep +8192             prompt  248632 cache  243246 ttft   3864.9 ms flips 0
+turn  67 A@241K sweep +12868            prompt  256389 cache  248632 ttft   5337.5 ms flips 0
+turn  68 calibrate                      prompt   10534 cache    8192 ttft   1378.8 ms flips 1
+turn  69 B@64K grow +8192               prompt   15517 cache   10534 ttft   1016.6 ms flips 0
+turn  70 B@64K grow +8192               prompt   20442 cache   15517 ttft   1016.1 ms flips 0
+turn  71 B@64K grow +8192               prompt   25615 cache   20442 ttft   1073.1 ms flips 0
+turn  72 B@64K grow +8192               prompt   30894 cache   25615 ttft   1100.5 ms flips 0
+turn  73 B@64K grow +8192               prompt   35594 cache   30894 ttft   1009.5 ms flips 0
+turn  74 B@64K grow +8192               prompt   40886 cache   35594 ttft   1132.1 ms flips 0
+turn  75 B@64K grow +8192               prompt   45695 cache   40886 ttft   1067.6 ms flips 0
+turn  76 B@64K grow +8192               prompt   50314 cache   45695 ttft   1013.7 ms flips 0
+turn  77 B@64K grow +8192               prompt   55445 cache   50314 ttft   1098.3 ms flips 0
+turn  78 B@64K grow +8192               prompt   60052 cache   55445 ttft    982.4 ms flips 0
+turn  79 B@64K grow +3948               prompt   62328 cache   60052 ttft    527.9 ms flips 0
+turn  80 B@64K grow +1672               prompt   63591 cache   62328 ttft    290.0 ms flips 0
+turn  81 B@64K grow +409                prompt   63901 cache   63591 ttft    121.1 ms flips 0
+turn  82 B@64K grow +99                 prompt   64040 cache   63901 ttft     88.4 ms flips 0
+turn  83 B decode512@64K                prompt   64040 cache   64039 ttft     47.3 ms flips 0
+turn  84 B@128K grow +8192              prompt   69987 cache   64170 ttft   1231.0 ms flips 0
+turn  85 B@128K grow +8192              prompt   75106 cache   69987 ttft   1094.0 ms flips 0
+turn  86 B@128K grow +8192              prompt   79648 cache   75106 ttft    992.5 ms flips 0
+turn  87 B@128K grow +8192              prompt   84397 cache   79648 ttft   1047.0 ms flips 0
+turn  88 B@128K grow +8192              prompt   88879 cache   84397 ttft    997.5 ms flips 0
+turn  89 B@128K grow +8192              prompt   93754 cache   88879 ttft   1076.7 ms flips 0
+turn  90 B@128K grow +8192              prompt   98406 cache   93754 ttft   1032.5 ms flips 0
+turn  91 B@128K grow +8192              prompt  102946 cache   98406 ttft   1009.9 ms flips 0
+turn  92 B@128K grow +8192              prompt  107562 cache  102946 ttft   1058.3 ms flips 1
+turn  93 B@128K grow +8192              prompt  112254 cache  107562 ttft   1162.9 ms flips 0
+turn  94 B@128K grow +8192              prompt  116964 cache  112254 ttft   1195.3 ms flips 0
+turn  95 B@128K grow +8192              prompt  121859 cache  116964 ttft   1391.9 ms flips 0
+turn  96 B@128K grow +6141              prompt  125382 cache  121859 ttft   1026.0 ms flips 0
+turn  97 B@128K grow +2618              prompt  127234 cache  125382 ttft    637.7 ms flips 0
+turn  98 B@128K grow +766               prompt  127681 cache  127234 ttft    201.9 ms flips 0
+turn  99 B@128K grow +319               prompt  127931 cache  127681 ttft    126.7 ms flips 0
+turn 100 B@128K grow +69                prompt  128053 cache  127931 ttft     90.1 ms flips 0
+turn 101 B decode512@128K               prompt  128054 cache  128053 ttft     28.8 ms flips 0
+turn 102 B@200K grow +8192              prompt  134300 cache  128371 ttft   2494.2 ms flips 0
+turn 103 B@200K grow +8192              prompt  138924 cache  134300 ttft   1777.8 ms flips 0
+turn 104 B@200K grow +8192              prompt  143969 cache  138924 ttft   2249.7 ms flips 0
+turn 105 B@200K grow +8192              prompt  148693 cache  143969 ttft   1778.6 ms flips 0
+turn 106 B@200K grow +8192              prompt  153743 cache  148693 ttft   2365.8 ms flips 0
+turn 107 B@200K grow +8192              prompt  158973 cache  153743 ttft   2570.4 ms flips 0
+turn 108 B@200K grow +8192              prompt  164127 cache  158973 ttft   2550.0 ms flips 0
+turn 109 B@200K grow +8192              prompt  168794 cache  164127 ttft   2090.7 ms flips 0
+turn 110 B@200K grow +8192              prompt  173313 cache  168794 ttft   2070.3 ms flips 0
+turn 111 B@200K grow +8192              prompt  177966 cache  173313 ttft   2253.2 ms flips 0
+turn 112 B@200K grow +8192              prompt  183193 cache  177966 ttft   2918.5 ms flips 0
+turn 113 B@200K grow +8192              prompt  187769 cache  183193 ttft   2404.6 ms flips 0
+turn 114 B@200K grow +8192              prompt  192594 cache  187769 ttft   2775.4 ms flips 0
+turn 115 B@200K grow +7406              prompt  197397 cache  192594 ttft   2924.3 ms flips 0
+turn 116 B@200K grow +2603              prompt  198996 cache  197397 ttft    989.6 ms flips 0
+turn 117 B@200K grow +1004              prompt  199683 cache  198996 ttft    415.3 ms flips 0
+turn 118 B@200K grow +317               prompt  199989 cache  199683 ttft    223.8 ms flips 0
+turn 119 B@200K grow +11                prompt  200090 cache  199989 ttft    100.8 ms flips 0
+turn 120 B decode512@200K               prompt  200091 cache  200090 ttft     36.6 ms flips 0
+turn 121 B@245K grow +8192              prompt  205719 cache  200360 ttft   3459.6 ms flips 0
+turn 122 B@245K grow +8192              prompt  210489 cache  205719 ttft   2861.8 ms flips 0
+turn 123 B@245K grow +8192              prompt  215188 cache  210489 ttft   2986.1 ms flips 0
+turn 124 B@245K grow +8192              prompt  220470 cache  215188 ttft   3307.8 ms flips 0
+turn 125 B@245K grow +8192              prompt  225233 cache  220470 ttft   2755.4 ms flips 0
+turn 126 B@245K grow +8192              prompt  230057 cache  225233 ttft   2758.2 ms flips 0
+turn 127 B@245K grow +8192              prompt  234675 cache  230057 ttft   2756.1 ms flips 0
+turn 128 B@245K grow +8192              prompt  239298 cache  234675 ttft   2850.6 ms flips 0
+turn 129 B@245K grow +5702              prompt  243092 cache  239298 ttft   2779.9 ms flips 0
+turn 130 B@245K grow +1908              prompt  244401 cache  243092 ttft    894.0 ms flips 0
+turn 131 B@245K grow +599               prompt  244773 cache  244401 ttft    298.4 ms flips 0
+turn 132 B@245K grow +227               prompt  244982 cache  244773 ttft    183.3 ms flips 0
+turn 133 B@245K grow +18                prompt  245077 cache  244982 ttft    103.7 ms flips 0
+turn 134 B decode512@245K               prompt  245078 cache  245077 ttft     42.2 ms flips 0
+turn 135 B decode4096@245K              prompt  245756 cache  245138 ttft    536.1 ms flips 0
+turn 136 calibrate                      prompt   10534 cache   10240 ttft    172.7 ms flips 1
+turn 137 C build grow +8192             prompt   15210 cache   10534 ttft    980.8 ms flips 0
+turn 138 C build grow +8192             prompt   19875 cache   15210 ttft    978.9 ms flips 0
+turn 139 C build grow +8192             prompt   24564 cache   19875 ttft    994.1 ms flips 0
+turn 140 C build grow +8192             prompt   29704 cache   24564 ttft   1077.8 ms flips 0
+turn 141 C build grow +8192             prompt   34387 cache   29704 ttft   1008.3 ms flips 0
+turn 142 C build grow +8192             prompt   39196 cache   34387 ttft   1032.9 ms flips 0
+turn 143 C build grow +8192             prompt   43757 cache   39196 ttft    988.7 ms flips 0
+turn 144 C build grow +8192             prompt   48539 cache   43757 ttft   1029.7 ms flips 0
+turn 145 C build grow +8192             prompt   53239 cache   48539 ttft   1010.1 ms flips 0
+turn 146 C build grow +8192             prompt   57950 cache   53239 ttft   1021.6 ms flips 0
+turn 147 C build grow +8192             prompt   62579 cache   57950 ttft   1013.4 ms flips 0
+turn 148 C build grow +8192             prompt   67378 cache   62579 ttft   1037.5 ms flips 0
+turn 149 C build grow +8192             prompt   72136 cache   67378 ttft   1038.7 ms flips 0
+turn 150 C build grow +8192             prompt   76905 cache   72136 ttft   1044.7 ms flips 0
+turn 151 C build grow +8192             prompt   82285 cache   76905 ttft   1151.7 ms flips 0
+turn 152 C build grow +8192             prompt   87313 cache   82285 ttft   1094.0 ms flips 0
+turn 153 C build grow +8192             prompt   92180 cache   87313 ttft   1077.8 ms flips 0
+turn 154 C build grow +8192             prompt   96731 cache   92180 ttft   1012.6 ms flips 0
+turn 155 C build grow +8192             prompt  101876 cache   96731 ttft   1130.1 ms flips 0
+turn 156 C build grow +8192             prompt  106605 cache  101876 ttft   1064.7 ms flips 1
+turn 157 C build grow +8192             prompt  112026 cache  106605 ttft   1280.8 ms flips 0
+turn 158 C build grow +8192             prompt  116732 cache  112026 ttft   1173.1 ms flips 0
+turn 159 C build grow +8192             prompt  121832 cache  116732 ttft   1454.0 ms flips 0
+turn 160 C build grow +8192             prompt  126307 cache  121832 ttft   1512.2 ms flips 0
+turn 161 C build grow +8192             prompt  130916 cache  126307 ttft   1718.1 ms flips 0
+turn 162 C build grow +8192             prompt  135872 cache  130916 ttft   1913.8 ms flips 0
+turn 163 C build grow +8192             prompt  141110 cache  135872 ttft   2141.4 ms flips 0
+turn 164 C build grow +8192             prompt  145743 cache  141110 ttft   2002.0 ms flips 0
+turn 165 C build grow +8192             prompt  150569 cache  145743 ttft   2240.9 ms flips 0
+turn 166 C build grow +8192             prompt  155901 cache  150569 ttft   2552.0 ms flips 0
+turn 167 C build grow +8192             prompt  160770 cache  155901 ttft   2420.6 ms flips 0
+turn 168 C build grow +8192             prompt  165430 cache  160770 ttft   2442.9 ms flips 0
+turn 169 C build grow +8192             prompt  170023 cache  165430 ttft   2489.5 ms flips 0
+turn 170 C build grow +8192             prompt  174512 cache  170023 ttft   2361.9 ms flips 0
+turn 171 C build grow +8192             prompt  179577 cache  174512 ttft   2473.2 ms flips 0
+turn 172 C build grow +8192             prompt  184879 cache  179577 ttft   2687.3 ms flips 0
+turn 173 C build grow +8192             prompt  189804 cache  184879 ttft   2591.9 ms flips 0
+turn 174 C build grow +8192             prompt  194423 cache  189804 ttft   2569.3 ms flips 0
+turn 175 C build grow +3577             prompt  196622 cache  194423 ttft   1279.0 ms flips 0
+turn 176 C build grow +1378             prompt  197602 cache  196622 ttft    660.1 ms flips 0
+turn 177 C build grow +398              prompt  197956 cache  197602 ttft    241.2 ms flips 0
+turn 178 C build grow +44               prompt  198067 cache  197956 ttft    106.9 ms flips 0
+turn 179 C e=1K original                prompt  198067 cache  198066 ttft     37.4 ms flips 0
+turn 180 C e=1K edited                  prompt  200026 cache  198243 ttft   1275.2 ms flips 0
+turn 181 C e=1K again                   prompt  201419 cache  198066 ttft   2380.1 ms flips 0
+turn 182 C e=10K original               prompt  203494 cache  201596 ttft    974.1 ms flips 0
+turn 183 C e=10K edited                 prompt  204987 cache  188975 ttft   9043.2 ms flips 0
+turn 184 C e=10K again                  prompt  206845 cache  203613 ttft   1754.6 ms flips 0
+turn 185 C e=50K original               prompt  207494 cache  206905 ttft    361.2 ms flips 0
+turn 186 C e=50K edited                 prompt  209277 cache  170022 ttft  20491.8 ms flips 0
+turn 187 C e=50K again                  prompt  209457 cache  207613 ttft   1003.5 ms flips 0
+turn 188 calibrate                      prompt   10534 cache   10533 ttft     46.8 ms flips 1
+turn 189 D build grow +8192             prompt   15579 cache   10534 ttft   1036.1 ms flips 0
+turn 190 D build grow +8192             prompt   20999 cache   15579 ttft   1095.2 ms flips 0
+turn 191 D build grow +8192             prompt   25699 cache   20999 ttft    989.3 ms flips 0
+turn 192 D build grow +8192             prompt   30619 cache   25699 ttft   1028.4 ms flips 0
+turn 193 D build grow +8192             prompt   35211 cache   30619 ttft    971.8 ms flips 0
+turn 194 D build grow +8192             prompt   40074 cache   35211 ttft   1030.3 ms flips 0
+turn 195 D build grow +8192             prompt   45366 cache   40074 ttft   1110.4 ms flips 0
+turn 196 D build grow +8192             prompt   50364 cache   45366 ttft   1069.4 ms flips 0
+turn 197 D build grow +8192             prompt   54957 cache   50364 ttft    988.2 ms flips 0
+turn 198 D build grow +8192             prompt   59835 cache   54957 ttft   1057.0 ms flips 0
+turn 199 D build grow +8192             prompt   64716 cache   59835 ttft   1058.9 ms flips 0
+turn 200 D build grow +8192             prompt   70142 cache   64716 ttft   1152.0 ms flips 0
+turn 201 D build grow +8192             prompt   74759 cache   70142 ttft   1020.0 ms flips 0
+turn 202 D build grow +8192             prompt   79431 cache   74759 ttft   1027.9 ms flips 0
+turn 203 D build grow +8192             prompt   84546 cache   79431 ttft   1105.5 ms flips 0
+turn 204 D build grow +8192             prompt   89194 cache   84546 ttft   1032.9 ms flips 0
+turn 205 D build grow +8192             prompt   94154 cache   89194 ttft   1087.6 ms flips 0
+turn 206 D build grow +8192             prompt   98635 cache   94154 ttft    995.3 ms flips 0
+turn 207 D build grow +8192             prompt  103291 cache   98635 ttft   1041.9 ms flips 0
+turn 208 D build grow +8192             prompt  107921 cache  103291 ttft   1073.3 ms flips 1
+turn 209 D build grow +8192             prompt  112756 cache  107921 ttft   1139.3 ms flips 0
+turn 210 D build grow +8192             prompt  117288 cache  112756 ttft   1147.2 ms flips 0
+turn 211 D build grow +8192             prompt  122359 cache  117288 ttft   1484.3 ms flips 0
+turn 212 D build grow +8192             prompt  127048 cache  122359 ttft   1500.9 ms flips 0
+turn 213 D build grow +8192             prompt  131890 cache  127048 ttft   1734.5 ms flips 0
+turn 214 D build grow +8192             prompt  136626 cache  131890 ttft   1773.2 ms flips 0
+turn 215 D build grow +8192             prompt  141413 cache  136626 ttft   1976.0 ms flips 0
+turn 216 D build grow +8192             prompt  146192 cache  141413 ttft   1941.8 ms flips 0
+turn 217 D build grow +8192             prompt  151449 cache  146192 ttft   2713.5 ms flips 0
+turn 218 D build grow +8192             prompt  156281 cache  151449 ttft   2153.8 ms flips 0
+turn 219 D build grow +8192             prompt  161513 cache  156281 ttft   2859.8 ms flips 0
+turn 220 D build grow +8192             prompt  166354 cache  161513 ttft   2490.5 ms flips 0
+turn 221 D build grow +8192             prompt  171222 cache  166354 ttft   2595.2 ms flips 0
+turn 222 D build grow +8192             prompt  176002 cache  171222 ttft   2327.6 ms flips 0
+turn 223 D build grow +8192             prompt  180589 cache  176002 ttft   2492.0 ms flips 0
+turn 224 D build grow +8192             prompt  185680 cache  180589 ttft   3064.3 ms flips 0
+turn 225 D build grow +8192             prompt  190531 cache  185680 ttft   2639.8 ms flips 0
+turn 226 D build grow +8192             prompt  195155 cache  190531 ttft   2587.2 ms flips 0
+turn 227 D build grow +8192             prompt  200266 cache  195155 ttft   3363.4 ms flips 0
+turn 228 D build grow +8192             prompt  205237 cache  200266 ttft   3008.9 ms flips 0
+turn 229 D build grow +8192             prompt  210189 cache  205237 ttft   2673.9 ms flips 0
+turn 230 D build grow +8192             prompt  215367 cache  210189 ttft   2979.9 ms flips 0
+turn 231 D build grow +6633             prompt  219352 cache  215367 ttft   2315.6 ms flips 0
+turn 232 D build grow +2648             prompt  220945 cache  219352 ttft   1035.6 ms flips 0
+turn 233 D build grow +1055             prompt  221705 cache  220945 ttft    551.1 ms flips 0
+turn 234 D build grow +295              prompt  221937 cache  221705 ttft    211.7 ms flips 0
+turn 235 D build grow +63               prompt  222051 cache  221937 ttft    115.0 ms flips 0
+turn 236 D compact                      prompt   13452 cache       0 ttft   2667.3 ms flips 1
+turn 237 D regrow +8192                 prompt   18198 cache   13452 ttft   1002.3 ms flips 0
+turn 238 D regrow +8192                 prompt   22976 cache   18198 ttft   1011.9 ms flips 0
+turn 239 D regrow +8192                 prompt   27578 cache   22976 ttft    976.9 ms flips 0
+turn 240 D regrow +8192                 prompt   32042 cache   27578 ttft    965.8 ms flips 0
+turn 241 D regrow +8192                 prompt   37102 cache   32042 ttft   1075.8 ms flips 0
+turn 242 D regrow +8192                 prompt   42058 cache   37102 ttft   1061.8 ms flips 0
+turn 243 D regrow +8192                 prompt   46835 cache   42058 ttft   1026.5 ms flips 0
+turn 244 D regrow +8192                 prompt   51703 cache   46835 ttft   1052.8 ms flips 0
+turn 245 D regrow +8192                 prompt   56404 cache   51703 ttft   1024.5 ms flips 0
+turn 246 D regrow +8192                 prompt   60870 cache   56404 ttft    973.8 ms flips 0
+turn 247 D regrow +8192                 prompt   65982 cache   60870 ttft   1092.7 ms flips 0
+turn 248 D regrow +8192                 prompt   70581 cache   65982 ttft   1004.8 ms flips 0
+turn 249 D regrow +8192                 prompt   75295 cache   70581 ttft   1038.5 ms flips 0
+turn 250 D regrow +8192                 prompt   79929 cache   75295 ttft   1023.1 ms flips 0
+turn 251 D regrow +8192                 prompt   85293 cache   79929 ttft   1151.6 ms flips 0
+turn 252 D regrow +8192                 prompt   89919 cache   85293 ttft   1035.7 ms flips 0
+turn 253 D regrow +8192                 prompt   94722 cache   89919 ttft   1063.7 ms flips 0
+turn 254 D regrow +8192                 prompt   99400 cache   94722 ttft   1044.0 ms flips 0
+turn 255 D regrow +8192                 prompt  104158 cache   99400 ttft   1065.0 ms flips 0
+turn 256 D regrow +5842                 prompt  108011 cache  104158 ttft    869.7 ms flips 1
+turn 257 D regrow +1989                 prompt  109358 cache  108011 ttft    332.6 ms flips 0
+turn 258 D regrow +642                  prompt  109809 cache  109358 ttft    165.7 ms flips 0
+turn 259 D regrow +191                  prompt  110002 cache  109809 ttft     96.4 ms flips 0
+DC2 agent replay, seed 1
+
+A: append-only growth, TTFT = a(D) + b(D) * n per depth band (n = prompt_n)
+  @ 64K: 19 rows, n     96- 17638, a =     43.7 ms, b = 0.2048 ms/tok
+  @128K: 16 rows, n     91- 16196, a =   -361.9 ms, b = 0.4057 ms/tok
+  @200K: 19 rows, n     94- 16669, a =   -121.6 ms, b = 0.6016 ms/tok
+  @241K: 12 rows, n     98-  7757, a =     34.4 ms, b = 0.6866 ms/tok
+B: decode probes
+  B decode512@64K      prompt       1 cache   64039  230.5 tok/s, rounds median 7.38 ms (7.01-36.60), draft acc 57.4%
+  B decode512@128K     prompt       1 cache  128053  287.9 tok/s, rounds median 8.58 ms (7.62-14.16), draft acc 77.9%
+  B decode512@200K     prompt       1 cache  200090  257.9 tok/s, rounds median 8.55 ms (7.64-14.24), draft acc 69.5%
+  B decode512@245K     prompt       1 cache  245077  303.9 tok/s, rounds median 9.53 ms (7.99-10.99), draft acc 67.8%
+  B decode4096@245K    prompt     618 cache  245138  297.8 tok/s, rounds median 9.39 ms (7.73-10.70), draft acc 65.6%
+C: edit -> original pairs (DC9 re-reads)
+  C e=1K original      prompt_n       1 cache_n  198066 resume checkpoint ckpts 0 ckpt_ms 0.0
+  C e=1K edited        prompt_n    1783 cache_n  198243 resume live       ckpts 1 ckpt_ms 4.9
+  C e=1K again         prompt_n    3353 cache_n  198066 resume checkpoint ckpts 3 ckpt_ms 20.9
+  C e=10K original     prompt_n    1898 cache_n  201596 resume live       ckpts 1 ckpt_ms 7.8
+  C e=10K edited       prompt_n   16012 cache_n  188975 resume parked     ckpts 9 ckpt_ms 47.2
+  C e=10K again        prompt_n    3232 cache_n  203613 resume parked     ckpts 3 ckpt_ms 20.8
+  C e=50K original     prompt_n     589 cache_n  206905 resume live       ckpts 1 ckpt_ms 7.8
+  C e=50K edited       prompt_n   39255 cache_n  170022 resume parked     ckpts 21 ckpt_ms 105.8
+  C e=50K again        prompt_n    1844 cache_n  207613 resume parked     ckpts 2 ckpt_ms 13.0
+D: compaction + regrow past 104,448 (DC8 flips)
+  D compact            prompt_n   13452 cache_n       0 resume reset      flips 1 flip_ms 0.3 pre_ms {'resume': 24.927913999999998, 'shortlist': 0.081871, 'suffix': 0.011221}
+  D regrow +8192       prompt_n    4746 cache_n   13452 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.009819999999999999, 'shortlist': 0.09810100000000001, 'suffix': 0.014450999999999999}
+  D regrow +8192       prompt_n    4778 cache_n   18198 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.01233, 'shortlist': 0.107841, 'suffix': 0.01781}
+  D regrow +8192       prompt_n    4602 cache_n   22976 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.01395, 'shortlist': 0.118412, 'suffix': 0.021011}
+  D regrow +8192       prompt_n    4464 cache_n   27578 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.016569999999999998, 'shortlist': 0.12845099999999998, 'suffix': 0.02478}
+  D regrow +8192       prompt_n    5060 cache_n   32042 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.018439999999999998, 'shortlist': 0.14509200000000003, 'suffix': 0.02807}
+  D regrow +8192       prompt_n    4956 cache_n   37102 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.021330000000000002, 'shortlist': 0.154592, 'suffix': 0.03188}
+  D regrow +8192       prompt_n    4777 cache_n   42058 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.023631000000000003, 'shortlist': 0.165071, 'suffix': 0.034721}
+  D regrow +8192       prompt_n    4868 cache_n   46835 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.026109999999999998, 'shortlist': 0.176322, 'suffix': 0.03841}
+  D regrow +8192       prompt_n    4701 cache_n   51703 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.031571, 'shortlist': 0.18429199999999998, 'suffix': 0.041781}
+  D regrow +8192       prompt_n    4466 cache_n   56404 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.0309, 'shortlist': 0.195612, 'suffix': 0.04502}
+  D regrow +8192       prompt_n    5112 cache_n   60870 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.03247, 'shortlist': 0.206762, 'suffix': 0.048751}
+  D regrow +8192       prompt_n    4599 cache_n   65982 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.03608, 'shortlist': 0.222422, 'suffix': 0.052511}
+  D regrow +8192       prompt_n    4714 cache_n   70581 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.03698, 'shortlist': 0.22675199999999998, 'suffix': 0.05593}
+  D regrow +8192       prompt_n    4634 cache_n   75295 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.040170000000000004, 'shortlist': 0.237603, 'suffix': 0.058281}
+  D regrow +8192       prompt_n    5364 cache_n   79929 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.042089999999999995, 'shortlist': 0.25101300000000004, 'suffix': 0.06252100000000001}
+  D regrow +8192       prompt_n    4626 cache_n   85293 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.05181, 'shortlist': 0.261283, 'suffix': 0.06595000000000001}
+  D regrow +8192       prompt_n    4803 cache_n   89919 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.04668, 'shortlist': 0.27097299999999996, 'suffix': 0.06974000000000001}
+  D regrow +8192       prompt_n    4678 cache_n   94722 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.049871, 'shortlist': 0.280373, 'suffix': 0.072941}
+  D regrow +8192       prompt_n    4758 cache_n   99400 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.0515, 'shortlist': 0.29157299999999997, 'suffix': 0.076351}
+  D regrow +5842       prompt_n    3853 cache_n  104158 resume live       flips 1 flip_ms 0.3 pre_ms {'resume': 0.055131, 'shortlist': 0.301013, 'suffix': 0.079521}
+  D regrow +1989       prompt_n    1347 cache_n  108011 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.057181, 'shortlist': 0.303183, 'suffix': 0.080171}
+  D regrow +642        prompt_n     451 cache_n  109358 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.05733, 'shortlist': 0.310013, 'suffix': 0.079651}
+  D regrow +191        prompt_n     193 cache_n  109809 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.056140999999999996, 'shortlist': 0.285813, 'suffix': 0.079891}

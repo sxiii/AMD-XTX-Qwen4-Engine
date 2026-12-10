@@ -1,0 +1,7 @@
+DC1 hardware | 2026-12-10T20:18:38Z | card /sys/class/drm/card1/device
+PCIe link speed: 16.0 GT/s PCIe
+PCIe link width: 16
+GTT total: 33657626624 bytes
+GTT used before: 668733440 bytes
+VRAM used before: 544817152 bytes (519 MiB)
+perf level before: high

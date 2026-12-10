@@ -1,0 +1,10 @@
+warm-up: 8.22 s
+long seed 1: 19505 + 0 cached prompt tokens, 512 tokens at 305.1 tok/s (length), drafts 294/379, wall 5.41 s
+long seed 2: 19505 + 0 cached prompt tokens, 512 tokens at 327.6 tok/s (length), drafts 311/362, wall 5.31 s
+long seed 3: 19505 + 0 cached prompt tokens, 512 tokens at 313.5 tok/s (length), drafts 302/383, wall 5.39 s
+
+decode tok/s, min / p10 / median / p90 / max over 3 seeds; round ms p10 / median / p90:
+  long               305.1 / 306.8 / 313.5 / 324.8 / 327.6   rounds 7.08 / 7.90 / 8.06 ms
+  long               prefill tok/s 5194.0 / 5196.9 / 5208.5 / 5228.3 / 5233.2   TTFT ms 3735.6 / 3739.1 / 3753.3 / 3761.7 / 3763.7   cached 0.0
+                     host µs per round: ple 12.7 · params 0.4 · write 2.3 · sync 0.2 · draft_submit 9.3 · draft_wait 743.7 · draft_host 0.6 · trunk_submit 8.2 · trunk_wait 6957.5 · trunk_host 0.5 · readback 10.0 · compare 0.5 · commit 0.3 · stream 3.0 · ckpt 0.0 · stamps 0.0 · other 0.6 · round 7749.7
+wrote bench/results/DC-20261210-215633/drift-start.jsonl

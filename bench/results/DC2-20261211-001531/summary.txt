@@ -1,0 +1,48 @@
+DC2 agent replay, seed 1
+
+A: append-only growth, TTFT = a(D) + b(D) * n per depth band (n = prompt_n)
+  @ 64K: 19 rows, n     96- 17638, a =     43.7 ms, b = 0.2048 ms/tok
+  @128K: 16 rows, n     91- 16196, a =   -361.9 ms, b = 0.4057 ms/tok
+  @200K: 19 rows, n     94- 16669, a =   -121.6 ms, b = 0.6016 ms/tok
+  @241K: 12 rows, n     98-  7757, a =     34.4 ms, b = 0.6866 ms/tok
+B: decode probes
+  B decode512@64K      prompt       1 cache   64039  230.5 tok/s, rounds median 7.38 ms (7.01-36.60), draft acc 57.4%
+  B decode512@128K     prompt       1 cache  128053  287.9 tok/s, rounds median 8.58 ms (7.62-14.16), draft acc 77.9%
+  B decode512@200K     prompt       1 cache  200090  257.9 tok/s, rounds median 8.55 ms (7.64-14.24), draft acc 69.5%
+  B decode512@245K     prompt       1 cache  245077  303.9 tok/s, rounds median 9.53 ms (7.99-10.99), draft acc 67.8%
+  B decode4096@245K    prompt     618 cache  245138  297.8 tok/s, rounds median 9.39 ms (7.73-10.70), draft acc 65.6%
+C: edit -> original pairs (DC9 re-reads)
+  C e=1K original      prompt_n       1 cache_n  198066 resume checkpoint ckpts 0 ckpt_ms 0.0
+  C e=1K edited        prompt_n    1783 cache_n  198243 resume live       ckpts 1 ckpt_ms 4.9
+  C e=1K again         prompt_n    3353 cache_n  198066 resume checkpoint ckpts 3 ckpt_ms 20.9
+  C e=10K original     prompt_n    1898 cache_n  201596 resume live       ckpts 1 ckpt_ms 7.8
+  C e=10K edited       prompt_n   16012 cache_n  188975 resume parked     ckpts 9 ckpt_ms 47.2
+  C e=10K again        prompt_n    3232 cache_n  203613 resume parked     ckpts 3 ckpt_ms 20.8
+  C e=50K original     prompt_n     589 cache_n  206905 resume live       ckpts 1 ckpt_ms 7.8
+  C e=50K edited       prompt_n   39255 cache_n  170022 resume parked     ckpts 21 ckpt_ms 105.8
+  C e=50K again        prompt_n    1844 cache_n  207613 resume parked     ckpts 2 ckpt_ms 13.0
+D: compaction + regrow past 104,448 (DC8 flips)
+  D compact            prompt_n   13452 cache_n       0 resume reset      flips 1 flip_ms 0.3 pre_ms {'resume': 24.927913999999998, 'shortlist': 0.081871, 'suffix': 0.011221}
+  D regrow +8192       prompt_n    4746 cache_n   13452 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.009819999999999999, 'shortlist': 0.09810100000000001, 'suffix': 0.014450999999999999}
+  D regrow +8192       prompt_n    4778 cache_n   18198 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.01233, 'shortlist': 0.107841, 'suffix': 0.01781}
+  D regrow +8192       prompt_n    4602 cache_n   22976 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.01395, 'shortlist': 0.118412, 'suffix': 0.021011}
+  D regrow +8192       prompt_n    4464 cache_n   27578 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.016569999999999998, 'shortlist': 0.12845099999999998, 'suffix': 0.02478}
+  D regrow +8192       prompt_n    5060 cache_n   32042 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.018439999999999998, 'shortlist': 0.14509200000000003, 'suffix': 0.02807}
+  D regrow +8192       prompt_n    4956 cache_n   37102 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.021330000000000002, 'shortlist': 0.154592, 'suffix': 0.03188}
+  D regrow +8192       prompt_n    4777 cache_n   42058 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.023631000000000003, 'shortlist': 0.165071, 'suffix': 0.034721}
+  D regrow +8192       prompt_n    4868 cache_n   46835 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.026109999999999998, 'shortlist': 0.176322, 'suffix': 0.03841}
+  D regrow +8192       prompt_n    4701 cache_n   51703 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.031571, 'shortlist': 0.18429199999999998, 'suffix': 0.041781}
+  D regrow +8192       prompt_n    4466 cache_n   56404 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.0309, 'shortlist': 0.195612, 'suffix': 0.04502}
+  D regrow +8192       prompt_n    5112 cache_n   60870 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.03247, 'shortlist': 0.206762, 'suffix': 0.048751}
+  D regrow +8192       prompt_n    4599 cache_n   65982 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.03608, 'shortlist': 0.222422, 'suffix': 0.052511}
+  D regrow +8192       prompt_n    4714 cache_n   70581 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.03698, 'shortlist': 0.22675199999999998, 'suffix': 0.05593}
+  D regrow +8192       prompt_n    4634 cache_n   75295 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.040170000000000004, 'shortlist': 0.237603, 'suffix': 0.058281}
+  D regrow +8192       prompt_n    5364 cache_n   79929 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.042089999999999995, 'shortlist': 0.25101300000000004, 'suffix': 0.06252100000000001}
+  D regrow +8192       prompt_n    4626 cache_n   85293 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.05181, 'shortlist': 0.261283, 'suffix': 0.06595000000000001}
+  D regrow +8192       prompt_n    4803 cache_n   89919 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.04668, 'shortlist': 0.27097299999999996, 'suffix': 0.06974000000000001}
+  D regrow +8192       prompt_n    4678 cache_n   94722 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.049871, 'shortlist': 0.280373, 'suffix': 0.072941}
+  D regrow +8192       prompt_n    4758 cache_n   99400 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.0515, 'shortlist': 0.29157299999999997, 'suffix': 0.076351}
+  D regrow +5842       prompt_n    3853 cache_n  104158 resume live       flips 1 flip_ms 0.3 pre_ms {'resume': 0.055131, 'shortlist': 0.301013, 'suffix': 0.079521}
+  D regrow +1989       prompt_n    1347 cache_n  108011 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.057181, 'shortlist': 0.303183, 'suffix': 0.080171}
+  D regrow +642        prompt_n     451 cache_n  109358 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.05733, 'shortlist': 0.310013, 'suffix': 0.079651}
+  D regrow +191        prompt_n     193 cache_n  109809 resume live       flips 0 flip_ms 0.0 pre_ms {'resume': 0.056140999999999996, 'shortlist': 0.285813, 'suffix': 0.079891}

@@ -1,0 +1,19 @@
+   Compiling engine v0.1.0 (/home/sn/ai-models/MAD-Engine/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.72s
+     Running tests/prefill.rs (target/release/deps/prefill-4f43f2cd683364bc)
+
+running 1 test
+
+thread 'prefill_profile' (1254636) panicked at crates/engine/tests/prefill.rs:393:67:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test prefill_profile ... FAILED
+
+failures:
+
+failures:
+    prefill_profile
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p engine --test prefill`

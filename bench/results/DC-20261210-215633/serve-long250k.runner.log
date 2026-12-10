@@ -1,0 +1,9 @@
+warm-up: 0.32 s
+long250k seed 1: 249978 + 0 cached prompt tokens, 512 tokens at 271.9 tok/s (length), drafts 303/371, wall 92.89 s
+long250k seed 2: 249978 + 0 cached prompt tokens, 512 tokens at 281.5 tok/s (length), drafts 311/362, wall 92.96 s
+
+decode tok/s, min / p10 / median / p90 / max over 2 seeds; round ms p10 / median / p90:
+  long250k           271.9 / 272.8 / 276.7 / 280.5 / 281.5   rounds 8.25 / 9.12 / 9.56 ms
+  long250k           prefill tok/s 2744.5 / 2744.9 / 2746.5 / 2748.1 / 2748.5   TTFT ms 90959.3 / 90972.9 / 91027.1 / 91081.3 / 91094.8   cached 0.0
+                     host µs per round: ple 12.4 · params 0.4 · write 2.3 · sync 0.2 · draft_submit 8.5 · draft_wait 891.3 · draft_host 1.0 · trunk_submit 7.5 · trunk_wait 8090.7 · trunk_host 3.0 · readback 8.6 · compare 0.4 · commit 0.3 · stream 2.6 · ckpt 0.0 · stamps 0.0 · other 0.8 · round 9029.7
+wrote bench/results/DC-20261210-215633/serve-long250k.jsonl
