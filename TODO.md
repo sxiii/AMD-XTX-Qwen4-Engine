@@ -200,7 +200,7 @@ measurement decides.
   across the ~14.5-min run): decode 305–328 tok/s and rounds 7.07–8.05 ms at the start, 305–327 /
   7.09–8.06 at the end; prefill 5,157–5,208 → 5,103–5,128 tok/s (−1.1 %), TTFT 3,754–3,791 → 3,812–3,831
   ms — thermal / clock drift over the run is modest.
-- [ ] DC2 `host` → `card` **Agent-session replayer** `tools/agent-replay.py` (standard library, HTTP from
+- [x] DC2 `host` → `card` **Agent-session replayer** `tools/agent-replay.py` (standard library, HTTP from
   `soak.py`): Qwen Code's system prompt + 10 tools (`bench/workloads/qwen-toolcall.json`), scripted
   assistant turns, tool results cut from `long` / `long80k` / `long250k` with G2c's sizes (read_file median
   7K characters, 1–3 per turn), fixed seed, 8K → 250K; asserts `prompt_n` per turn, client-side TTFT beside
@@ -212,6 +212,26 @@ measurement decides.
   parked / unparked / swap ms, tier flips and their ms, `pre_ms` {resume, shortlist, suffix join}, slot
   promotions (delta of each cache's `attn_promote` `hand` counter) — the engine has most of it
   (`spec/stats.rs:31-37`), `server/src/worker.rs` `GenStats` drops it.
+  Card run on the desktop 2026-12-11, `bench/results/DC2-20261211-000443/` (RX 7900 XTX, seed 1, 259
+  turns; served 262144 / Q8_0 / spec 2 / margins 0.5,1 / prefill f16, PF_MAX_TOK=2048). All server timings
+  land: resume source cycles live → checkpoint → parked inside one session, ckpt_ms 0.0–105.8, tier flips
+  and `pre_ms` {resume, shortlist, suffix}; slot-promo deltas ride along in `replay.jsonl`. Block A
+  (append-only, `max_tokens 1`, per-band least-squares TTFT = a + b · n over the uncached n): @64K
+  a = 43.7 ms, b = 0.2048 ms/tok (≈ 4,880 tok/s marginal, matching DC1's first-chunk rate); @128K
+  a = −361.9, b = 0.4057 (≈ 2,465); @200K a = −121.6, b = 0.6016 (≈ 1,662); @241K a = 34.4, b = 0.6866
+  (≈ 1,456, matching DC1's ~1,340 at 246K). The 128K band straddles the shallow limit and its first flip
+  lands at prompt 107,711 (turn 24) — the negative intercept is that form switch inside the band; a
+  256,389-token prompt costs 5,337.5 ms. Block B decode probes (512 tokens): 230.5 tok/s at 64K (rounds
+  median 7.38 ms, p10–p90 7.01–36.60, draft acc 57.4 %) → 287.9 at 128K (8.58 ms, 7.62–14.16, 77.9 %) →
+  257.9 at 200K (8.55, 7.64–14.24, 69.5 %) → 303.9 at 245K (9.53, 7.99–10.99, 67.8 %); one 4,096-token
+  decode at 245K holds 297.8 tok/s (median 9.39 ms, acc 65.6 %). Block C (edit → original at ≈ 200K): a
+  1K edit reprocesses 1,783 tokens (TTFT 1,275.2 ms), a 10K edit 16,012 (9,043.2 ms, resume parked,
+  9 ckpts), a 50K edit 39,255 (20,491.8 ms, 21 ckpts, ckpt_ms 105.8); restoring the original re-reads
+  only 3,353 / 3,232 / 1,844 — the cache keeps the pre-edit state, so DC9's ≥ 4K-extra bar is met in the
+  10K / 50K cases. Block D: compaction at 222,051 → a 13,452-token prompt at cache 0, resume reset,
+  resume 24.9 ms, TTFT 2,667.3 ms; regrow re-crosses the shallow limit at prompt 108,011 (turn 256) with
+  one more flip at flip_ms 0.3 — under DC8's 20 ms bar, the only ≥ 20 ms tier event is the reset's resume;
+  across the regrow `pre_ms` resume grows 0.01 → 0.057 ms and shortlist 0.10 → 0.31 ms.
 - [ ] DC3 **Prefill reads cold K/V cells over PCIe once per query pair, never staged.** `pf_attn_pair` picks
   host or ring per cell (`kernels/pf_attn_pair.comp:43-49`), has no slot fields (`decode/prefill/pair.rs:25-39`),
   and prefill never runs `attn_promote`: a 64-query round reads ≈ 32 × 730 blocks against ≈ 4.9K unique, at
