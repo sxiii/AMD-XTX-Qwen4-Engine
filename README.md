@@ -6,7 +6,70 @@ Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first
 
 | Sample | Decode Tokens / s | Prefill Tokens |
 |---|---|---|
-| RFC 9110 prompt, first 80 KB cut-out | 297-330 tok/s | 3320 tok/s |
+| RFC 9110 prompt, first 80 KB cut-out | 297-397 tok/s | 3320+ tok/s |
+
+## More detailed results (update)
+## AMD Radeon RX 7900 XTX — Speculative Decoding Benchmark
+
+**Engine:** `amd-engine`  
+**GPU:** AMD Radeon RX 7900 XTX (24 GB VRAM)  
+**Speculative decoding:** Spec2  
+**Benchmark runner:** `bench-endpoint`  
+**Seeds:** 5 per workload  
+**Temperature:** 1.0  
+**Maximum output tokens:** 512  
+**Warm-up:** Disabled  
+**Prompt caching:** Disabled (0 cached tokens)
+
+### Summary
+
+| Metric | Qwen Toolcall | Qwen Patch | Qwen Memory |
+|:--|--:|--:|--:|
+| Prompt tokens | 10,534 | 12,549 | 8,405 |
+| Decode speed — min (tok/s) | 360.3 | 300.2 | 267.5 |
+| Decode speed — P10 (tok/s) | 360.6 | 307.2 | 269.9 |
+| **Decode speed — median (tok/s)** | **380.3** | **328.0** | **274.2** |
+| Decode speed — P90 (tok/s) | 394.2 | 374.3 | 280.9 |
+| Decode speed — max (tok/s) | 397.8 | 381.4 | 280.9 |
+| Prefill speed — median (tok/s) | 3,953.1 | 3,935.1 | 3,917.7 |
+| TTFT — median (ms) | 2,671.4 | 3,195.7 | 2,152.9 |
+| Round time — median (ms) | 8.09 | 7.92 | 7.77 |
+| Cached prompt tokens | 0 | 0 | 0 |
+
+### Per-seed Decode Performance
+
+| Workload | Seed 1 | Seed 2 | Seed 3 | Seed 4 | Seed 5 |
+|:--|--:|--:|--:|--:|--:|
+| Qwen Toolcall | 360.3 | 380.3 | 397.8 | 361.0 | 388.9 |
+| Qwen Patch | 381.4 | 328.0 | 317.6 | 363.5 | 300.2 |
+| Qwen Memory | 280.8 | 267.5 | 274.2 | 273.5 | 280.9 |
+
+### Speculative Decoding Acceptance
+
+| Workload | Accepted Draft Tokens | Proposed Draft Tokens | Acceptance Rate |
+|:--|--:|--:|--:|
+| Qwen Toolcall | 555 | 604 | **91.9%** |
+| Qwen Patch | 624 | 774 | **80.6%** |
+| Qwen Memory | 588 | 901 | **65.3%** |
+
+### Benchmark Commands
+
+<details>
+<summary>Qwen Toolcall</summary>
+
+```bash
+target/release/bench-endpoint \
+  --url http://127.0.0.1:18090 \
+  --model amd-engine \
+  --prompts qwen-toolcall \
+  --seeds 5 \
+  --n 512 \
+  --temp 1.0 \
+  --label local-v1-spec2-toolcall \
+  --out bench-local-test.jsonl \
+  --no-warmup
+```
+</details>
 
 ## Test platform
 
