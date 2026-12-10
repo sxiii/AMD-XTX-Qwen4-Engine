@@ -57,7 +57,7 @@ jq -n --rawfile doc rfc9110-18k.txt '{
   }],
   max_tokens: 1024,
   temperature: 0.7
-}' | curl -sS http://127.0.0.1:8080/v1/chat/completions \
+}' | curl -sS http://127.0.0.1:8090/v1/chat/completions \
   -H 'Content-Type: application/json' \
   --data-binary @- | jq '.usage, .timings'
 ```
