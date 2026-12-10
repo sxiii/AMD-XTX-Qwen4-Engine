@@ -130,15 +130,19 @@ class Replay:
             if rc:
                 prev["reasoning_content"] = rc
             prev["content"] = (prev.get("content") or "") + (msg["content"] or "") or None
-            if msg["tool_calls"]:
-                prev["tool_calls"] = (prev.get("tool_calls") or []) + msg["tool_calls"]
-            return
-        keep = {"role": "assistant", "content": msg["content"] or None}
-        if msg["reasoning_content"]:
-            keep["reasoning_content"] = msg["reasoning_content"]
-        if msg["tool_calls"]:
-            keep["tool_calls"] = msg["tool_calls"]
-        self.msgs.append(keep)
+        else:
+            prev = {"role": "assistant", "content": msg["content"] or None}
+            if msg["reasoning_content"]:
+                prev["reasoning_content"] = msg["reasoning_content"]
+            self.msgs.append(prev)
+        # Every tool call needs its result message; adding them also keeps the list from ending on
+        # an assistant message that carries tool calls, which the server refuses to continue.
+        for j, c in enumerate(msg["tool_calls"]):
+            text = self.texts["long250k"]
+            at = self.rng.randrange(0, max(1, len(text) - 2048))
+            prev.setdefault("tool_calls", []).append(c)
+            self.msgs.append({"role": "tool", "tool_call_id": c.get("id") or f"call_{self.turn}_{j}",
+                              "content": "Output:\n" + text[at:at + 2048]})
 
     def scripted_turn(self, label, size):
         """Assistant turn calling read_file 1-3 times; tool results cut from the sized source file."""
