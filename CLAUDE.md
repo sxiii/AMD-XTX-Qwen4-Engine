@@ -25,4 +25,4 @@ Maggus407/AMD-XTX-Qwen4-Engine, the fork source, merged in when upstream moves. 
 if `origin/master` moved (the README sometimes gets edited on GitHub), `git pull --rebase` before
 pushing. Under `bench/results/` only the small run metadata is tracked (server-args.txt,
 binaries.sha256, `*.runner.log`, `*.server.log`); the data files (`*.jsonl`) and the selection dumps
-(`sel-*.bin`, gitignored) stay local.
+(`sel-*.bin`) are gitignored and stay local.
