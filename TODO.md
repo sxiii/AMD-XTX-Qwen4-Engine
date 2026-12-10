@@ -3115,6 +3115,35 @@ Card work of N2, N3 (step 1), N4 and N5: one script and one ask.
   Card half stays open: the needle runs on the served format (server at 262144, single f16, 2,048
   chunks) and `bench-endpoint --prompts multilingual` five seeds beside copy / long / reason.
 
+## U — Console control center (user request 2026-12-10)
+
+A redrawn control-center screen for `amd-engine-server` in its own terminal: live decode speed and the
+session's cumulative tokens, the card's telemetry, and the boring load-time report kept behind a hotkey.
+One stable screen (alternate buffer, no spam), sci-fi styling, zero new crates beyond `libc` (already
+in the lock). GPU numbers come from amdgpu sysfs (`gpu_busy_percent`, `mem_info_vram_*`, the card's
+hwmon `power1_average` / `temp*_input` / `fan1_input` / `freq1_input`) — reads, no GPU workload.
+
+- [x] U1 `host` The HUD itself: a `hud` module in the server — the engine worker reports phase, live
+  token count and the last request's stats into a shared state; a redraw thread (~10 Hz) renders the
+  screen and reads hotkeys from stdin in raw mode (libc termios, `ISIG` kept so Ctrl-C still works;
+  alternate buffer, absolute cursor positioning, no scroll). Auto-on when the server runs in a terminal
+  (`--hud` / `--no-hud` override); the llama-swap route (piped output) keeps the old behaviour.
+  Hotkeys: `d` debug panel (the memory report, last-request stats, engine events — the "scroll" data),
+  `g` GPU history graphs (busy % and power, nvtop-style sparklines, on by default), `h` help, `q` hide /
+  show the HUD (the server keeps running), `x` graceful shutdown through a channel to main.
+  2026-12-10: built clean (clippy silent), `cargo test -p server` 19/19 green, and a pty run on a spare
+  port (18091, no request sent, no GPU touched) shows the frame — engine status, the server's own
+  settings line, cumulative tokens, request progress bar, the card panel (RX 7900 XTX, 75 W / 399 W,
+  21.6/24.0 GiB held by the running server, 32 °C edge / 46 °C junction, 27 MHz idle) and the 12 s
+  busy/power sparklines; `d`, `h`, `q` toggle their panels, `/health` answers 200 while the HUD lives,
+  `x` exits 0 with the alternate buffer left and termios restored (ICANON + ECHO back). The live tok/s
+  and the phase transitions ride the `on_tokens` hook and the load / finish / unload points of
+  `engine_worker::serve` — they need a real decode, see U2.
+- [ ] U2 `card` The HUD next to a real decode: the live tok/s (B7's number, EMA over a 1.2 s window of
+  the cumulative counter) and the graphs under load; the HUD must not perturb the benchmark (the bench
+  runs pipe, so the HUD is off in them anyway). Verify on the next served restart: `d` shows the load
+  memory report and the last request's draft acceptance; `x` shuts the served server down cleanly.
+
 ## R — Recurrent state (guide p. 10, P1–P2)
 
 Stage A is built: the window leaves the GDN state untouched, columns run in registers, one state read +

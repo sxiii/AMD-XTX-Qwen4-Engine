@@ -5,6 +5,7 @@
 //! After a GPU error the thread unloads and refuses every later request: a lost device usually means
 //! an amdgpu reset, and the workload must not be repeated blindly from a desktop session.
 
+use crate::hud;
 use crate::tower::{self, Tower, VisionOptions};
 use crate::worker::{Failure, GenStats, Job};
 use engine::decode::Decoder;
@@ -35,6 +36,9 @@ pub struct Options {
     pub round_log: Option<std::path::PathBuf>,
     /// Image input (TODO V7): the mmproj file; `None` = text only, nothing of vision is built.
     pub vision: Option<VisionOptions>,
+    /// The control center's shared state (TODO U1); `None` = no HUD. The worker reports its phase,
+    /// the tokens it produces and the last request into it.
+    pub hud: Option<Arc<std::sync::Mutex<crate::hud::HudState>>>,
 }
 
 impl Options {
@@ -51,6 +55,7 @@ impl Options {
             reserve: 1 << 30,
             round_log: None,
             vision: None,
+            hud: None,
         }
     }
 }
@@ -114,6 +119,13 @@ pub fn run(
         loaded.store(false, Ordering::Relaxed);
         if let Err(e) = r {
             eprintln!("engine: {e:?}");
+            hud::update(&opt.hud, |s| {
+                s.phase = hud::Phase::Error;
+                s.error = Some(match &e {
+                    Failure::Internal(m) | Failure::Unavailable(m) => m.clone(),
+                });
+                s.requests_failed += 1;
+            });
             if let Failure::Internal(m) = &e {
                 broken = Some(m.clone());
             }
@@ -136,6 +148,11 @@ fn serve(
     loaded: &AtomicBool,
 ) -> Result<(), Failure> {
     let t_load = Instant::now();
+    hud::update(&opt.hud, |s| {
+        s.phase = hud::Phase::Loading;
+        s.error = None;
+        s.model_loaded = false;
+    });
     let g = Gpu::new().map_err(failure)?;
     let (dw, _) = engine::weights::load(&g, &w.model, opt.reserve).map_err(failure)?;
     let mut dec = match Decoder::with_vision(
@@ -188,22 +205,39 @@ fn serve(
     if result.is_ok() {
         loaded.store(true, Ordering::Relaxed);
         eprintln!("engine: model loaded in {load_s:.2} s");
-        // TODO B9: what the load allocated, per buffer class and heap, against the heap budgets
-        for l in dec.memory_report(&dw).lines() {
+        // TODO B9: what the load allocated, per buffer class and heap, against the heap budgets —
+        // and into the HUD's debug panel (TODO U1)
+        let report = dec.memory_report(&dw).lines();
+        for l in &report {
             eprintln!("engine: {l}");
         }
+        hud::update(&opt.hud, |s| {
+            s.phase = hud::Phase::Idle;
+            s.model_loaded = true;
+            s.memory_report = Some(report.join("\n"));
+            hud::event(s, format!("model loaded in {load_s:.2} s"));
+        });
         let w = w.clone();
+        let hud_pin = opt.hud.clone();
         pin = Some(std::thread::spawn(move || {
             let t = Instant::now();
             let r = w.model.lock(&w.ple_table.t);
             match &r {
-                Ok(()) => eprintln!(
-                    "engine: n-gram table locked in RAM after {:.1} s",
-                    t.elapsed().as_secs_f64()
-                ),
-                Err(e) => eprintln!(
-                    "engine: n-gram table not locked ({e}); raise LimitMEMLOCK for this service"
-                ),
+                Ok(()) => {
+                    let secs = t.elapsed().as_secs_f64();
+                    eprintln!("engine: n-gram table locked in RAM after {secs:.1} s");
+                    hud::update(&hud_pin, |s| {
+                        hud::event(s, format!("n-gram table locked in RAM after {secs:.1} s"))
+                    });
+                }
+                Err(e) => {
+                    eprintln!(
+                        "engine: n-gram table not locked ({e}); raise LimitMEMLOCK for this service"
+                    );
+                    hud::update(&hud_pin, |s| {
+                        hud::event(s, format!("n-gram table not locked ({e})"))
+                    });
+                }
             }
             r.is_ok()
         }));
@@ -237,7 +271,22 @@ fn serve(
                 .map_or(0, |d| d.subsec_nanos() ^ d.as_secs() as u32)
         });
         let mut rng = Mt19937::new(seed);
-        let mut on_tokens = |t: &[u32]| sink.tokens(t);
+        hud::update(&opt.hud, |s| {
+            s.phase = hud::Phase::Prefill;
+            s.error = None;
+            s.req_max = req.max_tokens as u64;
+            s.req_tokens = 0;
+            s.prompt_total += req.prompt.len() as u64;
+        });
+        let hud_req = opt.hud.clone();
+        let mut on_tokens = |t: &[u32]| {
+            hud::update(&hud_req, |s| {
+                s.phase = hud::Phase::Decode;
+                s.req_tokens += t.len() as u64;
+                s.predicted_total += t.len() as u64;
+            });
+            sink.tokens(t)
+        };
         // A cold request takes over the decoder. Older parked conversations
         // still own their host buffers and can be resumed by later requests.
         let mut cold = Session::default();
@@ -314,7 +363,7 @@ fn serve(
                 if let Some(f) = round_log.as_mut() {
                     write_rounds(f, &req.prompt, seed, &g);
                 }
-                sink.finish(Ok(GenStats {
+                let stats = GenStats {
                     prompt_n: req.prompt.len() - s.reused,
                     cache_n: s.reused,
                     prompt_s: s.prompt_s,
@@ -332,7 +381,15 @@ fn serve(
                     image_n: req.images.len(),
                     image_encoded,
                     image_s,
-                }));
+                };
+                sink.finish(Ok(stats.clone()));
+                hud::update(&opt.hud, |s| {
+                    s.phase = hud::Phase::Idle;
+                    s.req_max = 0;
+                    s.req_tokens = 0;
+                    s.requests_done += 1;
+                    s.last_request = Some(stats);
+                });
                 load_s = 0.0;
             }
             Err(e) => {
@@ -352,5 +409,12 @@ fn serve(
     if pin.is_some_and(|h| h.join().unwrap_or(false)) {
         let _ = w.model.unlock(&w.ple_table.t);
     }
+    // the card is free again; a failure of the last job is reported by `run` over this
+    hud::update(&opt.hud, |s| {
+        s.phase = hud::Phase::Idle;
+        s.model_loaded = false;
+        s.req_max = 0;
+        s.req_tokens = 0;
+    });
     result
 }

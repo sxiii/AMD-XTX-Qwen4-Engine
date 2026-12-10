@@ -2,8 +2,11 @@
 //!
 //!   amd-engine-server [--host 127.0.0.1] [--port 8090] [--ctx 131072 (65536 | 262144)] [--kv q8|f16] [--spec 2]
 //!       [--margins 0.5,1[,m3] | --no-margins] [--shortlist 40960] [--idle-unload SECONDS]
-//!       [--round-log FILE] [--suffix auto|K | --no-suffix] [--prefill f16|dense|split]
+//!       [--round-log FILE] [--suffix auto|K | --no-suffix] [--prefill f16|dense|split] [--hud | --no-hud]
 //!       [--mmproj FILE [--image-min-tokens 1024] [--image-max-tokens 1024] [--vision-reserve 256]]
+//!
+//! `--hud` / `--no-hud` (TODO U1): the control-center screen of the server's own terminal. It runs
+//! by default when both stdin and stdout are a terminal; a piped route (llama-swap) never sees it.
 //!
 //! `--margins` takes three numbers with `--spec 3` (TODO S2). `--suffix K` (TODO C3): a round whose last
 //! K ≥ 3 tokens occurred earlier in the sequence verifies the tokens that followed instead of MTP drafts;
@@ -159,6 +162,30 @@ fn main() {
         parsed("--host", "127.0.0.1"),
         parsed("--port", "8090")
     );
+    // The control center (TODO U1): a redrawn screen when the server runs in a terminal; the
+    // llama-swap route pipes its output and never sees it. `--hud` / `--no-hud` override the check.
+    let hud_on = if a.iter().any(|x| x == "--no-hud") {
+        false
+    } else if a.iter().any(|x| x == "--hud") {
+        true
+    } else {
+        unsafe { libc::isatty(0) == 1 && libc::isatty(1) == 1 }
+    };
+    let hud_state = hud_on.then(|| {
+        let config = format!(
+            "ctx {} · kv {} · spec {} · prefill {} · port {}",
+            opt.ctx,
+            if opt.kv_q8 { "q8" } else { "f16" },
+            opt.depth.drafts(),
+            engine::decode::prefill_format().name(),
+            addr.rsplit(':').next().unwrap_or("?"),
+        );
+        Arc::new(std::sync::Mutex::new(server::hud::HudState {
+            config,
+            ..Default::default()
+        }))
+    });
+    opt.hud = hud_state.clone();
 
     let path = std::env::var("AMD_ENGINE_MODEL")
         .unwrap_or_else(|_| format!("{}/{DEFAULT_MODEL}", std::env::var("HOME").unwrap()));
@@ -219,6 +246,13 @@ fn main() {
         .name("engine".into())
         .spawn(move || engine_worker::run(rx, w, eog, special, opt, loaded))
         .unwrap();
+    // the control center's thread (TODO U1): `x` on its keyboard ends the server like Ctrl-C
+    let (hud_shutdown_tx, mut hud_shutdown_rx) = tokio::sync::mpsc::channel(1);
+    let hud_stop = Arc::new(AtomicBool::new(false));
+    let mut hud_handle = None;
+    if let Some(state) = hud_state {
+        hud_handle = Some(server::hud::spawn(state, hud_shutdown_tx, hud_stop.clone()));
+    }
 
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
@@ -237,10 +271,16 @@ fn main() {
             r = serve => r.unwrap(),
             _ = tokio::signal::ctrl_c() => {}
             _ = term.recv() => {}
+            _ = hud_shutdown_rx.recv() => {}
         }
     });
     // Dropping the runtime drops every connection: running requests are cancelled, the job channel
     // closes, and the engine thread frees the card before the process ends.
     drop(rt);
     worker.join().unwrap();
+    // the HUD thread restores the terminal on its way out (TODO U1)
+    hud_stop.store(true, std::sync::atomic::Ordering::Relaxed);
+    if let Some(h) = hud_handle {
+        let _ = h.join();
+    }
 }

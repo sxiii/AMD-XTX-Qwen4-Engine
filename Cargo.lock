@@ -993,6 +993,7 @@ dependencies = [
  "gpu",
  "http-body-util",
  "image",
+ "libc",
  "model",
  "serde_json",
  "template",
