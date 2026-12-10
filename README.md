@@ -70,7 +70,16 @@ target/release/bench-endpoint \
 ```
 </details>
 
-## Test platform
+## Notes
+- Qwen Toolcall achieved the highest median decode speed at 380.3 tok/s.
+- Qwen Patch achieved 328.0 tok/s median decode speed.
+- Qwen Memory achieved 274.2 tok/s median decode speed.
+- Median prefill throughput remained consistently around 3.9K tok/s across all three workloads.
+- Draft acceptance varied significantly by workload, from 65.3% to 91.9%.
+- Output lengths varied between seeds because generation stopped naturally (tool_calls or stop); --n 512 is the maximum output length, not a fixed generation length.
+- These results represent short-generation workloads. Long-context performance has not yet been measured.
+- 
+## Test platform (sxiii)
 
 | Component | Tested setup |
 |---|---|
