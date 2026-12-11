@@ -347,7 +347,7 @@ fn steps_noise_floor() {
 
 /// Untimed wall time and per-dispatch GPU timings at selected populated depths (DC1).
 ///
-/// `PF_N` chunk tokens, `PF_CTX` context (65536 | 131072 | 262144 | 307200 | 512000 | 1048576),
+/// `PF_N` chunk tokens, `PF_CTX` context (65536 | 131072 | 262144 | 307200 | 524288 | 1048576),
 /// `PF_MTP`, `PF_CHUNKS` chunks
 /// in the walk, `PF_SAMPLE_AT` absolute token depths sampled in both passes, `PF_ADJ` (default 3):
 /// the GPU pass times each sampled depth and the next `PF_ADJ − 1` chunk boundaries, so the kernel
@@ -363,7 +363,7 @@ fn prefill_profile() {
     let cn = env("PF_N", 512);
     let ctx = env("PF_CTX", CTX as usize);
     let mtp = env("PF_MTP", 1);
-    assert!(matches!(ctx, 65536 | 131072 | 262144 | 307200 | 512000 | 1048576) && mtp <= 1);
+    assert!(matches!(ctx, 65536 | 131072 | 262144 | 307200 | 524288 | 1048576) && mtp <= 1);
     assert!((1..=engine::decode::pf_max() as usize).contains(&cn));
     let chunks = env("PF_CHUNKS", 6);
     assert!(chunks > 0);

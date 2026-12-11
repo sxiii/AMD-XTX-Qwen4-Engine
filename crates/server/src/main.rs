@@ -86,10 +86,10 @@ fn main() {
         "262144" => 262144,
         // long windows (TODO LW): the ring shrinks with the context, the host K/V grows with it
         "307200" => 307200,
-        "512000" => 512000,
+        "524288" => 524288,
         "1048576" => 1048576,
         o => die(format!(
-            "--ctx {o}: 16384, 32768, 65536, 131072, 262144, 307200, 512000 or 1048576"
+            "--ctx {o}: 16384, 32768, 65536, 131072, 262144, 307200, 524288 or 1048576"
         )),
     };
     opt.kv_q8 = match parsed("--kv", if opt.ctx > 65536 { "q8" } else { "f16" }).as_str() {

@@ -14,7 +14,7 @@ export AMD_ENGINE_MODEL=$HOME/ai-models/qwen4/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-
 
 # ── Configuration ────────────────────────────────────────
 PORT="${PORT:-18090}"
-# the accepted --ctx values are 16384 / 32768 / 65536 / 131072 / 262144 / 307200 / 512000 / 1048576
+# the accepted --ctx values are 16384 / 32768 / 65536 / 131072 / 262144 / 307200 / 524288 / 1048576
 CTX="${CTX:-1048576}"
 KV="${KV:-q8}"
 SPEC="${SPEC:-2}"

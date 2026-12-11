@@ -130,20 +130,23 @@ benchmarks or memory spill.
 
 ---
 
-## LW — Long windows 307,200 / 512,000 / 1,048,576 (user request 2026-12-11)
+## LW — Long windows 307,200 / 524,288 / 1,048,576 (user request 2026-12-11)
 
 The user asked for 300K / 500K / 1M context. The model is trained at 1,048,576 (`research/00`, GGUF
 header), so positions need no scaling, and the tiered cache (T2) is ctx-agnostic: `kv_hot`
 (`attn.rs:254`) sizes the ring for any ctx above 131072 and `tier_sizes` (`tests/memory.rs:289`)
-already plans rings for 524,288 and 1,048,576. Decision 2026-12-11: expose the rounded sizes
-307,200 / 512,000 / 1,048,576 — exact 300,000 / 500,000 fail the alignment asserts (`ctx % 256` at
-`attn/record/cols.rs:49`, the ring in multiples of 1,024). This section takes precedence over DC3,
-which it subsumes; DC4 follows it.
+already plans rings for 524,288 and 1,048,576. Decision 2026-12-11: expose 307,200 / 524,288 /
+1,048,576. The first cut exposed the rounded 307,200 / 512,000 — exact 300,000 / 500,000 fail the
+alignment asserts (`ctx % 256` at `attn/record/cols.rs:49`, the ring in multiples of 1,024); the
+user corrected the same day: use the exact sizes. The 512K tier is 524,288 (2^19: its stride
+131,072 is 4 full top-k slices, the pair union's bitmap fits), 512,000 is no longer accepted.
+307,200 stays: no power-of-two tier exists at 300K and exact 300,000 fails `ctx % 256`. This
+section takes precedence over DC3, which it subsumes; DC4 follows it.
 
 Reads on 2026-12-11, nothing run; rings and bytes from the `kv_hot` / `slot_bytes` formulas:
-307,200 → ring 103,424 cells, 512,000 → 91,136, 1,048,576 → 59,392 (Q8_0, 4,096 slots); per-cache
-card bytes 143.4 / 143.3 / 143.6 MiB, at or below the 131072 cache's 144.0. Host K/V per cache
-318.8 / 531.2 / 1,088.0 MiB — 11 caches 3.4 / 5.7 / 11.7 GiB over the 11.25 GiB locked n-gram table
+307,200 → ring 103,424 cells, 524,288 → 90,112, 1,048,576 → 59,392 (Q8_0, 4,096 slots); per-cache
+card bytes 143.4 / 143.0 / 143.6 MiB, at or below the 131072 cache's 144.0. Host K/V per cache
+318.8 / 544.0 / 1,088.0 MiB — 11 caches 3.4 / 5.8 / 11.7 GiB over the 11.25 GiB locked n-gram table
 (62 GiB of RAM; a parked 1M sequence is an ≈ 11.7 GiB host allocation, T5's first handover cost
 2.9 GiB in 0.5 s). Decode rounds grew 6.9 → 7.6 ms from 64K → 246K (DC1) and only the score scan is
 O(depth): at 1,048,576 *est.* ≈ 10–13 ms per round. Prefill is the wall: the marginal rate fell
@@ -168,10 +171,10 @@ columns); at 1,048,576 that is 32 KB per column — 64 KB of bitmaps plus the wa
 - [ ] LW2 `card` Sizing on the card. `full_footprint` at the three sizes (Q8_0): card bytes at or
   below the 131072 level, GTT +0, the load accepted beside the desktop; one park of a ≈ 307K
   sequence (T5's path) without a refusal. Bar: no GTT growth, no refused load.
-- [ ] LW3 `card` Decode at depth. `round_profile` widths 2 / 3 at 307,200 / 512,000 / 1,048,576
+- [ ] LW3 `card` Decode at depth. `round_profile` widths 2 / 3 at 307,200 / 524,288 / 1,048,576
   with the attn family share, and DC2 block B's endpoint probes at each depth. Bar: ≤ ≈ 13 ms per
   round at 1,048,576, else the score scan gates the route (DC6, `ATTN_SCORE_WIN`).
-- [ ] LW4 `card` Prefill at depth. The marginal-prefill curve 0 → 307,200 / 512,000 / 1,048,576
+- [ ] LW4 `card` Prefill at depth. The marginal-prefill curve 0 → 307,200 / 524,288 / 1,048,576
   (DC1's served chunks, DC2 block A's a(D) + b(D)·n fits) and the TTFT of a cold 307,200 prompt.
   Decides when DC3 / DC4 become must-haves for the route. Bar: per-band fits recorded.
 - [ ] LW5 `card` The `pf_pair_union` bitmap at 1,048,576: 32 KB of shared or a two-level union.
@@ -189,7 +192,7 @@ columns); at 1,048,576 that is 32 KB per column — 64 KB of bitmaps plus the wa
   the pair form as the perf work). Bar: `./check.sh` green; `tier_sizes` plans 512,000 (ring 91,136)
   and the new `topk_plan` the slice counts 2 / 3 / 4 / 8 and the union fits 262,144 / 307,200 /
   512,000 but not 1,048,576. Card check stays with LW2–LW4: decode past the shallow limit at
-  307,200 / 512,000 and the 1,048,576 load on the fallback prefill.
+  307,200 / 524,288 and the 1,048,576 load on the fallback prefill.
   **Done 2026-12-11 (host only, no card here): `cargo fmt --all --check` and clippy `-D warnings`
   clean, the kernels compile (glslangValidator via the gpu build script), `tier_sizes` and
   `topk_plan` pass; the workspace's GPU tests need the card — the slice counts at 262,144 and
@@ -4381,3 +4384,4 @@ operating point. Seven ideas from the records; two needed card runs, both closed
 | 2026-12-10 | Decode windows score with `attn_score_win` beyond the shallow limit of the tiered cache (the 262144 route past ≈ 104K tokens; `ATTN_SCORE_WIN=0` = the form before) | N6: bit for bit at 200K / 248K; long250k +1.94 %, copy / long unchanged through the endpoint; at every depth it cost copy 0.6 % |
 | 2026-12-10 | DFlash2 reopened as a second draft source beside MTP (section DF); the decision of 2026-12-08 to drop it is lifted for Unsloth's GGUF drafters | user: optimise DFlash2 for this engine "without losing the gains we got from MTP", measure every step. MTP stays the default per round; DFlash2 serves only if it is ≥ MTP on every workload, DF3 can end the section |
 | 2026-12-10 | Section DF ends at DF3: DFlash2 is not built on the GPU; MTP + suffix drafter stay the only draft sources | measured on the engine's own output: 1.1–2.0 of 7 proposals confirmed (0.35–0.59 inside tool calls), the same as llama.cpp's CPU drafter; no policy projects above MTP at a reachable draft cost (`bench/DFLASH2-FINDINGS.md`). Reopen only for new drafter weights or a temperature-0 default |
+| 2026-12-11 | The long-window 512K tier is 524,288; 512,000 is no longer accepted | user: "don't round the numbers up, use the correct ones"; 524,288 = 2^19, its stride 131,072 is 4 full top-k slices, the pair union fits (32.8 KB of shared), ring 90,112, card 143.0 MiB per cache, host 544.0 MiB per cache; 307,200 stays (no power-of-two tier at 300K, exact 300,000 fails `ctx % 256`) |

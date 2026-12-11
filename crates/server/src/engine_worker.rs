@@ -18,7 +18,7 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
 pub struct Options {
-    /// 65536, 131072, 262144, 307200, 512000 or 1048576 (tiered K/V cache above 131072).
+    /// 65536, 131072, 262144, 307200, 524288 or 1048576 (tiered K/V cache above 131072).
     pub ctx: u32,
     /// Q8_0 K/V cells (the serving format at 131072) instead of F16.
     pub kv_q8: bool,

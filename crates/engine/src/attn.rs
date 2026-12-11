@@ -113,7 +113,7 @@ unsafe impl Args for TopkArgs {}
 
 /// Slices of the sliced indexer top-k (`attn_topk_wide1/2`, TODO Q7) for a score-array stride of
 /// `stride` blocks (`ctx / 4`): 32,768 blocks per slice, the last one short when the context is no
-/// multiple of 131,072 (307,200 and 512,000 are; 262,144 and 1,048,576 are multiples). The sliced
+/// multiple of 131,072 (307,200 is not; 262,144, 524,288 and 1,048,576 are multiples). The sliced
 /// form serves every context above 131,072; 16 slices reach 2,097,152.
 pub fn topk_slices(stride: u32) -> u32 {
     let slices = stride.div_ceil(32768);
