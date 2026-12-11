@@ -210,7 +210,10 @@ No prefill number above 131072 exists on the current build (N4); J2's "an append
 holds only to 123K on the untiered 131072 config. Carried to today's ≈ 0.2 ms per prompt token at 128K, G2c's
 penalty (+0.12–0.17 ms per token at 220K) would put the marginal rate there at ≈ 2,700–3,100 tok/s (*est.*).
 Findings from reading the code on 2026-12-10, nothing run; *est.* = estimate. Rule replays:
-`bench/results/DC-20261210/ckpt_sim.py`, `ckpt_g2c.py`. DC1–DC2 measure; the boxes after them say what each
+`bench/ckpt_sim.py` — rebuilt 2026-12-11 from the rules in the code (the originals went with the
+untracked `bench/results/DC-20261210/`; the box's exact numbers came from a trace whose parameters
+were not recorded, and `ckpt_g2c.py` is not rebuilt — the G2c request log it replayed is gone).
+DC1–DC2 measure; the boxes after them say what each
 measurement decides.
 
 - [x] DC1 `host` → `card` **Measure first** (takes N4's place). Host, every switch off by default:
@@ -1134,7 +1137,8 @@ a single round; old 6.6). Do not rebuild it; the per-round signal is the top-2 m
   per-round depth selection by margin, no new type needed (S1 left `Adaptive` to S3, which closed
   without building one). What is missing is the m3 that separates reason from long. The B7 spec runs
    left **no round log** (only the serve run passed `--round-log`), so the gate can't be tuned from
-   disk. The margin separation is already visible in the serve log: median draft-2 margin 9.22 on
+   disk — `tools/bench-b7.sh` logs rounds for every spec run since 2026-12-11, so the next depth
+   ablation leaves a log to tune from. The margin separation is already visible in the serve log: median draft-2 margin 9.22 on
    reason vs 2.52 on long — a gate keyed on it is the expected mechanism, and (b) says what it keys
    on.
    **Host half done 2026-12-10 (no GPU): `bench/s5_replay.py`, verified against B7.** S3's replay

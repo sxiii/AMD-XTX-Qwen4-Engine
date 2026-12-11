@@ -5,7 +5,9 @@
 #   serve    depth 2 + margins 0.5 / 1 (the serving config, with --round-log): every B3 workload,
 #            then the two-turn mode on reason and qwen-toolcall (turn 1 ends by itself, turn 2 warm)
 #   spec0    no speculation: copy, long, reason, long80k (old 5.8: plain decode against the roof)
-#   spec1    depth 1; spec2  depth 2 without margins; spec3  depth 3: copy, long, reason
+#   spec1    depth 1; spec2  depth 2 without margins; spec3  depth 3: copy, long, reason.
+#            Every config logs its rounds (--round-log): the B7 spec runs of 2026-12-10 left none,
+#            which is why S5's gate could not be tuned from disk afterwards.
 # B7_SERVER_ARGS="--mmproj FILE" adds flags to every server (TODO V8: the protocol with the tower loaded).
 # Needs: llama-swap down (`llm down`), VRAM holding only the desktop. Pins the clock level to high
 # for the run and puts it back to auto afterwards if it was auto before.
@@ -121,10 +123,10 @@ bench serve-twoturn reason,qwen-toolcall --two-turn --n1 8192 \
 stop_server
 sleep 4
 
-config spec0 copy,long,reason,long80k --spec 0
-config spec1 copy,long,reason --spec 1
-config spec2 copy,long,reason --spec 2 --no-margins
-config spec3 copy,long,reason --spec 3
+config spec0 copy,long,reason,long80k --spec 0 --round-log "$out/spec0.rounds.jsonl"
+config spec1 copy,long,reason --spec 1 --round-log "$out/spec1.rounds.jsonl"
+config spec2 copy,long,reason --spec 2 --no-margins --round-log "$out/spec2.rounds.jsonl"
+config spec3 copy,long,reason --spec 3 --round-log "$out/spec3.rounds.jsonl"
 
 echo "Kernel amdgpu messages during the run:"
 journalctl -k --since "@$start" --no-pager 2>/dev/null | grep -i amdgpu | tee "$out/kernel.log" || echo "none"
