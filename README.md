@@ -1,20 +1,30 @@
 # MAD Engine
-<img width="1280" height="634" alt="image" src="https://github.com/user-attachments/assets/801551e5-b1af-44bf-b452-179df4f3d4b0" />
+<img width="1920" height="948" alt="Screenshot From 2026-12-11 22-57-21" src="https://github.com/user-attachments/assets/310bf3b7-fb11-465f-a6a9-6fbcb9e603de" />
 
 So fast, that it as well might be MAD!... Tested on my desktop PC with Radeon 7900 XTX. Worked like a charm from the first try (no joke). 
 
 Tested on 3 models - "Normal" Qwen4-35B-A3B-UD (Unsloth), as well as Obliterated (PersonneAdmin) and Heretic-v2 (OS-Software) versions. Scroll [down for model links](https://github.com/sxiii/MAD-Engine#test-platform-sxiii).
 
-Number close to ~475 tok/s peak (!) and ~270-370 tok/s stable on tests and actual use. Qwen4 is continuing on work and improvement on itself at this pace. Crazy! So latest versions include a lot of changes from "normal" Qwen4-35B-A3B as well as Qwen4-35B-A3B-ABLITERATED-IQ4_XS and heretic versions. So yes, it works with both "normal" Qwen4 (Unsloth) and Abliterated one. Tried the same quants.
+Number close to ~475 tok/s peak (!) and ~270-370 tok/s stable on tests and actual use (depending on the use-case, context window and settings). So my local Qwen4 model is continuing on work and improvement on itself at this pace. Crazy! So latest versions include a lot of changes from "normal" Qwen4-35B-A3B as well as Qwen4-35B-A3B-ABLITERATED-IQ4_XS and heretic versions. So yes, it works with both "normal" Qwen4 (Unsloth) and Abliterated one. Tried the same quants.
 
 Most of the commits in this repo are made with this engine & qwen4 itself, while ideas for improvement came from original author, me, and also AI itself. Originally this is a fork of [AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine). This repo adds more interesting name, as well as TUI, and some extra things.
+
+## Tools it was tried with
+It works nicely pretty much with everything, but this is the list of what I tried so far:
+* OpenCode (both CLI and GUI)
+* Hermes Agent CLI
+* Goose Desktop
+* Aider
+* curl ;)
+
+Some harnesses benefit from config file edit to set up correctly limits etc.
 
 ## Test results
 
 | Sample | Decode Tokens / s | Prefill Tokens |
 |---|---|---|
 | RFC 9110 prompt, first 80 KB cut-out | 299-311 tok/s | 4,414 tok/s |
-| Opencode, various tasks | 275-457 (Spikes) |
+| Opencode, various tasks | 275-477 (Spikes) |
 
 ## AMD Radeon RX 7900 XTX — Speculative Decoding Benchmark
 
@@ -112,6 +122,8 @@ target/release/bench-endpoint \
 | Model & Quant | [Qwen4-35B-A3B-OBLITERATED-UD-IQ4_XS](https://huggingface.co/PersonneAdmin/Qwen4-35B-A3B-OBLITERATED-GGUF) |
 | Model & Quant | [Qwen4-35B-A3B-Uncensored-Heretic-v2-UD-IQ4_XS](https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v2-GGUF) |
 | Long-prompt test | RFC 9110 prompt, 20,092 tokens |
+
+<img width="1280" height="634" alt="image" src="https://github.com/user-attachments/assets/801551e5-b1af-44bf-b452-179df4f3d4b0" />
 
 ## Download & run test data
 To download the test data, please follow this manual. Model & engine seems to work pretty good on large~ish prompt (80 KB). I've prepared it this way:
