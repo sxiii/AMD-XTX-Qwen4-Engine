@@ -1130,6 +1130,24 @@ a single round; old 6.6). Do not rebuild it; the per-round signal is the top-2 m
   reason's own row the text effect; whichever family differs is the stage to take. Wall
   numbers are clean: the F22 dumps finished 2026-12-10 (their CPU load would have
   inflated host walls, not the GPU spans).
+  **(c) profile run 2026-12-11 (user; `bench/results/S5-20261211-041106/`, data local-only,
+  `run-meta.txt` tracked) on the corrected commands above — the round is dominated by fixed
+  per-round cost; attention is the only stage that grows with depth, and too small to close
+  the gap.** Both runs at ctx 131072, kv q8_0, power level high (prompt tokens per the run
+  env: long128k 127,976, reason 385). Wall-round (widths 2): long128k@410 6506.3 µs
+  (PLE 41.3 + draft 395.8 + window 6060.4), @19,715 6756.1 — the whole 20K climb costs
+  +250 µs (+3.8 %); reason@0 is 6603.1, within ~100 µs of long's shallow row: the text
+  doesn't matter, depth is the only axis that moves. Widths 3: 7634.4 / 7832.7. The family
+  ablation (window span, full minus family) says attention is the only family that grows with
+  depth — 980 µs at 410 vs 1154 µs at 19,715 (+174) — while gdn (1367 → 1326) and routed
+  (1579 → 1524) are flat to down; reason@0's attn span (966 µs) matches long's shallow one,
+  so the growth is depth (KV reads), not text. Per-dispatch labels are noisy and overstate the
+  small kernels (attn_score 306 → 351, attn_topk 227 → 314, attn_sparse 600 → 490 µs) — the
+  ablation is the honest read. Cold rounds sit close to steady-state (long128k@410 cold wall
+  median 6693.7, p10 6614.4 / p90 6774.2). Verdict: the ~6.5 ms round is fixed per-round work
+  (the window's gdn / routed matmuls); the entire depth climb explains ~250 µs of it, so no
+  stage that differs with depth or text recovers long's 284.6 → 300 gap — consistent with (a)'s
+  floor (the width-3 draft call). Bar unmet (long 284.6 < 300): the box stays open.
 
 ## C — CPU suffix drafter (guide p. 5, P0) — nothing of it exists
 

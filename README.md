@@ -93,6 +93,7 @@ target/release/bench-endpoint \
 - Copy reaches the highest median decode speed at 456.0 tok/s — repetitive text, 96.2 % draft acceptance, ~3.8 tokens per round.
 - Long (20K) is the slowest prompt at 284.6 tok/s median: its draft acceptance is 70.1 %, the lowest of the prose workloads, and that is the gap to the 300 tok/s milestone (M4).
 - Round time is nearly prompt-independent (7.7–8.4 ms); the decode-rate spread between workloads is draft acceptance, not kernel speed.
+- Round profile (`round_profile`, 2026-12-11): climbing draft depth 410 → 19,715 on one 128K text costs only ~+250 µs per round (+3.8 %, 6.51 → 6.76 ms wall), and attention is the only stage that grows (+174 µs of KV reads) while the GDN / routed-expert matmuls stay flat — the ~6.5 ms round is fixed per-round work, which is why round time barely moves with prompt or depth.
 - Median prefill throughput is 4.3K–4.5K tok/s from 8K to 128K tokens (3.5K on the 410-token prompt, where fixed cost dominates).
 - Draft acceptance varies by workload, from 67.2 % (Qwen Memory) to 96.2 % (Copy).
 - Output lengths varied between seeds because generation stopped naturally (tool_calls or stop); --n 512 is the maximum output length, not a fixed generation length.
