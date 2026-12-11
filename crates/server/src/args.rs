@@ -17,8 +17,9 @@ Model and endpoint
                        ~/.local/share/amd-engine/ or ~/Downloads/
   --host ADDR          address to listen on (127.0.0.1)
   --port N             port to listen on (8090)
-  --ctx N              context in tokens: 65536, 131072 or 262144 (131072); 16384 and 32768
-                       leave more VRAM to the desktop and have not been measured yet
+  --ctx N              context in tokens: 65536, 131072, 262144, 307200, 512000 or 1048576
+                       (131072); 16384 and 32768 leave more VRAM to the desktop and have not been
+                       measured yet; above 262144 the K/V history grows in host RAM (TODO LW)
   --device INDEX|NAME  the card to open, by its index in --list-devices or a part of its name.
                        Default: the RDNA3 Radeon card with the most VRAM. Any other card is
                        opened as asked and is unverified

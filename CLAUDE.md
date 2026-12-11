@@ -15,7 +15,11 @@ on exactly one GPU (Radeon RX 7900 XTX, gfx1100) on this machine. Rust host, han
 - hipEngine is AGPL-3.0: ideas only, never code. llama.cpp and Strata (MIT) and hipfire (Apache-2.0) may be reused with attribution.
 - A kernel is not "faster" until it matches the CPU reference and, for any number-format change, passes the KL gate.
 - `sudo` needs the user's password: ask the user to run such commands with `! sudo …`.
-- Keep everything under `/home`. Context sizes are 65536, 131072 or 262144: the Qwen Code route (`amd-engine` in llama-swap) serves 262144 with the tiered K/V cache (TODO T2); tests, gates and benchmarks stay at 131072 (65536 for the F16 parity configuration) unless a box says otherwise.
+- Keep everything under `/home`. Context sizes are 65536, 131072, 262144, 307200, 512000 or 1048576 (the last three by the user's
+decision 2026-12-11, TODO LW; above 131072 the tiered K/V cache keeps the card at the 131072 cost and
+the history grows in host RAM): the Qwen Code route (`amd-engine` in llama-swap) serves 262144 with
+the tiered K/V cache (TODO T2); tests, gates and benchmarks stay at 131072 (65536 for the F16 parity
+configuration) unless a box says otherwise.
 
 ## Publishing
 

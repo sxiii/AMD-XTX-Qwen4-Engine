@@ -286,7 +286,14 @@ fn tier_sizes() {
         "KV_SLOTS changes the plan"
     );
     // the slot cache of 4,096 blocks per cache (TODO T3) comes out of the ring: 17.3–18.0 MiB
-    for (ctx, hot) in [(262144u32, 106496u32), (524288, 90112), (1048576, 59392)] {
+    // 307,200 / 512,000 are the rounded long windows of TODO LW (exact 300K / 500K fail the
+    // alignment asserts); 524,288 / 1,048,576 were planned here before them
+    for (ctx, hot) in [
+        (262144u32, 106496u32),
+        (307200, 103424),
+        (524288, 90112),
+        (1048576, 59392),
+    ] {
         assert_eq!(kv_hot(ctx, true), hot, "ring at {ctx}");
         assert!(hot >= HOT_MIN && hot % 1024 == 0);
         let slots = engine::attn::kv_slots(ctx, hot);

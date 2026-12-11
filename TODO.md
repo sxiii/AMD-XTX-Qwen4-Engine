@@ -130,6 +130,51 @@ benchmarks or memory spill.
 
 ---
 
+## LW — Long windows 307,200 / 512,000 / 1,048,576 (user request 2026-12-11)
+
+The user asked for 300K / 500K / 1M context. The model is trained at 1,048,576 (`research/00`, GGUF
+header), so positions need no scaling, and the tiered cache (T2) is ctx-agnostic: `kv_hot`
+(`attn.rs:254`) sizes the ring for any ctx above 131072 and `tier_sizes` (`tests/memory.rs:289`)
+already plans rings for 524,288 and 1,048,576. Decision 2026-12-11: expose the rounded sizes
+307,200 / 512,000 / 1,048,576 — exact 300,000 / 500,000 fail the alignment asserts (`ctx % 256` at
+`attn/record/cols.rs:49`, the ring in multiples of 1,024). This section takes precedence over DC3,
+which it subsumes; DC4 follows it.
+
+Reads on 2026-12-11, nothing run; rings and bytes from the `kv_hot` / `slot_bytes` formulas:
+307,200 → ring 103,424 cells, 512,000 → 91,136, 1,048,576 → 59,392 (Q8_0, 4,096 slots); per-cache
+card bytes 143.4 / 143.3 / 143.6 MiB, at or below the 131072 cache's 144.0. Host K/V per cache
+318.8 / 531.2 / 1,088.0 MiB — 11 caches 3.4 / 5.7 / 11.7 GiB over the 11.25 GiB locked n-gram table
+(62 GiB of RAM; a parked 1M sequence is an ≈ 11.7 GiB host allocation, T5's first handover cost
+2.9 GiB in 0.5 s). Decode rounds grew 6.9 → 7.6 ms from 64K → 246K (DC1) and only the score scan is
+O(depth): at 1,048,576 *est.* ≈ 10–13 ms per round. Prefill is the wall: the marginal rate fell
+5,470 → 1,340 tok/s from 0 → 246K (DC1) and DC3 / DC4 are its open fixes; a cold 1M prefill is
+*est.* tens of minutes, an agent append at 1M *est.* ≈ 1,000 tok/s. One kernel item:
+`pf_pair_union.comp` sizes its shared-memory bitmap for 262,144 positions (8 KB); at 1,048,576 that
+is 32 KB — inside gfx1100's 64 KB but at the cost of occupancy.
+
+- [x] LW1 `host` Plumbing. `--ctx` accepts 307200 / 512000 / 1048576 (`server/src/main.rs:79-88`,
+  `args.rs` help, `engine_worker.rs` docs); the `PF_CTX` assert of `tests/prefill.rs:365` covers
+  them; `tier_sizes` plans 307,200 beside 524,288 / 1,048,576. Bar: `./check.sh` green; a refused
+  `--ctx` still lists the accepted sizes.
+  **Done 2026-12-11 (host only, no GPU): `--ctx 999` dies with "16384, 32768, 65536, 131072,
+  262144, 307200, 512000 or 1048576"; the server starts on each of the three new sizes (it stops at
+  the model lookup before any GPU use); `tier_sizes` plans 307,200 as ring 103,424 — the engine's own
+  `kv_hot` confirms it — card/cache 143.4 MiB against the 131072 cache's 144.0, host 318.8 MiB per
+  cache; `./check.sh` green (fmt, clippy `-D warnings`, the whole workspace's tests).** LW2–LW5 wait
+  on the model: the GGUF shards are no longer in `~/Downloads` and the llama-swap config is gone
+  (2026-12-11).
+- [ ] LW2 `card` Sizing on the card. `full_footprint` at the three sizes (Q8_0): card bytes at or
+  below the 131072 level, GTT +0, the load accepted beside the desktop; one park of a ≈ 307K
+  sequence (T5's path) without a refusal. Bar: no GTT growth, no refused load.
+- [ ] LW3 `card` Decode at depth. `round_profile` widths 2 / 3 at 307,200 / 512,000 / 1,048,576
+  with the attn family share, and DC2 block B's endpoint probes at each depth. Bar: ≤ ≈ 13 ms per
+  round at 1,048,576, else the score scan gates the route (DC6, `ATTN_SCORE_WIN`).
+- [ ] LW4 `card` Prefill at depth. The marginal-prefill curve 0 → 307,200 / 512,000 / 1,048,576
+  (DC1's served chunks, DC2 block A's a(D) + b(D)·n fits) and the TTFT of a cold 307,200 prompt.
+  Decides when DC3 / DC4 become must-haves for the route. Bar: per-band fits recorded.
+- [ ] LW5 `card` The `pf_pair_union` bitmap at 1,048,576: 32 KB of shared or a two-level union.
+  Bar: the kernel within +10 % of the 262,144 form's time.
+
 ## DC — Deep context 128K–256K: prefill and decode for agent sessions (2026-12-10)
 
 Agent sessions (Qwen Code on the 262144 route) grow by 2–10K tokens per turn, reuse ≈ 97 % of the prompt and
@@ -238,7 +283,7 @@ measurement decides.
   74.5 %) → 319.0 at 200K (9.38, 70.2 %) → 304.5 at 245K (9.43, 64.5 %), the 4,096-token decode 290.4
   (9.57, 61.9 %); its e=50K edit landed the full-restart case — cache 0, resume reset, 206,075 tokens in
   64.6 s with two tier flips (0.6 ms) and 102 checkpoints (527.8 ms).
-- [ ] DC3 **Prefill reads cold K/V cells over PCIe once per query pair, never staged.** `pf_attn_pair` picks
+- [ ] DC3 (deferred behind section LW, 2026-12-11) **Prefill reads cold K/V cells over PCIe once per query pair, never staged.** `pf_attn_pair` picks
   host or ring per cell (`kernels/pf_attn_pair.comp:43-49`), has no slot fields (`decode/prefill/pair.rs:25-39`),
   and prefill never runs `attn_promote`: a 64-query round reads ≈ 32 × 730 blocks against ≈ 4.9K unique, at
   ≈ 28 GB/s. *est.* 55–270 ms of a ≈ 420 ms 2,048-token chunk at 248K; it matches G2c's +0.17 ms per token.
