@@ -152,6 +152,7 @@ fn serve(
         s.phase = hud::Phase::Loading;
         s.error = None;
         s.model_loaded = false;
+        s.ctx = opt.ctx as u64;
     });
     let g = Gpu::new().map_err(failure)?;
     let (dw, _) = engine::weights::load(&g, &w.model, opt.reserve).map_err(failure)?;
@@ -270,6 +271,7 @@ fn serve(
             s.error = None;
             s.req_max = req.max_tokens as u64;
             s.req_tokens = 0;
+            s.req_prompt = req.prompt.len() as u64;
             s.prompt_total += req.prompt.len() as u64;
         });
         let hud_req = opt.hud.clone();
@@ -376,6 +378,7 @@ fn serve(
                     s.phase = hud::Phase::Idle;
                     s.req_max = 0;
                     s.req_tokens = 0;
+                    s.req_prompt = 0;
                     s.requests_done += 1;
                     s.last_request = Some(stats);
                 });
@@ -404,6 +407,7 @@ fn serve(
         s.model_loaded = false;
         s.req_max = 0;
         s.req_tokens = 0;
+        s.req_prompt = 0;
     });
     result
 }

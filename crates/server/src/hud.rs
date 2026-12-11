@@ -57,6 +57,10 @@ pub struct HudState {
     /// The running request: its `max_tokens` and how many tokens it has produced.
     pub req_max: u64,
     pub req_tokens: u64,
+    /// The running request's prompt length, and the context window it runs in (`--ctx`): together
+    /// with `req_tokens` they are the window's fill.
+    pub req_prompt: u64,
+    pub ctx: u64,
     pub last_request: Option<GenStats>,
     /// The load-time memory report (TODO B9), for the debug panel.
     pub memory_report: Option<String>,
@@ -78,6 +82,8 @@ impl Default for HudState {
             requests_failed: 0,
             req_max: 0,
             req_tokens: 0,
+            req_prompt: 0,
+            ctx: 0,
             last_request: None,
             memory_report: None,
             events: VecDeque::new(),
@@ -334,6 +340,8 @@ fn run(state: Arc<Mutex<HudState>>, shutdown: Sender<()>, stop: Arc<AtomicBool>)
                 requests_failed: s.requests_failed,
                 req_max: s.req_max,
                 req_tokens: s.req_tokens,
+                req_prompt: s.req_prompt,
+                ctx: s.ctx,
                 last_request: s.last_request.clone(),
                 memory_report: s.memory_report.clone(),
                 events: s.events.iter().cloned().collect(),
@@ -422,6 +430,8 @@ struct Snap {
     requests_failed: u64,
     req_max: u64,
     req_tokens: u64,
+    req_prompt: u64,
+    ctx: u64,
     last_request: Option<GenStats>,
     memory_report: Option<String>,
     events: Vec<String>,
@@ -815,6 +825,34 @@ fn draw(
                 " — the next request loads the model"
             }
         )),
+    }
+    // the context window's fill: the prompt plus what the request has written, of `--ctx`
+    let ctx = snap.ctx.max(1) as f64;
+    match snap.phase {
+        Phase::Prefill | Phase::Decode => {
+            let used = snap.req_prompt + snap.req_tokens;
+            let frac = (used as f64 / ctx).clamp(0.0, 1.0);
+            l.push(two(
+                &format!(
+                    "  {DIM}CONTEXT{RST} {} {:.0}%",
+                    bar(frac, (w / 4).clamp(20, 80)),
+                    frac * 100.0
+                ),
+                &format!("{} / {} tokens", comma(used as u64), comma(snap.ctx)),
+                w,
+            ));
+        }
+        _ => match &snap.last_request {
+            Some(g) if snap.ctx > 0 => {
+                let used = (g.prompt_n + g.predicted_n) as f64;
+                l.push(format!(
+                    "  {DIM}CONTEXT{RST} {} / {} tokens · last request{RST}",
+                    comma(used as u64),
+                    comma(snap.ctx)
+                ));
+            }
+            _ => l.push(format!("  {DIM}CONTEXT{RST} {} window", comma(snap.ctx))),
+        },
     }
     // the card
     l.push(top("├", "┤", w));

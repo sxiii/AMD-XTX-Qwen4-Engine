@@ -216,6 +216,7 @@ fn main() {
         );
         Arc::new(std::sync::Mutex::new(server::hud::HudState {
             config,
+            ctx: opt.ctx as u64,
             ..Default::default()
         }))
     });
