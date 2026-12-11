@@ -1114,15 +1114,17 @@ a single round; old 6.6). Do not rebuild it; the per-round signal is the top-2 m
   oracle knows `accepted`, no decision-time signal predicts it well enough to change a
   profitably — and the width-3 draft call stays the floor long cannot recover from. The
   box stays open on (c) alone.
-  **(c) commands prepared 2026-12-10 (`round_profile`, B8's tool, builds clean).** The tool
-  needs the prompt past the depth (`depth + 20·rounds + 8 ≤ tokens`): long.txt (20,043)
-  reaches depth 19,715 at 16 rounds — within 1.5 % of long's serving depth; reason.txt
-  (410) only 242 at 8 rounds, below its serving depth, so run A's depth-410 point on the
-  long text is the apples-to-apples shallow one. After `llm down` (and any 18090 server)
+  **(c) commands prepared 2026-12-10, corrected 2026-12-11 (`round_profile`, B8's tool).** The
+  first attempt panicked: the tool's real budget is `max_depth + (150 + 2·rounds + 8 + 16)·Σwidths
+  + max_width + 8` (round_profile.rs:127; the 150 assumes the depth ≥ 65536 warm-up), and
+  long.txt holds 19,483 raw tokens (20,043 was the rendered count), so depth 19,715 never fit
+  with the default `--widths 2,3`. Corrected: the deep point moves to long128k (~128K tokens),
+  keeping 410 → 19,715 on one text; reason.txt (~395 raw tokens, estimate) only fits
+  `--widths 2 --rounds 4` (need 374), at depth 0. After `llm down` (and any 18090 server)
   and `echo high | sudo tee /sys/class/drm/card1/device/power_dpm_force_performance_level`:
-  `target/release/examples/round_profile --prompt long --depths 410,19715 --rounds 16
+  `target/release/examples/round_profile --prompt long128k --depths 410,19715 --rounds 16
   --reps 8 --out bench/results/S5-<ts>/profile-long.jsonl`, then
-  `--prompt reason --depths 242 --rounds 8 --reps 4 --out .../profile-reason.jsonl`, then
+  `--prompt reason --depths 0 --widths 2 --rounds 4 --reps 4 --out .../profile-reason.jsonl`, then
   `llm up`. Read the per-dispatch labels and the family ablation at both depths: the
   410 → 19,715 growth on one text is the depth effect (attention / indexer / K/V reads),
   reason's own row the text effect; whichever family differs is the stage to take. Wall
