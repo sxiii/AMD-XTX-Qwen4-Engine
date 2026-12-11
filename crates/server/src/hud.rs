@@ -25,6 +25,8 @@ use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::mpsc::Sender;
 
+mod help_panel;
+
 /// What the engine is doing right now.
 #[derive(Clone, Copy, Debug, PartialEq, Default)]
 pub enum Phase {
@@ -885,7 +887,7 @@ fn draw(
             if !busy_hist.vals.is_empty() {
                 charts.push((
                     format!(
-                        "{DIM}GPU LOAD{RST}    now {:.0} % · {:.0}–{:.0} %",
+                        "{DIM}GPU LOAD{RST}    now {:.0} % · {:.0}–{:.0} % · top 100 %",
                         busy_hist.last(),
                         busy_hist.min,
                         busy_hist.max
@@ -899,35 +901,38 @@ fn draw(
                 let cap = gpu.and_then(|s| s.power.map(|(_, c)| c)).unwrap_or(400.0);
                 charts.push((
                     format!(
-                        "{DIM}CARD POWER{RST}  now {:.0} W · {:.0}–{:.0} W",
+                        "{DIM}CARD POWER{RST}  now {:.0} W · {:.0}–{:.0} W · top {:.0} W",
                         power_hist.last(),
                         power_hist.min,
-                        power_hist.max
+                        power_hist.max,
+                        cap
                     ),
                     power_hist,
                     cap,
                     MAG,
                 ));
             }
+            let rscale = (rate_chart.max * 1.15).max(50.0);
             charts.push((
                 format!(
-                    "{DIM}DECODE RATE{RST}  now {live:.0} · {:.0}–{:.0} tok/s",
+                    "{DIM}DECODE RATE{RST}  now {live:.0} · {:.0}–{:.0} tok/s · top {rscale:.0}",
                     rate_chart.min, rate_chart.max
                 ),
                 rate_chart,
-                (rate_chart.max * 1.15).max(50.0),
+                rscale,
                 rate_color(live),
             ));
             if !vram_hist.vals.is_empty() {
+                let vtotal = gpu.and_then(|s| s.vram.map(|(_, t)| t)).unwrap_or(24.0);
                 charts.push((
                     format!(
-                        "{DIM}VRAM{RST}       now {:.1} GiB · {:.1}–{:.1}",
+                        "{DIM}VRAM{RST}       now {:.1} GiB · {:.1}–{:.1} · top {vtotal:.1} GiB",
                         vram_hist.last(),
                         vram_hist.min,
                         vram_hist.max
                     ),
                     vram_hist,
-                    gpu.and_then(|s| s.vram.map(|(_, t)| t)).unwrap_or(24.0),
+                    vtotal,
                     GRN,
                 ));
             }
@@ -1019,27 +1024,7 @@ fn draw(
         }
     }
     if help {
-        l.push(top("├", "┤", w));
-        l.push(format!("  {MAG}{BOLD}HELP{RST}"));
-        l.push(format!(
-            "  {DIM}d{RST}  debug panel — the load-time memory report, the last request, events"
-        ));
-        l.push(format!(
-            "  {DIM}g{RST}  the 2×2 history grid — GPU load, card power, decode rate, VRAM"
-        ));
-        l.push(format!("  {DIM}h{RST}  this help"));
-        l.push(format!(
-            "  {DIM}q{RST}  hide / show the HUD (the server keeps running)"
-        ));
-        l.push(format!(
-            "  {DIM}x{RST}  stop the server (graceful; Ctrl-C too)"
-        ));
-        l.push(format!("  {DIM}+ - 0{RST} scale the frame to the terminal's width (0 fills it, and resets both zooms)"));
-        l.push(format!("  {DIM}< >{RST}  time zoom: < fits more history into the charts (each column the loudest of its samples), > stretches the recent history"));
-        l.push(format!("  {DIM}the range above a chart is the absolute min–max since the server started, not just what is on screen{RST}"));
-        l.push(format!(
-            "  {DIM}speed colours: ≥ 300 green · ≥ 150 yellow · below cyan{RST}"
-        ));
+        help_panel::panel(&mut l, w);
     }
     // a small terminal clips the panels rather than scrolling them away
     l.truncate(rows.max(1));
