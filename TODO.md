@@ -381,6 +381,18 @@ measurement decides.
   30,438 tokens in 7.4 s, ≈ 7K of them avoidable (the next request's restart at 6,144 was Qwen Code
   rewriting its first user message). Test: DC2 (C), (D), resume points against `ckpt_sim.py`. Bar: ≥ 4K extra
   tokens in a case agents hit → keep a checkpoint at the end of the system message and the previous pins.
+  **Host half done 2026-12-11 (no card — the GGUF shards are gone): the fix is built.** The server renders
+  the leading system messages on their own and passes their end as `sys_end` when that render is a prefix of
+  the whole prompt and both tokenizations agree on it (`api/sysend.rs`; `None` → nothing protected). The
+  engine checkpoints it while the prompt passes it — the chunk that holds it is cut to end exactly there
+  (`spec/sysckpt.rs`, `SysCkpt`) — and eviction never takes a pinned position (`spec/session.rs::evict`,
+  unit-tested): this request's prompt end, the session's carried pins and the system end; with every
+  candidate pinned the decoder's own eviction is the last resort, as before. `Session::set_pins` carries the
+  pins across requests (the previous request's prompt end and the system end), `clear` drops them; the park
+  and resume checkpoints protect them too. `GenStats`' literal moved to `worker.rs::GenStats::new` and
+  `continue_final_message` to `api/cont.rs` to stay under the file-length lint. `./check.sh` green (the GPU
+  tests skip without the model). The card check — DC2 (C) / (D) against `ckpt_sim.py`, and the compaction
+  case's restart at the system end — waits for the model files.
 - [x] DC10 **Shelf / park.** One shelf place for a sequence longer than the ring; its first handover allocates
   2.9 GiB of host blocks (0.5 s, T5); every `cache_prompt: false` request — all bench tools — parks prompts and
   can push a live agent sequence off; a failed park loses the sequence (`spec/resume.rs:74-75`). Bar (DC2 C, D):

@@ -37,8 +37,10 @@ mod accept;
 pub use accept::{Verdict, column_draws, commit_draws, verdict};
 mod session;
 pub mod suffix;
+mod sysckpt;
 pub use session::Session;
 use session::{SWAP_MIN, Shelved, checkpoint};
+use sysckpt::SysCkpt;
 use timeline::{Probe, Side};
 
 /// Token ids ranked by frequency in local source code and documentation (`data/draft_vocab.u32`, made by

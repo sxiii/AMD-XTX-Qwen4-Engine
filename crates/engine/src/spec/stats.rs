@@ -233,6 +233,28 @@ impl ExpertRound {
     }
 }
 
+impl Stats {
+    /// One round sampled by the expert log (TODO B5); `None` = no window sampled since the last
+    /// call (`Decoder::take_expert_ids`).
+    pub(super) fn push_expert(
+        &mut self,
+        e: Option<crate::decode::ExpertIds>,
+        taken: usize,
+        trunk_s: f64,
+        round_s: f32,
+    ) {
+        if let Some(e) = e {
+            self.experts.push(ExpertRound {
+                cols: e.cols as u8,
+                taken: taken as u8,
+                distinct: e.distinct(),
+                trunk_s: trunk_s as f32,
+                round_s,
+            });
+        }
+    }
+}
+
 /// Result of [`generate`].
 pub struct Generated {
     /// The produced tokens (the end-of-generation token included).

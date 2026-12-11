@@ -1,11 +1,15 @@
 //! From the request JSON to the prompt and the sampling parameters.
 
 use super::*;
+use cont::{Part, continuation};
 
 /// A chat request as the engine gets it.
 pub struct Prepared {
     pub prompt: String,
     pub ids: Vec<u32>,
+    /// DC9: the token index at which the leading system messages end — the engine checkpoints it
+    /// and protects it from eviction, so a compaction or a rewritten history resumes there.
+    pub sys_end: Option<usize>,
     /// The prompt ends inside the reasoning.
     pub thinking: bool,
     /// Thinking is on for this request (picks the sampling defaults).
@@ -205,9 +209,12 @@ fn prepare_with(
     } else {
         images::expand(ids, images, &pads)?
     };
+    // DC9: where the system messages end, for the checkpoint the engine protects
+    let sys_end = sysend::of(app, msgs, render_tools, effort, &prompt, &ids);
     Ok(Prepared {
         prompt,
         ids,
+        sys_end,
         images,
         thinking,
         think_mode,
@@ -216,81 +223,6 @@ fn prepare_with(
         call_seed,
         spans: None,
     })
-}
-
-/// The part of the final assistant message that the answer continues.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Part {
-    Reasoning,
-    Content,
-}
-
-/// `continue_final_message` as llama-server reads it: `true`, "content" or "reasoning_content" —
-/// and, without the field, any conversation that ends in an assistant message. Gives the part asked
-/// for (`None`: the caller's choice) and the message's reasoning and content; `None` for an
-/// ordinary request.
-fn continuation(
-    req: &Value,
-    msgs: &[Value],
-) -> Result<Option<(Option<Part>, String, String)>, ApiError> {
-    let last = msgs.last().unwrap();
-    let role = |m: &Value| m.get("role").and_then(Value::as_str).map(str::to_string);
-    let assistant = role(last).as_deref() == Some("assistant");
-    let want = match req.get("continue_final_message") {
-        None | Some(Value::Null) | Some(Value::Bool(false)) => None,
-        Some(Value::Bool(true)) => Some(None),
-        Some(Value::String(s)) if s == "content" => Some(Some(Part::Content)),
-        Some(Value::String(s)) if s == "reasoning_content" => Some(Some(Part::Reasoning)),
-        Some(_) => {
-            return Err(ApiError::bad(
-                "\"continue_final_message\" must be a boolean, \"content\" or \"reasoning_content\"",
-            ));
-        }
-    };
-    let want = match want {
-        Some(w) => {
-            if req.get("add_generation_prompt").and_then(Value::as_bool) != Some(false) {
-                return Err(ApiError::bad(
-                    "cannot set both \"add_generation_prompt\" and \"continue_final_message\" to true",
-                ));
-            }
-            if !assistant {
-                return Err(ApiError::bad(
-                    "\"continue_final_message\" needs an assistant message at the end of \"messages\"",
-                ));
-            }
-            w
-        }
-        None if assistant => {
-            if msgs.len() >= 2 && role(&msgs[msgs.len() - 2]).as_deref() == Some("assistant") {
-                return Err(ApiError::bad(
-                    "cannot have 2 or more assistant messages at the end of the list",
-                ));
-            }
-            None
-        }
-        None => return Ok(None),
-    };
-    if last
-        .get("tool_calls")
-        .and_then(Value::as_array)
-        .is_some_and(|c| !c.is_empty())
-    {
-        return Err(ApiError::bad(
-            "cannot continue an assistant message that contains tool calls",
-        ));
-    }
-    let text = |v: Option<&Value>| match v {
-        Some(Value::String(s)) => s.clone(),
-        Some(Value::Array(parts)) => parts
-            .iter()
-            .filter_map(|p| p.get("text").and_then(Value::as_str))
-            .collect::<Vec<_>>()
-            .join("\n\n"),
-        _ => String::new(),
-    };
-    let reasoning = text(last.get("reasoning_content").or(last.get("reasoning")));
-    Ok(Some((want, reasoning, text(last.get("content")))))
 }
 
 fn num(req: &Value, key: &str) -> Result<Option<f64>, ApiError> {

@@ -38,6 +38,7 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 mod images;
 pub use images::VisionApi;
+mod cont;
 mod prepare;
 pub use prepare::*;
 mod prompt_tokens;
@@ -46,6 +47,7 @@ mod chat;
 use chat::*;
 mod report;
 use report::*;
+mod sysend;
 
 /// The name the server answers with (any requested model name is accepted).
 pub const MODEL_ID: &str = "amd-engine";

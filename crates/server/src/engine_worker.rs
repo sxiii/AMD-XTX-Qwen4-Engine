@@ -281,6 +281,8 @@ fn serve(
             });
             sink.tokens(t)
         };
+        // DC9: the end of this request's system messages — the session checkpoints it, protected
+        sess.set_sys_end(req.sys_end);
         // A cold request takes over the decoder. Older parked conversations
         // still own their host buffers and can be resumed by later requests.
         let mut cold = Session::default();
@@ -358,37 +360,17 @@ fn serve(
                 if let Some(f) = round_log.as_mut() {
                     write_rounds(f, &req.prompt, seed, &g);
                 }
-                let stats = GenStats {
-                    prompt_n: req.prompt.len() - s.reused,
-                    cache_n: s.reused,
-                    prompt_s: s.prompt_s,
-                    predicted_n: g.tokens.len(),
-                    predicted_s: s.gen_s,
-                    draft_n: s.drafted,
-                    draft_n_accepted: s.accepted,
-                    eog: g.eog,
+                let stats = GenStats::new(
+                    &g,
+                    req.prompt.len() - s.reused,
+                    req.images.len(),
                     load_s,
-                    first_s: s.first_s,
-                    total_s: t_req.elapsed().as_secs_f64(),
-                    round_ms: s.round_s.iter().map(|x| x * 1e3).collect(),
-                    host_us: s.host.per_round_us(s.gen_s, s.rounds + s.plain_steps),
-                    short_miss: s.short_miss,
-                    image_n: req.images.len(),
+                    t_req.elapsed().as_secs_f64(),
                     image_encoded,
                     image_s,
-                    parked: s.parked || cold_parked,
-                    unparked: s.unparked,
-                    swap_s: s.swap_s + cold_park_s,
-                    ckpt_n: s.ckpts,
-                    ckpt_s: s.ckpt_s,
-                    resume_src: s.resume_src,
-                    tier_flips: s.tier_flips,
-                    tier_flip_s: s.tier_flip_s,
-                    pre_resume_s: s.pre_resume_s,
-                    pre_shortlist_s: s.pre_shortlist_s,
-                    pre_suffix_s: s.pre_suffix_s,
-                    slot_promos: s.slot_promos.clone(),
-                };
+                    s.parked || cold_parked,
+                    s.swap_s + cold_park_s,
+                );
                 sink.finish(Ok(stats.clone()));
                 hud::update(&opt.hud, |s| {
                     s.phase = hud::Phase::Idle;

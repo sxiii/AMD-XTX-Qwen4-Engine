@@ -102,6 +102,7 @@ async fn chat_inner(app: Arc<App>, body: Bytes) -> Result<Response, ApiError> {
     let par = chat_params(&app, &req, &prep)?;
     let Prepared {
         ids,
+        sys_end,
         images,
         thinking,
         continues,
@@ -132,6 +133,7 @@ async fn chat_inner(app: Arc<App>, body: Bytes) -> Result<Response, ApiError> {
         req: GenRequest {
             cache_prompt,
             prompt: ids,
+            sys_end: sys_end.map(|k| k as u32),
             images,
             max_tokens: par.max_tokens,
             sampling: par.sampling,

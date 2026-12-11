@@ -55,6 +55,9 @@ pub struct ImageInput {
 pub struct GenRequest {
     pub cache_prompt: bool,
     pub prompt: Vec<u32>,
+    /// DC9: the end of the leading system messages in `prompt` — the engine checkpoints it and
+    /// protects it from eviction, so a compaction or a rewritten history resumes there.
+    pub sys_end: Option<u32>,
     /// The prompt's images, in order.
     pub images: Vec<ImageInput>,
     /// ≥ 1, and prompt + max_tokens fit the context.
@@ -115,6 +118,57 @@ pub struct GenStats {
     pub pre_suffix_s: f64,
     /// Slots `attn_promote` gave out per cache during the request (DC2).
     pub slot_promos: Vec<u32>,
+}
+
+impl GenStats {
+    /// What the engine worker reports after a generation (DC2): the engine's counters and the
+    /// tokens the request produced, with the wall seconds around it (`load_s`, `total_s`) and the
+    /// cold-request parking folded in (`parked`, `swap_s`).
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        g: &engine::spec::Generated,
+        prompt_new: usize,
+        images_n: usize,
+        load_s: f64,
+        total_s: f64,
+        image_encoded: usize,
+        image_s: f64,
+        parked: bool,
+        swap_s: f64,
+    ) -> Self {
+        let s = &g.stats;
+        Self {
+            prompt_n: prompt_new,
+            cache_n: s.reused,
+            prompt_s: s.prompt_s,
+            predicted_n: g.tokens.len(),
+            predicted_s: s.gen_s,
+            draft_n: s.drafted,
+            draft_n_accepted: s.accepted,
+            eog: g.eog,
+            load_s,
+            first_s: s.first_s,
+            total_s,
+            round_ms: s.round_s.iter().map(|x| x * 1e3).collect(),
+            host_us: s.host.per_round_us(s.gen_s, s.rounds + s.plain_steps),
+            short_miss: s.short_miss,
+            image_n: images_n,
+            image_encoded,
+            image_s,
+            parked,
+            unparked: s.unparked,
+            swap_s,
+            ckpt_n: s.ckpts,
+            ckpt_s: s.ckpt_s,
+            resume_src: s.resume_src,
+            tier_flips: s.tier_flips,
+            tier_flip_s: s.tier_flip_s,
+            pre_resume_s: s.pre_resume_s,
+            pre_shortlist_s: s.pre_shortlist_s,
+            pre_suffix_s: s.pre_suffix_s,
+            slot_promos: s.slot_promos.clone(),
+        }
+    }
 }
 
 #[derive(Debug, Clone)]

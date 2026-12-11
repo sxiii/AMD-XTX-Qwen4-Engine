@@ -46,6 +46,9 @@ pub fn generate_in(
         (start, st.reused) = (0, 0);
     }
     plan.place(dec, start, np, cfg.prefill);
+    // DC9: the system message's end — a checkpoint this request's pins protect (the chunk that
+    // holds it is cut to end exactly there)
+    let mut sys = SysCkpt::new(dec, sess.sys_end, start, np, &sess.pins);
     // Whatever is in the context is likely to be produced again: make it draftable. The decoder holds
     // [0..start) and its ring took those tokens when it fed them (DC11): only the new ones are added.
     let t_sl = Instant::now();
@@ -86,7 +89,7 @@ pub fn generate_in(
         // Prefill chunks first (TODO 7.1), of any size (7.7). A chunk with MTP cells needs the hidden
         // row of the position before it: after a window (a resumed sequence) one quiet step comes first.
         let left = np - 1 - pos;
-        let chunk = ch.at(pos);
+        let chunk = sys.cut(pos, ch.at(pos));
         let fits = cfg.prefill && dec.prefill_fits(pos as u32, chunk as u32);
         let (rows, want_chunk) = plan.chunk(pos, chunk, fits, ch.min(pos, chunk));
         if want_chunk && (!spec || dec.prefill_ready(pos as u32)) {
@@ -109,9 +112,10 @@ pub fn generate_in(
             r?;
             ahead = v.map(|v| (next.0, next.1, v));
             pos += chunk;
+            sys.reach(dec, &mut st, pos, None)?;
             let ck0 = st.ckpt_s;
             if plan.due(cfg.ckpt_every, pos, last_ck, np) {
-                checkpoint(dec, &mut st, pos, None, np - 1)?;
+                checkpoint(dec, &mut st, pos, None, &sys.prot)?;
                 last_ck = pos;
             }
             dec.pf_trace_line(st.ckpt_s - ck0);
@@ -132,15 +136,17 @@ pub fn generate_in(
             dec.step_quiet(prompt[pos], pos as u32, &ple(&prompt[..pos], prompt[pos]))?;
             pos += 1;
         }
+        sys.reach(dec, &mut st, pos, spec.then(|| prompt[pos]))?;
         if plan.due(cfg.ckpt_every, pos, last_ck, np) {
-            checkpoint(dec, &mut st, pos, spec.then(|| prompt[pos]), np - 1)?;
+            checkpoint(dec, &mut st, pos, spec.then(|| prompt[pos]), &sys.prot)?;
             last_ck = pos;
         }
     }
     // The next request's history will differ from this sequence somewhere after the prompt: keep the
     // state of this point (unless the request resumed exactly here from a checkpoint).
-    if dec.checkpoint_at(np as u32 - 1) != Some(np as u32 - 1) {
-        checkpoint(dec, &mut st, np - 1, spec.then(|| prompt[np - 1]), np - 1)?;
+    let pin = np - 1;
+    if dec.checkpoint_at(pin as u32) != Some(pin as u32) {
+        checkpoint(dec, &mut st, pin, spec.then(|| prompt[pin]), &sys.prot)?;
     }
     // committed tokens are fed before each proposal; the region starts where the prompt ends
     let t_sfx = Instant::now();
@@ -175,7 +181,7 @@ pub fn generate_in(
         // ... and somewhere inside the answer: keep points there too
         if cfg.ckpt_gen > 0 && pos0 - last_ck >= cfg.ckpt_gen {
             let t = Instant::now();
-            checkpoint(dec, &mut st, pos0, spec.then_some(id_last), np - 1)?;
+            checkpoint(dec, &mut st, pos0, spec.then_some(id_last), &sys.prot)?;
             tl.ckpt_s += t.elapsed().as_secs_f64();
             last_ck = pos0;
         }
@@ -372,15 +378,7 @@ pub fn generate_in(
                 round_s,
             ));
         }
-        if let Some(e) = experts {
-            st.experts.push(ExpertRound {
-                cols: e.cols as u8,
-                taken: n_cols as u8,
-                distinct: e.distinct(),
-                trunk_s: trunk_s as f32,
-                round_s,
-            });
-        }
+        st.push_expert(experts, n_cols, trunk_s, round_s);
     }
     st.gen_s = t_gen.elapsed().as_secs_f64();
     st.host = tl;
@@ -395,6 +393,7 @@ pub fn generate_in(
     plan.mark(&mut sess.seq);
     sess.spec = spec;
     sess.np = np;
+    sess.set_pins(np);
     Ok(Generated {
         tokens: seq[np..].to_vec(),
         eog,

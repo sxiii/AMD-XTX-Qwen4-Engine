@@ -57,12 +57,15 @@ pub(super) fn resume(
     let leaves = sess.fed > 0 && same + 1 < sess.np && sess.fed >= r_live + SWAP_MIN;
     if park > 0 && (leaves || (best.is_some() && sess.fed >= SWAP_MIN)) {
         let fed = sess.fed as u32;
+        let mut prot = Vec::with_capacity(3);
+        prot.push(r_live as u32);
+        prot.extend_from_slice(&sess.pins);
         checkpoint(
             dec,
             st,
             sess.fed,
             sess.spec.then(|| sess.seq[sess.fed]),
-            r_live,
+            &prot,
         )?;
         let keep = best.map(|(_, used)| used);
         if dec.checkpoint_at(fed) == Some(fed) && sess.make_room(dec, park, fed, keep, stays) {
