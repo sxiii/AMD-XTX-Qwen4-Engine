@@ -4,6 +4,7 @@
 //! the products once per union cell for both columns and writes the partials `attn_combine` merges.
 
 use super::*;
+use crate::attn::{pair_union_shared, pair_union_words};
 
 /// u32 words per pair in the union scratch (`USTRIDE` of both kernels).
 const USTRIDE: u64 = 1028;
@@ -46,14 +47,21 @@ pub(super) struct Pair {
 }
 
 impl Pair {
-    /// `None` with `PF_ATTN_PAIR=0`, `PF_ATTN_WMMA=1` or in exact mode. `hot` as for [`Prefill::new`].
+    /// `None` with `PF_ATTN_PAIR=0`, `PF_ATTN_WMMA=1` or in exact mode, and when the union's bitmap
+    /// does not fit the card's shared memory (a 1,048,576 context, TODO LW5): prefill takes the
+    /// `pf_attn_q8` / ring-sparse forms instead. `hot` as for [`Prefill::new`].
     pub(super) fn new(gpu: &Gpu, ctx: u32, hot: u32) -> Result<Option<Pair>> {
         let is = |n: &str, v: &str| std::env::var(n).is_ok_and(|x| x == v);
         if is("PF_ATTN_PAIR", "0") || is("PF_ATTN_WMMA", "1") || is("PF_EXACT", "1") {
             return Ok(None);
         }
-        // the union's bitmap: one bit per block of the context
-        let words = (ctx / 128).max(1);
+        // the union's bitmap: one bit per block of the context, one bitmap per column
+        let words = pair_union_words(ctx);
+        // gfx1100 gives a workgroup 64 KiB of shared memory; two bitmaps and the wave sums of a
+        // 1,048,576 context do not fit (TODO LW5: a two-level union would)
+        if pair_union_shared(ctx) > 65_536 {
+            return Ok(None);
+        }
         Ok(Some(Pair {
             union: gpu.kernel("pf_pair_union", kernels::PF_PAIR_UNION, 32, &[words])?,
             attn: gpu.kernel("pf_attn_pair", kernels::PF_ATTN_PAIR, 32, &[0, 0])?,

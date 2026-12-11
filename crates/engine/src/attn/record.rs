@@ -302,9 +302,9 @@ impl AttnKernels {
         }
     }
 
-    /// The top-k of `stride` > 32,768 blocks (a multiple of 32,768, at most 16 slices): a top-k per
-    /// slice, a barrier, the merge. The same selection as [`Self::record_topk_form`]; the score array
-    /// holds the slices' candidates afterwards.
+    /// The top-k of `stride` > 32,768 blocks ([`topk_slices`], at most 16 slices, the last one short
+    /// for contexts that are no multiple of 131,072): a top-k per slice, a barrier, the merge. The same
+    /// selection as [`Self::record_topk_form`]; the score array holds the slices' candidates afterwards.
     #[allow(clippy::too_many_arguments)]
     pub fn record_topk_sliced(
         &self,
@@ -316,11 +316,7 @@ impl AttnKernels {
         stride: u32,
         cols: u32,
     ) {
-        let slices = stride / 32768;
-        assert!(
-            stride.is_multiple_of(32768) && (1..=16).contains(&slices),
-            "attn_topk_wide1/2: 1 … 16 slices of 32,768 blocks"
-        );
+        let slices = topk_slices(stride);
         let args = TopkArgs {
             step,
             score,
@@ -328,6 +324,7 @@ impl AttnKernels {
             nsel,
             k: TOP_BLOCKS,
             stride,
+            slices,
         };
         r.dispatch(&self.topk_sliced[0], [cols, slices, 1], &args);
         r.barrier();
@@ -361,6 +358,7 @@ impl AttnKernels {
                 nsel,
                 k: TOP_BLOCKS,
                 stride,
+                slices: 1,
             },
         );
     }

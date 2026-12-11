@@ -6,7 +6,9 @@
 // at [s · 32768 + k, + 2k)), written in ascending block order with the count, as `attn_topk` writes them.
 // The candidates are in ascending block order (slices ascending, each list ascending, padding last), so
 // `attn_topk`'s rule on the candidate index — larger score first, the lower index on ties — is the rule
-// on the block index. At most 16 slices (8,192 candidates, 8 keys per thread; a context of 2,097,152).
+// on the block index. The context needs `slices = ceil(stride / 32768)` slices (the last one short for
+// contexts that are no multiple of 131,072; at most 16 slices, 8,192 candidates, 8 keys per thread, a
+// context of 2,097,152).
 #include "common.glsl"
 layout(local_size_x = 1024) in;
 layout(push_constant, scalar) uniform P {
@@ -16,6 +18,7 @@ layout(push_constant, scalar) uniform P {
     U32Buf nsel;   // out u32[0] = k
     uint k;
     uint stride;   // blocks between the columns' score arrays
+    uint slices;   // slices stage 1 wrote candidates for (ceil(stride / 32768))
 } p;
 #define MAXPER 8u
 #define SLICE 32768u
@@ -49,7 +52,7 @@ void main() {
         if (lid == 0u) p.nsel.v[so] = nvt;
         return;
     }
-    uint nv = (p.stride / SLICE) * p.k;   // candidates
+    uint nv = p.slices * p.k;   // candidates: every slice wrote k of them, padding last
     uint per = (nv + 1023u) / 1024u;
     uint b0 = min(lid * per, nv);
     uint n = min(b0 + per, nv) - b0;

@@ -286,11 +286,12 @@ fn tier_sizes() {
         "KV_SLOTS changes the plan"
     );
     // the slot cache of 4,096 blocks per cache (TODO T3) comes out of the ring: 17.3–18.0 MiB
-    // 307,200 / 512,000 are the rounded long windows of TODO LW (exact 300K / 500K fail the
-    // alignment asserts); 524,288 / 1,048,576 were planned here before them
+    // 307,200 / 512,000 / 524,288 / 1,048,576 are the long windows of TODO LW (the exact 300K /
+    // 500K fail the alignment asserts); 524,288 was planned here before 307,200 / 512,000 joined
     for (ctx, hot) in [
         (262144u32, 106496u32),
         (307200, 103424),
+        (512000, 91136),
         (524288, 90112),
         (1048576, 59392),
     ] {
@@ -318,4 +319,39 @@ fn tier_sizes() {
             (total as f64 - base as f64) / MIB as f64
         );
     }
+}
+
+/// Long windows (TODO LW): the sliced indexer top-k (`attn_topk_wide1/2`) plans `ceil(stride / 32,768)`
+/// slices over the score array's stride (context / 4 blocks); the last slice is short when the context
+/// is no multiple of 131,072 — 307,200 and 512,000 are not (they panicked the recording before
+/// [`engine::attn::topk_slices`], which also asserts the last slice keeps its 2 · TOP_BLOCKS candidate
+/// words in bounds). The union bitmap of `pf_pair_union` grows with the context too: two bitmaps plus
+/// the wave sums must fit the card's 64 KiB of shared memory, which a 1,048,576 context does not
+/// (TODO LW5) — prefill takes the `pf_attn_q8` / ring-sparse forms there.
+#[test]
+fn topk_plan() {
+    use engine::attn::{pair_union_shared, pair_union_words, topk_slices};
+    for (ctx, slices) in [(262144u32, 2u32), (307200, 3), (512000, 4), (1048576, 8)] {
+        assert_eq!(topk_slices(ctx / 4), slices, "slices at {ctx}");
+        assert!(
+            ctx / 4 >= (slices - 1) * 32768 + 1024,
+            "last slice at {ctx}"
+        );
+        let words = pair_union_words(ctx);
+        assert_eq!(words, ctx / 128);
+        assert_eq!(pair_union_shared(ctx), 8 * u64::from(words) + 32);
+        if ctx >= 1048576 {
+            assert!(
+                pair_union_shared(ctx) > 65_536,
+                "the pair form cannot be built at {ctx}"
+            );
+        } else {
+            assert!(
+                pair_union_shared(ctx) <= 65_536,
+                "the pair form fits at {ctx}"
+            );
+        }
+    }
+    // the plain top-k holds 32,768 blocks; the sliced form starts above them
+    assert_eq!(topk_slices(32768), 1);
 }

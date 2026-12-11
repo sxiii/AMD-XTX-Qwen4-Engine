@@ -149,8 +149,10 @@ card bytes 143.4 / 143.3 / 143.6 MiB, at or below the 131072 cache's 144.0. Host
 O(depth): at 1,048,576 *est.* ≈ 10–13 ms per round. Prefill is the wall: the marginal rate fell
 5,470 → 1,340 tok/s from 0 → 246K (DC1) and DC3 / DC4 are its open fixes; a cold 1M prefill is
 *est.* tens of minutes, an agent append at 1M *est.* ≈ 1,000 tok/s. One kernel item:
-`pf_pair_union.comp` sizes its shared-memory bitmap for 262,144 positions (8 KB); at 1,048,576 that
-is 32 KB — inside gfx1100's 64 KB but at the cost of occupancy.
+`pf_pair_union.comp` sizes its shared-memory bitmap for 262,144 positions (8 KB per column, two
+columns); at 1,048,576 that is 32 KB per column — 64 KB of bitmaps plus the wave sums, over gfx1100's
+64 KB: the pair form cannot be built there (LW5). Until a two-level union lands, `Pair::new` returns
+`None` at 1,048,576 and prefill takes the `pf_attn_q8` / ring-sparse forms (LW6).
 
 - [x] LW1 `host` Plumbing. `--ctx` accepts 307200 / 512000 / 1048576 (`server/src/main.rs:79-88`,
   `args.rs` help, `engine_worker.rs` docs); the `PF_CTX` assert of `tests/prefill.rs:365` covers
@@ -174,6 +176,24 @@ is 32 KB — inside gfx1100's 64 KB but at the cost of occupancy.
   Decides when DC3 / DC4 become must-haves for the route. Bar: per-band fits recorded.
 - [ ] LW5 `card` The `pf_pair_union` bitmap at 1,048,576: 32 KB of shared or a two-level union.
   Bar: the kernel within +10 % of the 262,144 form's time.
+- [x] LW6 `host` The long-window recordings and the pair form. The sliced indexer top-k assumed a
+  stride that is a multiple of 32,768: at 307,200 (76,800 blocks) and 512,000 (128,000) the first
+  deep-form recording panicked the worker thread — the crossover sits at the shallow limit
+  101,376 = ring − 2,048 (89,088 at 512,000), i.e. the reported hang around 95K context, HUD stuck
+  at Decode and VRAM held, because the panic killed the worker mid-request. `topk_slices`
+  (`attn.rs`) now plans `ceil(stride / 32,768)` slices (3 / 4) and asserts the last slice keeps its
+  2 · 512 candidate words in bounds; `attn_topk_wide2` selects among `slices · k` candidates, so the
+  selection is the same at the multiple sizes (262,144 and 1,048,576 keep their 2 and 8 slices). And
+  the pair form's two bitmaps need 64 KB + 32 B of shared at 1,048,576 — over the card's 64 KB, so
+  `Pair::new` returns `None` there and prefill takes the `pf_attn_q8` / ring-sparse forms (LW5 keeps
+  the pair form as the perf work). Bar: `./check.sh` green; `tier_sizes` plans 512,000 (ring 91,136)
+  and the new `topk_plan` the slice counts 2 / 3 / 4 / 8 and the union fits 262,144 / 307,200 /
+  512,000 but not 1,048,576. Card check stays with LW2–LW4: decode past the shallow limit at
+  307,200 / 512,000 and the 1,048,576 load on the fallback prefill.
+  **Done 2026-12-11 (host only, no card here): `cargo fmt --all --check` and clippy `-D warnings`
+  clean, the kernels compile (glslangValidator via the gpu build script), `tier_sizes` and
+  `topk_plan` pass; the workspace's GPU tests need the card — the slice counts at 262,144 and
+  1,048,576 are unchanged, so the recordings replay as before there.**
 
 ## DC — Deep context 128K–256K: prefill and decode for agent sessions (2026-12-10)
 

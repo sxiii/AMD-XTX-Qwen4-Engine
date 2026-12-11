@@ -124,6 +124,7 @@ impl AttnKernels {
             nsel,
             k: TOP_BLOCKS,
             stride,
+            slices: 1,
         };
         r.dispatch(&self.topk, [cols, 1, 1], &args);
     }

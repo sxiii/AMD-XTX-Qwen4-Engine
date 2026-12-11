@@ -244,7 +244,11 @@ fn pf_pair_host_vs_device() {
         Ok(rd) => rd
             .filter_map(|e| {
                 let p = e.ok()?.path();
-                let rest = p.file_name()?.to_str()?.strip_prefix("sel-gpu-")?.strip_suffix(".bin")?;
+                let rest = p
+                    .file_name()?
+                    .to_str()?
+                    .strip_prefix("sel-gpu-")?
+                    .strip_suffix(".bin")?;
                 let rest = rest.strip_prefix("recall-").unwrap_or(rest);
                 Some((rest.parse().ok()?, p))
             })
@@ -252,7 +256,10 @@ fn pf_pair_host_vs_device() {
         Err(_) => Vec::new(),
     };
     if dumps.is_empty() {
-        println!("pf_pair_host: no sel-gpu-*.bin under {}, skipped", dir.display());
+        println!(
+            "pf_pair_host: no sel-gpu-*.bin under {}, skipped",
+            dir.display()
+        );
         return;
     }
     dumps.sort();
@@ -299,14 +306,15 @@ fn pf_pair_host_vs_device() {
                     let pa = step + 2 * pair as u32;
                     let pb = pa + 1;
                     let nva = (pa + 1) / 4;
-                    let tail_a = (pa + 1) % 4 != 0;
-                    let tail_b = (pb + 1) % 4 != 0;
+                    let tail_a = !(pa + 1).is_multiple_of(4);
+                    let tail_b = !(pb + 1).is_multiple_of(4);
                     // pf_pair_union: the two columns' blocks merged ascending, one record each;
                     // a selected block is complete at its column, so the kernel reads all 4 cells
                     let mut ia = 0;
                     let mut ib = 0;
                     while ia < sel_a.len() || ib < sel_b.len() {
-                        let b = if ib >= sel_b.len() || (ia < sel_a.len() && sel_a[ia] <= sel_b[ib]) {
+                        let b = if ib >= sel_b.len() || (ia < sel_a.len() && sel_a[ia] <= sel_b[ib])
+                        {
                             ia += 1;
                             sel_a[ia - 1]
                         } else {
