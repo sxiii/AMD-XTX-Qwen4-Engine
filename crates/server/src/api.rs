@@ -49,8 +49,18 @@ mod report;
 use report::*;
 mod sysend;
 
-/// The name the server answers with (any requested model name is accepted).
-pub const MODEL_ID: &str = "amd-engine";
+/// The name the server answers with when neither `--model-id` nor the GGUF's `general.name` gives
+/// one (any requested model name is accepted).
+pub const DEFAULT_MODEL_ID: &str = "amd-engine";
+
+/// The name a model file reports: its `general.name`, trimmed; `None` when the file carries none.
+pub fn model_id_of(m: &model::gguf::Model) -> Option<String> {
+    m.kv_str("general.name")
+        .ok()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(String::from)
+}
 
 #[derive(Default)]
 pub struct Metrics {
@@ -88,6 +98,9 @@ pub struct App {
     /// The engine's settings as `/v1/models` reports them (`meta.engine`), for the benchmark's
     /// environment block (TODO B1). Set by `main`.
     pub config: Value,
+    /// The name the endpoint reports (`--model-id`, else the GGUF's `general.name`, else
+    /// [`DEFAULT_MODEL_ID`]). Any requested model name is accepted.
+    pub model_id: String,
     started: u64,
     next_id: AtomicU64,
 }
@@ -138,6 +151,7 @@ impl App {
             stream_wait: Duration::from_secs(3),
             metrics: Metrics::default(),
             config: json!({}),
+            model_id: model_id_of(m).unwrap_or_else(|| DEFAULT_MODEL_ID.to_string()),
             started: now(),
             next_id: AtomicU64::new(0),
         })
@@ -234,7 +248,7 @@ async fn models(State(app): State<Arc<App>>) -> Json<Value> {
     Json(json!({
         "object": "list",
         "data": [{
-            "id": MODEL_ID,
+            "id": app.model_id,
             "object": "model",
             "created": app.started,
             "owned_by": "amd-engine",

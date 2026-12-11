@@ -23,6 +23,13 @@ fn weights() -> Option<&'static model::Weights> {
     .as_ref()
 }
 
+/// The name the server reports: the GGUF's `general.name`, else `amd-engine` (rig_with's App::new).
+fn reported_model_id() -> String {
+    weights()
+        .and_then(|w| server::api::model_id_of(&w.model))
+        .unwrap_or_else(|| "amd-engine".into())
+}
+
 /// What the scripted worker does and what it saw.
 #[derive(Default)]
 struct Script {
@@ -286,7 +293,7 @@ async fn non_streaming_answer() {
     .await;
     assert_eq!(s, StatusCode::OK, "{v}");
     assert_eq!(v["object"], "chat.completion");
-    assert_eq!(v["model"], "amd-engine");
+    assert_eq!(v["model"], reported_model_id());
     let c = &v["choices"][0];
     assert_eq!(c["message"]["role"], "assistant");
     assert_eq!(c["message"]["reasoning_content"], "Let me think — größer.");
@@ -579,7 +586,7 @@ async fn small_routes() {
 
     let (_, b) = call(&r, "GET", "/v1/models", None).await;
     let v: Value = serde_json::from_str(&b).unwrap();
-    assert_eq!(v["data"][0]["id"], "amd-engine");
+    assert_eq!(v["data"][0]["id"], reported_model_id());
     assert_eq!(v["data"][0]["meta"]["n_ctx"], 4096);
     assert!(v["data"][0]["meta"]["engine"].is_object());
     let (s, b) = call(&r, "GET", "/health", None).await;

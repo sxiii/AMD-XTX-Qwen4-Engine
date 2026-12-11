@@ -225,6 +225,7 @@ fn main() {
         || model::gguf::locate::find_model().unwrap_or_else(|e| die(e)),
         std::path::PathBuf::from,
     );
+    let model_id = arg("--model-id");
     let w = Arc::new(
         model::Weights::open(&path)
             .unwrap_or_else(|e| die(format!("cannot open {}: {e}", path.display()))),
@@ -270,6 +271,9 @@ fn main() {
     let loaded = Arc::new(AtomicBool::new(false));
     let mut app =
         App::new(&w.model, opt.ctx as usize, tx, loaded.clone()).unwrap_or_else(|e| die(e));
+    if let Some(id) = model_id {
+        app.model_id = id;
+    }
     if let Some(v) = &opt.vision {
         let m = model::gguf::Model::open(&v.mmproj)
             .unwrap_or_else(|e| die(format!("cannot open {}: {e}", v.mmproj.display())));
