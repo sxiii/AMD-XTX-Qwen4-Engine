@@ -246,7 +246,19 @@ measurement decides.
   carry over. Test: DC1's curve and kernels; at ctx 131072 depth 126K, untiered / `KV_HOT=130048 KV_SHALLOW=0`
   (ring forms, nothing cold) / `KV_HOT=106496` / `KV_HOT=65536` → form overhead, cold cost, slope per cold
   cell; `kv_host` gains `pf_pair_host_vs_device` on DC1's dumped selections (does a block re-read by 32 pairs
-  cost once in L2 or 32×). Bar: the cold part ≥ 10 % of a served chunk at 200K → kernel box: gather a round's
+  cost once in L2 or 32×).
+  **Host half done 2026-12-11 (no card): `pf_pair_host_vs_device` replays DC1's GPU dumps**
+  (`bench/results/DC-20261210-220651/sel-gpu-*.bin`, gitignored; skipped when absent) host-side through
+  `pf_pair_union`'s pair unions (tail records included) and `pf_attn_pair`'s cold rule at `KV_HOT=106496`.
+  Per layer·round the round's 32 pair unions make ≈ 23–25K records against ≈ 4.1–6.2K distinct blocks —
+  3.9–5.7× re-reads, the 32 × 730 vs 4.9K estimate confirmed. Cold share of the cells read: 0 % at
+  101–103K (whole round inside the ring), 1.3–1.9 % at 109–111K, 16.8 / 25.3 / 25.2 % at 164–166K,
+  13.6 / 14.3 / 25.5 % at 205–207K, 14.5 / 30.9 / 44.5 % at 246–248K, 72.7 % on the 248,832 recall chunk —
+  ≈ 0–456 ms of PCIe per 1,024-token chunk at T0's 27.8 GB/s (cold cells × 1,088 B), and the cold ms ride
+  the deep wall spikes (851 ms at 246,784 ↔ 184 ms cold; 499 ms at 206,848 ↔ 157 ms). Bar met: the served
+  chunks at 200K read 17.8 % of their cells cold (≥ 10 % → the kernel box). The card half — the KV_HOT
+  curve at depth 126K, and whether a re-read costs once in L2 or 32× — stays gated on stopping the 18090
+  server. Bar: the cold part ≥ 10 % of a served chunk at 200K → kernel box: gather a round's
   (or chunk's) cold union into VRAM once, or promote it into the slots.
 - [ ] DC4 **Prefill indexer score is O(depth) per round and reloads its queries per 32 blocks.**
   `pf_attn_score` reads the pooled keys once per round (16 MB per layer at 250K, 32× per layer and chunk),

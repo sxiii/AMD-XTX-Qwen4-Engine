@@ -3,12 +3,14 @@
 //! Same partials bit for bit; then µs per dispatch for 1–4 columns with (a) 512 blocks drawn evenly from
 //! the whole depth, a different draw for every dispatch of the chain, and (b) the 512 most recent blocks;
 //! then the copy rates card → host (the mirror of completed cells) and host → card (a ring refill).
-//! Synthetic cells, no model file.
+//! Synthetic cells, no model file. `pf_pair_host_vs_device` (TODO DC3) needs no card: it replays
+//! DC1's dumped GPU selections host-side and counts what the pair-union stage reads cold over PCIe.
 //! `cargo test -p engine --release --test kv_host -- --ignored --nocapture`
 
-use engine::attn::{AttnKernels, N_CHUNKS, TOP_BLOCKS};
+use engine::attn::{AttnKernels, HOT_AHEAD, N_CHUNKS, TOP_BLOCKS};
 use gpu::{Gpu, Heap, Staging};
 use reference::ops::f32_to_f16;
+use std::path::Path;
 use std::time::Instant;
 
 const C: u64 = 4;
@@ -219,4 +221,146 @@ fn kv_host_vs_device() {
     g.free(dev);
     g.free(host);
     g.free(ar.buffer);
+}
+
+/// The host half of DC3, on DC1's GPU selection dumps (`bench/results/DC-20261210-220651/`,
+/// gitignored; skipped when absent): one file per 1,024-token chunk — 10 layers × 16 rounds × 64
+/// columns, each column a u32 count then that many ascending block ids. Each round's selections go
+/// through `pf_pair_union` host-side — the union of the pair's two columns' blocks plus the tail
+/// block, records ascending (`kernels/pf_pair_union.comp`) — and through `pf_attn_pair`'s cold
+/// rule: a cell more than HOT − HOT_AHEAD behind the round's column 0 is read from the host planes
+/// over PCIe, the rest from the ring (`kernels/pf_attn_pair.comp:43-49`). Counted per chunk: the
+/// block re-reads the 32 pair unions of a layer·round make — a block every column selects lands in
+/// 32 of them — against the blocks unique to the round, and the cold share of the reads. Whether a
+/// re-read then costs once in L2 or 32× is the card half's question; this is the numerator either way.
+/// `cargo test -p engine --release --test kv_host -- --ignored --nocapture pf_pair_host_vs_device`
+#[test]
+#[ignore = "needs the DC1 GPU selection dumps (host only)"]
+fn pf_pair_host_vs_device() {
+    // the ring the 262,144 route serves with (KV_HOT)
+    const HOT: u32 = 106496;
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../bench/results/DC-20261210-220651");
+    let mut dumps: Vec<(u32, std::path::PathBuf)> = match std::fs::read_dir(&dir) {
+        Ok(rd) => rd
+            .filter_map(|e| {
+                let p = e.ok()?.path();
+                let rest = p.file_name()?.to_str()?.strip_prefix("sel-gpu-")?.strip_suffix(".bin")?;
+                let rest = rest.strip_prefix("recall-").unwrap_or(rest);
+                Some((rest.parse().ok()?, p))
+            })
+            .collect(),
+        Err(_) => Vec::new(),
+    };
+    if dumps.is_empty() {
+        println!("pf_pair_host: no sel-gpu-*.bin under {}, skipped", dir.display());
+        return;
+    }
+    dumps.sort();
+    println!(
+        "pf_pair_host: DC1's GPU selections replayed host-side | per layer·round: re-reads = the \
+         records of the round's 32 pair unions, unique = the round's distinct blocks, cold = cells \
+         behind HOT − HOT_AHEAD (KV_HOT={HOT}) — the ones a tiered cache reads over PCIe; \
+         PCIe ms at T0's 27.8 GB/s cold host read"
+    );
+    let mut results: Vec<(u32, f64)> = Vec::new();
+    for (pos, p) in &dumps {
+        let raw = std::fs::read(p).unwrap();
+        let mut sels: Vec<Vec<u32>> = Vec::with_capacity(10 * 16 * 64);
+        let mut at = 0;
+        while at < raw.len() {
+            let n = u32::from_le_bytes(raw[at..at + 4].try_into().unwrap()) as usize;
+            at += 4;
+            sels.push(
+                raw[at..at + 4 * n]
+                    .chunks(4)
+                    .map(|w| u32::from_le_bytes(w.try_into().unwrap()))
+                    .collect(),
+            );
+            at += 4 * n;
+        }
+        assert_eq!(
+            sels.len(),
+            10 * 16 * 64,
+            "{} is not 10 × 16 × 64 columns",
+            p.display()
+        );
+        let mut seen = vec![false; ((pos + 1024) / 4 + 1) as usize];
+        let (mut rep, mut uniq, mut cells, mut cold) = (0usize, 0usize, 0u64, 0u64);
+        for l in 0..10 {
+            for rb in 0..16 {
+                seen.fill(false);
+                let base = ((l * 16 + rb) * 64) as usize;
+                let step = pos + 64 * rb;
+                // cells below this are cold: cell + HOT < step + HOT_AHEAD
+                let lim = step as i64 + HOT_AHEAD as i64 - HOT as i64;
+                for pair in 0..32 {
+                    let sel_a = &sels[base + 2 * pair];
+                    let sel_b = &sels[base + 2 * pair + 1];
+                    let pa = step + 2 * pair as u32;
+                    let pb = pa + 1;
+                    let nva = (pa + 1) / 4;
+                    let tail_a = (pa + 1) % 4 != 0;
+                    let tail_b = (pb + 1) % 4 != 0;
+                    // pf_pair_union: the two columns' blocks merged ascending, one record each;
+                    // a selected block is complete at its column, so the kernel reads all 4 cells
+                    let mut ia = 0;
+                    let mut ib = 0;
+                    while ia < sel_a.len() || ib < sel_b.len() {
+                        let b = if ib >= sel_b.len() || (ia < sel_a.len() && sel_a[ia] <= sel_b[ib]) {
+                            ia += 1;
+                            sel_a[ia - 1]
+                        } else {
+                            ib += 1;
+                            sel_b[ib - 1]
+                        };
+                        if ib < sel_b.len() && sel_b[ib] == b {
+                            ib += 1;
+                        }
+                        if !seen[b as usize] {
+                            seen[b as usize] = true;
+                            uniq += 1;
+                        }
+                        rep += 1;
+                        cells += 4;
+                        cold += (lim - 4 * b as i64).clamp(0, 4) as u64;
+                    }
+                    // the tail block gets a record too, with its cells up to the column's position
+                    // (up to pb when column B has a tail); one it selected is already counted above
+                    if (tail_a || tail_b) && !seen[nva as usize] {
+                        let hi = if tail_b { pb } else { pa };
+                        let n = (hi + 1 - 4 * nva) as usize;
+                        seen[nva as usize] = true;
+                        uniq += 1;
+                        rep += 1;
+                        cells += n as u64;
+                        cold += (lim - 4 * nva as i64).clamp(0, n as i64) as u64;
+                    }
+                }
+            }
+        }
+        let pct = 100.0 * cold as f64 / cells as f64;
+        println!(
+            "{} (depth {pos}): {:.0} re-reads vs {:.0} unique per layer·round ({:.1}×), cold \
+             {pct:.1}% of the cells read, ≈ {:.0} ms of PCIe per chunk",
+            p.file_name().unwrap().to_string_lossy(),
+            rep as f64 / 160.0,
+            uniq as f64 / 160.0,
+            rep as f64 / uniq as f64,
+            cold as f64 * 1088.0 / 27.8e9 * 1e3,
+        );
+        results.push((*pos, pct));
+    }
+    // DC3's bar: the cold part of a served chunk at 200K
+    let band: Vec<f64> = results
+        .iter()
+        .filter(|(pos, _)| (200..204).contains(&(pos / 1024)))
+        .map(|(_, pct)| *pct)
+        .collect();
+    if !band.is_empty() {
+        println!(
+            "DC3 bar: the served chunks at 200K read {:.1}% of their cells cold (≥ 10% → the \
+             kernel box: gather a round's cold union into VRAM once, or promote it into the slots)",
+            band.iter().sum::<f64>() / band.len() as f64
+        );
+    }
 }
