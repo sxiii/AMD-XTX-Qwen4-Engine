@@ -5,7 +5,7 @@ So fast, that it as well might be MAD!... Tested on my desktop PC with Radeon 79
 
 Tested on 3 models - "Normal" Qwen4-35B-A3B-UD (Unsloth), as well as Obliterated (PersonneAdmin) and Heretic-v2 (OS-Software) versions. Scroll [down for model links](https://github.com/sxiii/MAD-Engine#test-platform-sxiii).
 
-Number close to ~475 tok/s peak (!) and ~270-370 tok/s stable on tests and actual use (depending on the use-case, context window and settings). So my local Qwen4 model is continuing on work and improvement on itself at this pace. Crazy! So latest versions include a lot of changes from "normal" Qwen4-35B-A3B as well as Qwen4-35B-A3B-ABLITERATED-IQ4_XS and heretic versions. So yes, it works with both "normal" Qwen4 (Unsloth) and Abliterated one. Tried the same quants.
+Number close to ~475 tok/s peak (!) and ~270-370 tok/s stable on tests and actual use (depending on the use-case, context window and settings). My local Qwen4 model is continuing on work and improvement on itself at this pace. Crazy! The latest versions include a lot of changes from "normal" Qwen4-35B-A3B model as well as Qwen4-35B-A3B-ABLITERATED-IQ4_XS and heretic versions. It works well with both "normal" Qwen4 (Unsloth) and Abliterated one. Tried the same quants.
 
 Most of the commits in this repo are made with this engine & qwen4 itself, while ideas for improvement came from original author, me, and also AI itself. Originally this is a fork of [AMD-XTX-Qwen4-Engine](https://github.com/Maggus407/AMD-XTX-Qwen4-Engine). This repo adds more interesting name, as well as TUI, and some extra things.
 
