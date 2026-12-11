@@ -12,7 +12,7 @@
 //! greedy decoding and for sampling with the same random stream (one draw per produced token: the draws
 //! of rejected columns are handed back).
 
-use crate::decode::{CKPT_SLOTS, Decoder, MAX_COLS, Parked, mtp_tail};
+use crate::decode::{CKPT_SLOTS, Decoder, MAX_COLS, Parked};
 use crate::sample::N_VOCAB;
 use crate::sample::{Mt19937, SampleParams};
 use gpu::Result;
@@ -20,13 +20,14 @@ use rayon::prelude::*;
 use std::time::Instant;
 
 mod chunks;
-use chunks::{CHUNK_MIN, Chunks};
+use chunks::{Chunks, chunk_min};
 mod generate;
+mod header;
 mod images;
 pub use images::ImageCells;
 mod resume;
 pub use generate::*;
-use resume::resume;
+use resume::begin;
 mod timeline;
 pub use timeline::Timeline;
 mod stats;
@@ -37,10 +38,8 @@ mod accept;
 pub use accept::{Verdict, column_draws, commit_draws, verdict};
 mod session;
 pub mod suffix;
-mod sysckpt;
 pub use session::Session;
 use session::{SWAP_MIN, Shelved, checkpoint};
-use sysckpt::SysCkpt;
 use timeline::{Probe, Side};
 
 /// Token ids ranked by frequency in local source code and documentation (`data/draft_vocab.u32`, made by

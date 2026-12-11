@@ -37,13 +37,14 @@ pub struct Session {
     pub(super) np: usize,
     pub(super) shelf: Vec<Shelved>,
     pub(super) clock: u64,
-    /// Checkpoint positions eviction must not take (DC9): the previous request's prompt end and
-    /// the system message's end, set at the end of every request ([`Session::set_pins`]).
-    pub(super) pins: Vec<u32>,
-    /// The end of the system messages of the last request that had some (the server's rendered
-    /// token index, [`Session::set_sys_end`]): the prompt loop checkpoints it and the pins
-    /// protect it, so a compaction or a rewritten history resumes there instead of at 0.
-    pub(super) sys_end: Option<u32>,
+    /// The ends of the last two prompts (TODO DC9): their checkpoints are where a rewritten turn
+    /// resumes, so eviction keeps them.
+    pub(super) pins: Vec<usize>,
+    /// Where the system part of the next prompt ends ([`Session::set_headers`]), ascending; empty =
+    /// unknown or too short to be worth a checkpoint.
+    pub(super) headers: Vec<usize>,
+    /// The suffix index of the last prompt (TODO DC11), for the next request to extend.
+    pub(super) index: Option<suffix::SuffixIndex>,
 }
 
 /// A sequence in host memory.
@@ -116,30 +117,44 @@ impl Session {
         true
     }
 
+    /// Where the system part of the next prompt ends: `marks` = the positions of its message starts
+    /// that can be such a point, ascending — the server passes the prompt's second `<|im_start|>`
+    /// (the template's own system block with the tool list ends there) and the first one that opens
+    /// a turn other than `system`. A prompt chunk ends at each and its checkpoint is kept, so a new
+    /// conversation, a compacted or a rewritten history on the same system part resumes behind it
+    /// (TODO DC9, TT1). A mark closer than [`header::MIN`] tokens to the one before (or to the
+    /// prompt's start) is left out: the chunk that would end there costs more than the tokens.
+    pub fn set_headers(&mut self, marks: &[usize]) {
+        self.headers = header::points(marks, header::min());
+    }
+
+    /// The checkpoints eviction keeps for a prompt ending at `pin`, and the header positions (none
+    /// when checkpoints are off: `every` = 0).
+    pub(super) fn keep(&self, pin: usize, every: usize) -> (Vec<usize>, Vec<usize>) {
+        let hdrs = if every > 0 {
+            self.headers.clone()
+        } else {
+            Vec::new()
+        };
+        let mut k = vec![pin];
+        k.extend(&hdrs);
+        k.extend(&self.pins);
+        (k, hdrs)
+    }
+
+    /// A prompt ended at `pin`: one of the two kept prompt ends.
+    pub(super) fn pin(&mut self, pin: usize) {
+        self.pins.push(pin);
+        if self.pins.len() > 2 {
+            self.pins.remove(0);
+        }
+    }
+
     /// Forgets the live sequence: the next request decodes its whole prompt (or resumes a parked one).
     pub fn clear(&mut self) {
         self.seq.clear();
         self.fed = 0;
         self.np = 0;
-        self.pins.clear();
-        self.sys_end = None;
-    }
-
-    /// DC9: the end of this request's system messages (a token index in its prompt); `None` when
-    /// it has none. The prompt loop checkpoints it when it passes it, and the request's pins
-    /// protect it from eviction.
-    pub fn set_sys_end(&mut self, end: Option<u32>) {
-        self.sys_end = end;
-    }
-
-    /// The pins of the request that just ended (DC9): its prompt end and the system end — what
-    /// the next request protects while its own checkpoints push the slots.
-    pub(super) fn set_pins(&mut self, np: usize) {
-        self.pins.clear();
-        self.pins.push(np as u32 - 1);
-        if let Some(k) = self.sys_end {
-            self.pins.push(k);
-        }
     }
 
     /// Moves the live sequence to host memory before a request that resets the decoder
@@ -155,10 +170,7 @@ impl Session {
         }
         // A parked sequence resumes at checkpoints only, so give its end one first.
         let mtp_tok = self.spec.then(|| self.seq[fed]);
-        let mut prot = Vec::with_capacity(3);
-        prot.push(fed as u32);
-        prot.extend_from_slice(&self.pins);
-        if checkpoint(dec, &mut st, fed, mtp_tok, &prot).is_err() {
+        if checkpoint(dec, &mut st, fed, mtp_tok, &[fed]).is_err() {
             return false;
         }
         if dec.checkpoint_at(fed as u32) != Some(fed as u32) {
@@ -258,23 +270,28 @@ fn victims(
 }
 
 /// [`Decoder::checkpoint`] with the bookkeeping; a checkpoint that finds no host memory is skipped.
-/// When the slots are full, [`evict`] makes room — but never at a position in `pins` (this request's
-/// prompt end, the pins the session carries from earlier requests, the system message's end) and
-/// never at the newest.
+/// When the slots are full, the checkpoint whose loss joins the two smallest neighbouring gaps makes
+/// room — but never one in `keep` (the end of this request's prompt, the most likely place for the next
+/// request to resume, and since DC9 the ends of the two prompts before and the end of the system
+/// message) and never the newest.
 pub(super) fn checkpoint(
     dec: &mut Decoder,
     st: &mut Stats,
     len: usize,
     mtp_tok: Option<u32>,
-    pins: &[u32],
+    keep: &[usize],
 ) -> Result<()> {
     let t = Instant::now();
+    let t0 = crate::decode::trace::mono();
     let l = dec.checkpoints();
-    if l.len() >= CKPT_SLOTS
-        && !l.contains(&(len as u32))
-        && let Some(i) = evict(&l, pins)
-    {
-        dec.checkpoint_drop(l[i]);
+    let held = l.len();
+    if l.len() >= CKPT_SLOTS && !l.contains(&(len as u32)) {
+        let gone = (0..l.len() - 1)
+            .filter(|&i| !keep.contains(&(l[i] as usize)))
+            .min_by_key(|&i| l[i + 1] - if i == 0 { 0 } else { l[i - 1] });
+        if let Some(i) = gone {
+            dec.checkpoint_drop(l[i]);
+        }
     }
     match dec.checkpoint(len as u32, mtp_tok) {
         Ok(()) => st.ckpts += 1,
@@ -282,18 +299,11 @@ pub(super) fn checkpoint(
         Err(e) => return Err(e),
     }
     st.ckpt_s += t.elapsed().as_secs_f64();
+    if crate::decode::trace::on() {
+        let ms = 1e3 * t.elapsed().as_secs_f64();
+        crate::decode::trace::emit("ckpt", t0, &format!("len={len} held={held}"), ms);
+    }
     Ok(())
-}
-
-/// The slot that makes room for a new checkpoint ([`checkpoint`]): the one whose loss joins the two
-/// smallest neighbouring gaps, never the newest (the last slot), never a position in `pins`; `None`
-/// when every candidate is pinned — the decoder's own eviction is the last resort then.
-fn evict(l: &[u32], pins: &[u32]) -> Option<usize> {
-    assert!(l.len() >= 2);
-    let gap = |i: usize| l[i + 1] - if i == 0 { 0 } else { l[i - 1] };
-    (0..l.len() - 1)
-        .filter(|&i| !pins.contains(&l[i]))
-        .min_by_key(|&i| gap(i))
 }
 
 #[cfg(test)]
@@ -306,21 +316,6 @@ mod tests {
             used,
             handed,
         }
-    }
-
-    #[test]
-    fn checkpoint_eviction() {
-        // prompt checkpoints every 2,048 and a dense generation cluster (every 256) at the end
-        let l = [2_048, 4_096, 6_144, 50_000, 50_256, 50_512];
-        // the smallest joined gap goes (inside the cluster), the newest stays
-        assert_eq!(evict(&l, &[]), Some(4));
-        // a pinned position is not taken: the next-smallest gap goes (a prompt checkpoint)
-        assert_eq!(evict(&l, &[50_256]), Some(0));
-        // every candidate pinned: none goes (the decoder's own eviction is the last resort)
-        assert_eq!(evict(&l, &[2_048, 4_096, 6_144, 50_000, 50_256]), None);
-        // the oldest's gap is its distance from the sequence start
-        let l = [100, 300, 500, 60_000];
-        assert_eq!(evict(&l, &[]), Some(0));
     }
 
     #[test]

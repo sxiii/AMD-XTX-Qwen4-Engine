@@ -9,12 +9,9 @@ refs/
 tools/tensor-dump/tensor-dump
 tools/tensor-dump/mtp-dump
 tools/tensor-dump/tensor-dump-vk
-# raw selection dumps of examples/sel_trace (TODO T0): 7.9 MB each, written again by a run
-bench/results/*/sel-*.bin
-# the run's own data files (bench-endpoint JSONL rows): local only, their metadata is tracked
-bench/results/*/*.jsonl
-# bench-endpoint runs written to the repo root (README's --out example): data files, local only
-/bench-local-*.jsonl
+# raw selection dumps of examples/sel_trace (TODO T0) and prefill_profile's PF_SEL_OUT (DC1): 7.9-43 MB each,
+# written again by a run
+bench/results/**/sel-*.bin
 # RGP captures of tools/console-exp-trace.sh (TODO F24): 16-43 MB each; their *.walk.txt is tracked
 bench/results/*/*.rgp
 # Claude Code worktrees and scratch
@@ -23,3 +20,12 @@ bench/results/*/*.rgp
 tools/tensor-dump/vision-dump
 tools/tensor-dump/dflash-dump
 .opencode
+# the run's own data files (bench-endpoint JSONL rows): local only, their metadata is tracked
+bench/results/*/*.jsonl
+# bench-endpoint runs written to the repo root (README's --out example): data files, local only
+/bench-local-*.jsonl
+# needle cases, token files and llama.cpp dumps (TODO NR2 / NR3): 25-180 MB, written again by
+# `tools/needle.py --cases`, `needle_trace --ids-only` and bench/results/NR3-20261211/dump.sh
+bench/results/NR*/cases/
+bench/results/NR*/**/ids/
+bench/results/NR*/llama/

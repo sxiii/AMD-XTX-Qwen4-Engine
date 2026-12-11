@@ -35,8 +35,6 @@ mod moe;
 mod mtp;
 mod pair;
 mod ple;
-mod tail;
-pub use tail::{mtp_tail, set_mtp_tail};
 
 /// Attention columns scored / attended per round (bounds the per-column scratch: scores, partial sums).
 pub(super) const ATT_ROUND: u32 = 64;
@@ -274,6 +272,8 @@ struct Addrs {
     hc: u64,
     /// f16[token][16][16]: sub-block means of a dense product's input (`pf_subsum`, K ≤ 4096).
     dsum: u64,
+    /// Tiered cache: the stage of cold cells (TODO DC3), when the family region has room for it.
+    stage: Option<pair::Stage>,
 }
 
 pub(super) struct Prefill {
@@ -338,6 +338,8 @@ pub(super) struct Prefill {
     /// Image cells (TODO V6): built with the first image chunk; `img_on` = the chunk being recorded has some.
     img: Option<image::PfImg>,
     img_on: bool,
+    /// Deep chunks stage their cold cells (TODO DC3): `PF_STAGE=0` = off ([`Decoder::set_pf_stage`]).
+    stage_on: bool,
 }
 
 /// Kernels of the two-product expert GEMMs.

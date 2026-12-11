@@ -13,6 +13,32 @@ what changes for someone who uses the engine.
   columns of a verify window: about 2 % faster at 250K (272 → 277 tok/s), the same output. Shorter
   sequences and smaller contexts are unchanged. `ATTN_SCORE_WIN=0` restores the previous kernel.
 
+- At `--ctx 262144`, prefill past about 130K tokens reads the K/V history it needs from host memory once
+  per chunk and layer instead of once per pair of prompt positions: a cold 250K prompt 28–30 % faster
+  (3,524–3,566 → 4,526–4,607 tok/s, first token after 54–55 s instead of 70–71 s), the same output.
+  `PF_STAGE=0` restores the previous path.
+- At `--ctx 262144`, decode between about 104K and 131K tokens of context is 1–2 % faster (a simpler top-k
+  that selects the same blocks there), the same output. `TOPK_ONE=0` restores the previous form.
+- A conversation keeps state checkpoints at the end of the last two prompts and of the system message: a
+  resent or rewritten last turn starts at once (one token to decode instead of 1.7–3.6K, at 245K 42 ms
+  instead of 1.2 s to the first token), and edits further back re-read fewer tokens.
+- The draft index over the conversation is kept between requests: a resent turn at 250K tokens starts
+  after about 10 ms instead of 40.
+- The engine stops using the card for good, with an error, at the first page fault or lost device instead
+  of submitting more work (which had reset the card once in testing).
+- The checkpoint at the end of a conversation's system part is taken only when that part is at least
+  1,024 tokens long, and where it really ends (behind the client's system message, not only behind the
+  tool list). A chat without tools no longer starts with a chunk of the template's 13-token system block:
+  its first request gets the first token about 45 ms sooner (184 → 139 ms for a 466-token prompt). A new
+  conversation on the same system prompt and tools re-reads 3 tokens of it instead of up to 3,300 (first
+  token after 0.34 s instead of 0.60 s). `CKPT_HEADER_MIN=0` restores the previous rule.
+- An append of 26 to 38 new tokens to a conversation goes through a prefill chunk instead of single
+  windows: first token after 51–58 ms instead of 62–94 ms. `PF_CHUNK_MIN=40` restores the previous limit.
+- `--preload` loads the model into VRAM when the server starts instead of with the first chat request,
+  which then does not wait for the load (about 1.6 s). Off by default: the card is taken from the start.
+- `timings.prefix_n`: the prompt tokens a request shares with a conversation the engine still holds;
+  `prefix_n − cache_n` of them were read again.
+
 - Sessions (an outside audit, five findings):
   - a request that shares only the beginning of a parked conversation (a sub-agent on the same system
     prompt, an edited history) no longer discards the rest of that conversation: going back to it
@@ -24,7 +50,16 @@ what changes for someone who uses the engine.
   - when host memory is too short to park a conversation, the conversations already parked stay;
   - a request that is refused (too long, a bad parameter) no longer empties the tokenizer's cache of
     the conversation before it.
-- `timings` reports `parked`, `unparked` and `swap_ms`.
+- `timings` reports `parked`, `unparked` and `swap_ms`, and where the prompt started and what keeping the
+  conversations cost: `resume` (`live`, `checkpoint`, `parked` or `reset`), `ckpt_n` / `ckpt_ms`,
+  `flip_n` / `flip_ms` / `tier_ms` (the 262144 cache's ring ↔ host bookkeeping), `pre_ms` (`resume`,
+  `shortlist`, `suffix_join`: host time before the prompt's GPU work) and `slot_promotions` (262144 only).
+- `tools/agent-replay.py`: an agent session with scripted turns (Qwen Code's request shape, tool results of a
+  real session's sizes) against the endpoint, from 8K to 250K tokens; `--dry` checks on the host that each
+  request extends the one before.
+- `PF_TRACE=1` (server, tests, examples): one line on stderr per prefill chunk, prompt checkpoint and change
+  of the 262144 cache's kernel form, with the time split into GPU wait and host parts and stamps that match
+  `journalctl -k -o short-monotonic`. Off by default; nothing else changes.
 - DFlash2 (the external block drafter, Unsloth's GGUF files of 2026-12-09) was measured again and is not
   used: on this engine's output it confirms 1.1–2.0 of its 7 proposals per round at temperature 1, and no
   way of mixing it with the built-in MTP drafts comes out ahead (`bench/DFLASH2-FINDINGS.md`). The engine
@@ -32,6 +67,19 @@ what changes for someone who uses the engine.
   measurement: a CPU reference of the drafter with a parity test against llama.cpp
   (`cargo test -p reference --release --test dflash`), `examples/dflash_taps`, `examples/dflash_replay`
   and `tools/dflash-project.py`.
+- Server: Anthropic's `/v1/messages` (with `count_tokens`), which Claude Code speaks, `/slots`, and
+  `thinking_budget_tokens` to cap the reasoning (public PR #4, @FoxesRCool1).
+- Server: `reasoning_effort` is also read inside `chat_template_kwargs` (llama-server's form; it was
+  ignored there), and a non-streaming answer to `response_format` `json_object` / `json_schema` is cut
+  down to the JSON itself, without a code fence or text after it. `--alias NAME` sets the model name in
+  responses; `--temp`, `--top-p`, `--top-k`, `--presence-penalty` set sampling defaults for requests that
+  leave the field out (public PR #5, @FoxesRCool1).
+- Server: `--reasoning-budget N` gives a request without `thinking_budget_tokens` a thinking budget of N
+  tokens, at most three quarters of its `max_tokens`; `--no-tools-note` adds a system message that says
+  there are no tools to a request with neither tools nor a system message. Both off by default (public
+  PR #6, @FoxesRCool1).
+- Server: a streamed answer to `response_format` `json_object` / `json_schema` is cut down to the JSON
+  too: the opening code fence and anything after the value are not sent (public PR #7, @FoxesRCool1).
 
 ## 0.1.0 (2026-12-10)
 

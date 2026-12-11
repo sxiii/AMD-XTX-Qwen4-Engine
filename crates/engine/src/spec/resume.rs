@@ -28,16 +28,19 @@ pub(super) fn resume(
         dec.checkpoint_at(same as u32).map_or(0, |c| c as usize)
     };
     // The same for the parked sequences: is one of them the better start?
+    let mut shared = if sess.spec == spec { same } else { 0 };
     let best = sess
         .shelf
         .iter()
         .filter(|s| s.spec == spec)
         .filter_map(|s| {
-            let c = common(prompt, &s.seq).min(np - 1) as u32;
-            s.p.checkpoint_at(c).map(|r| (r as usize, s.used))
+            let c = common(prompt, &s.seq).min(np - 1);
+            shared = shared.max(c);
+            s.p.checkpoint_at(c as u32).map(|r| (r as usize, s.used))
         })
         .max()
         .filter(|&(r, _)| r >= r_live + SWAP_MIN);
+    st.prefix = shared;
     // A request that leaves the parked sequence before the end of that sequence's own prompt is
     // another branch of it (a sub-agent on the shared system prompt, an edited history): the
     // prefix is copied back and the sequence stays parked, so its own continuation still finds
@@ -57,15 +60,12 @@ pub(super) fn resume(
     let leaves = sess.fed > 0 && same + 1 < sess.np && sess.fed >= r_live + SWAP_MIN;
     if park > 0 && (leaves || (best.is_some() && sess.fed >= SWAP_MIN)) {
         let fed = sess.fed as u32;
-        let mut prot = Vec::with_capacity(3);
-        prot.push(r_live as u32);
-        prot.extend_from_slice(&sess.pins);
         checkpoint(
             dec,
             st,
             sess.fed,
             sess.spec.then(|| sess.seq[sess.fed]),
-            &prot,
+            &[r_live],
         )?;
         let keep = best.map(|(_, used)| used);
         if dec.checkpoint_at(fed) == Some(fed) && sess.make_room(dec, park, fed, keep, stays) {
@@ -139,14 +139,43 @@ pub(super) fn resume(
     }
     sess.clear();
     st.reused = start;
-    st.resume_src = if st.unparked {
-        ResumeSrc::Parked
-    } else if start == 0 {
-        ResumeSrc::Reset
-    } else if at_end {
-        ResumeSrc::Live
-    } else {
-        ResumeSrc::Checkpoint
+    st.resume = match () {
+        _ if start == 0 => Resume::Reset,
+        _ if st.unparked => Resume::Parked,
+        _ if at_end => Resume::Live,
+        _ => Resume::Checkpoint,
     };
+    Ok(start)
+}
+
+/// The start of [`generate_in`]: [`resume`], a reset when an image cell lies where no chunk
+/// reaches from that start, the image cells placed, and the prompt added to the draft shortlist,
+/// each timed into `st` (TODO DC2). Returns the first position to decode.
+pub(super) fn begin(
+    dec: &mut Decoder,
+    sess: &mut Session,
+    st: &mut Stats,
+    prompt: &[u32],
+    plan: &images::Plan<'_>,
+    spec: bool,
+    cfg: &Config<'_>,
+) -> Result<usize> {
+    let (park, prefill) = (cfg.park, cfg.prefill);
+    let (np, t) = (prompt.len(), Instant::now());
+    let mut start = resume(dec, sess, st, plan.ident(prompt), spec, park)?;
+    let ch = Chunks::new(np, dec.ctx as usize);
+    // image cells that no chunk reaches from this start: the prompt is decoded from its beginning
+    if start > 0 && prefill && (ch.end(start)..np - 1).any(|c| plan.is_image(c)) {
+        dec.reset()?;
+        (start, st.reused, st.resume) = (0, 0, Resume::Reset);
+    }
+    st.pre_resume_s = t.elapsed().as_secs_f64();
+    plan.place(dec, start, np, prefill);
+    let t = Instant::now();
+    // whatever is in the context is likely to be produced again: make it draftable
+    for &tok in prompt {
+        dec.shortlist_add(tok);
+    }
+    st.pre_short_s = t.elapsed().as_secs_f64();
     Ok(start)
 }

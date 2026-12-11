@@ -74,25 +74,7 @@ fn prepare_with(
         }
     }
     let images = images::collect(app.vision.as_ref(), msgs)?;
-    // `chat_template_kwargs.enable_thinking: false` (llama-server's switch; Qwen Code sends it with
-    // its side queries) wins over an effort that a client's configuration adds to every request.
-    let off = req
-        .pointer("/chat_template_kwargs/enable_thinking")
-        .and_then(Value::as_bool)
-        == Some(false);
-    let effort = match req.get("reasoning_effort") {
-        _ if off => Some(Effort::Off),
-        Some(Value::String(s)) => Some(Effort::parse(s).map_err(ApiError::bad)?),
-        // the nested form; the template has no "medium"
-        Some(Value::Null) | None => {
-            match req.pointer("/reasoning/effort").and_then(Value::as_str) {
-                Some("medium") => Some(Effort::High),
-                Some(s) => Some(Effort::parse(s).map_err(ApiError::bad)?),
-                None => None,
-            }
-        }
-        Some(_) => return Err(ApiError::bad("\"reasoning_effort\" must be a string")),
-    };
+    let effort = effort::from_request(req)?;
     let choice = req.get("tool_choice");
     let tools = match choice.and_then(Value::as_str) {
         Some("none") => None,
@@ -101,6 +83,7 @@ fn prepare_with(
             .map(template::normalize_tools)
             .filter(|t| !t.is_null()),
     };
+    let msgs = &*with_note(msgs, app.no_tools_note && tools.is_none());
     let cont = continuation(req, msgs)?;
     let continuing = cont.is_some();
     // `<|image_pad|>` typed as text is rendered under a stand-in (`images::Shield`)
@@ -113,7 +96,7 @@ fn prepare_with(
     });
     let (msgs, render_tools) = match &shielded {
         Some((m, t)) => (&m[..], t.as_ref()),
-        None => (&msgs[..], tools.as_ref()),
+        None => (msgs, tools.as_ref()),
     };
     let cont = cont.map(|(part, reasoning, content)| match &shield {
         Some(sh) => (part, sh.text(&reasoning), sh.text(&content)),
@@ -243,8 +226,10 @@ pub(super) struct ChatParams {
     pub(super) stops: Vec<String>,
     pub(super) stream: bool,
     pub(super) include_usage: bool,
+    pub(super) think_budget: Option<usize>,
+    /// The answer is cut down to its JSON, streamed or not ([`super::json_mode`]).
+    pub(super) json: bool,
 }
-
 pub(super) fn chat_params(app: &App, req: &Value, p: &Prepared) -> Result<ChatParams, ApiError> {
     if num(req, "n")?.is_some_and(|n| n != 1.0) {
         return Err(ApiError::bad("only \"n\": 1 is supported"));
@@ -276,7 +261,7 @@ pub(super) fn chat_params(app: &App, req: &Value, p: &Prepared) -> Result<ChatPa
     // The model card's defaults (thinking / non-thinking). Its presence penalty of 1.5 without
     // thinking is meant for prose: a forced tool call is all structure (every quote and brace it has
     // written would be penalised), so that one keeps 0 unless the request asks.
-    let d = match (p.think_mode, &p.call_seed) {
+    let card = match (p.think_mode, &p.call_seed) {
         (true, _) => Sampling::THINKING,
         (false, None) => Sampling::PLAIN,
         (false, Some(_)) => Sampling {
@@ -284,6 +269,7 @@ pub(super) fn chat_params(app: &App, req: &Value, p: &Prepared) -> Result<ChatPa
             ..Sampling::PLAIN
         },
     };
+    let d = app.defaults.apply(card);
     let get = |key: &str, d: f32| Ok::<f32, ApiError>(num(req, key)?.map_or(d, |v| v as f32));
     let sampling = Sampling {
         temp: get("temperature", d.temp)?,
@@ -326,5 +312,7 @@ pub(super) fn chat_params(app: &App, req: &Value, p: &Prepared) -> Result<ChatPa
             .pointer("/stream_options/include_usage")
             .and_then(Value::as_bool)
             == Some(true),
+        think_budget: think_budget(req, app.reasoning_budget, max_tokens).map_err(ApiError::bad)?,
+        json: super::json_mode::wanted(req),
     })
 }

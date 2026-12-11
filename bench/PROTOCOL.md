@@ -84,6 +84,27 @@ requires zero cached tokens and the expected rendered count for each request in 
   GDN recurrence, and sparse attention phases around 19.5K and 126K using the profile's kernel labels.
   Keep per-dispatch GPU timings separate from untimed wall time because timestamps affect scheduling.
 
+## Deep context (262144, TODO DC1)
+
+- `PF_TRACE=1` (server, tests, examples): one `pf_trace` line on stderr per prefill chunk, per state
+  checkpoint and per change of the tiered cache's kernel form. Its `CLOCK_MONOTONIC` stamps line up with
+  `journalctl -k -o short-monotonic`; a chunk line splits the wall into the window commit, ring ↔ host
+  copies, re-recording, recording, submit and the GPU wait (fields: `crates/engine/src/decode/trace.rs`).
+- `prefill_profile` at `PF_CTX=262144`: `PF_RECALL=src` adds one chunk after the last sampled one whose
+  tokens are the prompt's from `src` on (an early file read again: the most a chunk finds in host memory);
+  `PF_SEL_OUT=dir` adds an untimed pass that writes the sampled chunks' selections in
+  `examples/sel_trace.rs`'s format. Set `PF_F16=1`: in-process runs are otherwise split, not the served
+  format.
+- `round_profile --widths 2,3,4 --warmup 150 --first 64 --upward --reps 0`: one prefill that climbs
+  through the depths (no reset), 150 warm-up rounds per width so the slot cache is full, and the first 64
+  rounds after each prefill with their GPU span (what a short agent reply sees). `bench/results/DC1-20261210/`
+  has the script and its summary.
+- `tools/agent-replay.py --block A|B|C|D` (TODO DC2): one agent session with scripted turns on a fresh
+  server — appends to the live sequence at 64K / 128K / 200K / 245K (A), decode probes (B), edit → original
+  pairs at 200K (C), a compaction at 222K (D). The same tokens on every build (`max_tokens` 1 except the
+  decode probes); every append-only request must report `cache_n` = the previous prompt. Run `--dry` first
+  (no chat request, the model stays unloaded). `bench/results/DC2-20261210/` has the card script.
+
 For larger-chunk candidates, run the server with `PF_MAX_TOK=2048` and use the same `long` protocol
 and five seeds. The allocator checks the device budget at load. Compare against 1,024 on the same
 build to isolate chunk size from other changes. The default stays at 1,024. To test the candidate's
@@ -95,6 +116,24 @@ Set it to `0` to use the original MTP input path for comparison.
 `both` is the serving arithmetic. `weight` and `activation` retain one low-part product each for
 quality and throughput experiments. For a quality comparison, an `e`-prefixed `Q91B_ENGINE_LABEL` writes each candidate
 to its own logits directories without replacing the existing reference dumps.
+
+## Needle retrieval (TODO NR, an occasional check)
+
+Not part of the checks after a change (decision of 2026-12-11): run now and then, after a batch of prefill,
+indexer or K/V cache changes or before a release. On the engine's server as the route starts it:
+
+    python3 -I tools/needle.py --url http://127.0.0.1:18090 --out DIR/gate.jsonl --suite gate
+    python3 -I tools/needle-report.py DIR/gate.jsonl
+    PF_MAX_TOK=2048 cargo test -p engine --release --test needle -- --ignored --nocapture
+
+`gate` is 24 cases (16K / 64K / 125K tokens; a constant or a function at the tail and at 90 / 50 / 10 %
+depth; no, similar and contradicting distractors), greedy; `--seeds 3` adds sampled runs, `--suite full`
+is the 67 cases of NR2 (4K … 250K, 30 minutes on the engine). A reply is sorted into a class; only `wrong`
+and `none` are retrieval losses and end the tool with exit 1 — `declined` (the model read the line and
+will not repeat it) and `cut` are not. The test teacher-forces the answer of three prompts in-process.
+Against llama.cpp: the same command on a `llama-server` with `--model qwen4-35b`, then both files to
+`needle-report.py` (NR2: 87 minutes for both engines, 50 of them llama.cpp re-reading each prompt).
+Where a needle is lost: `examples/needle_trace.rs` and `tools/needle-diff.py` (TODO NR3).
 
 ## Before the server exists (Phases 4–7)
 

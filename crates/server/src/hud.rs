@@ -25,6 +25,7 @@ use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::mpsc::Sender;
 
+mod ctx;
 mod help_panel;
 
 /// What the engine is doing right now.
@@ -420,7 +421,7 @@ fn run(state: Arc<Mutex<HudState>>, shutdown: Sender<()>, stop: Arc<AtomicBool>)
 }
 
 /// What one redraw reads out of the shared state.
-struct Snap {
+pub(super) struct Snap {
     phase: Phase,
     error: Option<String>,
     model_loaded: bool,
@@ -440,8 +441,8 @@ struct Snap {
 
 // ── the screen ────────────────────────────────────────────────────────────────
 
-const RST: &str = "\x1b[0m";
-const DIM: &str = "\x1b[2m";
+pub(super) const RST: &str = "\x1b[0m";
+pub(super) const DIM: &str = "\x1b[2m";
 const BOLD: &str = "\x1b[1m";
 const CYAN: &str = "\x1b[36m";
 const MAG: &str = "\x1b[35m";
@@ -482,7 +483,7 @@ fn vis(s: &str) -> usize {
 }
 
 /// One screen row: a left column and a right one, both inside the frame of width `w`.
-fn two(l: &str, r: &str, w: usize) -> String {
+pub(super) fn two(l: &str, r: &str, w: usize) -> String {
     let pad = w.saturating_sub(vis(l) + vis(r) + 2).max(1);
     format!("{l}{}{r}", " ".repeat(pad))
 }
@@ -491,7 +492,7 @@ fn top(a: &str, b: &str, w: usize) -> String {
     format!("{CYAN}{a}{}{b}{RST}", "─".repeat(w))
 }
 
-fn comma(n: u64) -> String {
+pub(super) fn comma(n: u64) -> String {
     let s = n.to_string();
     let mut out = String::with_capacity(s.len() + s.len() / 3);
     for (i, c) in s.chars().enumerate() {
@@ -542,7 +543,7 @@ fn clock() -> String {
 }
 
 /// A fill bar: filled cells over `width`, colored by how full it is.
-fn bar(frac: f64, width: usize) -> String {
+pub(super) fn bar(frac: f64, width: usize) -> String {
     let frac = frac.clamp(0.0, 1.0);
     let filled = (frac * width as f64).round() as usize;
     let c = if frac > 0.9 {
@@ -827,33 +828,7 @@ fn draw(
         )),
     }
     // the context window's fill: the prompt plus what the request has written, of `--ctx`
-    let ctx = snap.ctx.max(1) as f64;
-    match snap.phase {
-        Phase::Prefill | Phase::Decode => {
-            let used = snap.req_prompt + snap.req_tokens;
-            let frac = (used as f64 / ctx).clamp(0.0, 1.0);
-            l.push(two(
-                &format!(
-                    "  {DIM}CONTEXT{RST} {} {:.0}%",
-                    bar(frac, (w / 4).clamp(20, 80)),
-                    frac * 100.0
-                ),
-                &format!("{} / {} tokens", comma(used as u64), comma(snap.ctx)),
-                w,
-            ));
-        }
-        _ => match &snap.last_request {
-            Some(g) if snap.ctx > 0 => {
-                let used = (g.prompt_n + g.predicted_n) as f64;
-                l.push(format!(
-                    "  {DIM}CONTEXT{RST} {} / {} tokens · last request{RST}",
-                    comma(used as u64),
-                    comma(snap.ctx)
-                ));
-            }
-            _ => l.push(format!("  {DIM}CONTEXT{RST} {} window", comma(snap.ctx))),
-        },
-    }
+    l.push(ctx::row(snap, w));
     // the card
     l.push(top("├", "┤", w));
     match gpu {

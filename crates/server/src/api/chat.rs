@@ -22,6 +22,8 @@ struct ChatSink {
 
 impl Sink for ChatSink {
     fn tokens(&mut self, toks: &[u32]) -> bool {
+        let live = &self.app.metrics.live_tokens;
+        live.fetch_add(toks.len() as u64, Ordering::Relaxed);
         let d = self.text.push(&self.app.bytes(toks));
         if !d.is_empty() && self.tx.send(Msg::Delta(d)).is_err() {
             return false;
@@ -111,6 +113,7 @@ async fn chat_inner(app: Arc<App>, body: Bytes) -> Result<Response, ApiError> {
         spans,
         ..
     } = prep;
+    let prompt_len = ids.len();
     // the request is accepted: its spans are the tokenizer cache of the next one
     if let Some(s) = spans {
         s.commit();
@@ -138,6 +141,16 @@ async fn chat_inner(app: Arc<App>, body: Bytes) -> Result<Response, ApiError> {
             max_tokens: par.max_tokens,
             sampling: par.sampling,
             seed: par.seed,
+            think_budget: par.think_budget.filter(|_| thinking).map(|n| {
+                let end = "</think>";
+                // a model without the token cannot close the block: no budget
+                let end_id = app.tok.token_id(end).unwrap_or(u32::MAX);
+                crate::budget::Budget {
+                    n,
+                    end_id,
+                    forced: app.tok.encode(&format!("\n{end}\n\n"), true),
+                }
+            }),
         },
         sink: Box::new(ChatSink {
             app: app.clone(),
@@ -196,6 +209,9 @@ async fn chat_inner(app: Arc<App>, body: Bytes) -> Result<Response, ApiError> {
             msg = rx.recv().await.ok_or_else(gone)?;
         };
         drop(guard);
+        if par.json {
+            content = json_mode::json_only(&content).to_string();
+        }
         let mut message = json!({"role": "assistant", "content": content});
         if !reasoning.is_empty() {
             message["reasoning_content"] = Value::String(reasoning);
@@ -225,6 +241,8 @@ async fn chat_inner(app: Arc<App>, body: Bytes) -> Result<Response, ApiError> {
         done: bool,
         include_usage: bool,
         n_calls: usize,
+        /// JSON mode: the content passes through this ([`json_mode::JsonStream`]).
+        json: Option<json_mode::JsonStream>,
         /// The starts of reasoning and content, merged up to [`MERGE`] characters (see the module
         /// docs); `None` once the part is flowing.
         head: [Option<String>; 2],
@@ -273,6 +291,7 @@ async fn chat_inner(app: Arc<App>, body: Bytes) -> Result<Response, ApiError> {
         done: false,
         include_usage: par.include_usage,
         n_calls: 0,
+        json: par.json.then(json_mode::JsonStream::new),
         head: [Some(String::new()), Some(String::new())],
         id,
         created,
@@ -301,7 +320,11 @@ async fn chat_inner(app: Arc<App>, body: Bytes) -> Result<Response, ApiError> {
                 let content = !d.content.is_empty();
                 let calls = !d.call_parts.is_empty();
                 st.text(0, &d.reasoning, content || calls, &mut out);
-                st.text(1, &d.content, calls, &mut out);
+                let text = match st.json.as_mut() {
+                    Some(j) => j.push(&d.content),
+                    None => d.content,
+                };
+                st.text(1, &text, calls, &mut out);
                 if calls {
                     let calls = call_parts_json(&st.id, &mut st.n_calls, d.call_parts);
                     out.push(st.delta(json!({"tool_calls": calls})).to_string());
@@ -313,7 +336,8 @@ async fn chat_inner(app: Arc<App>, body: Bytes) -> Result<Response, ApiError> {
                 calls,
             }) => {
                 st.text(0, "", true, &mut out);
-                st.text(1, "", true, &mut out);
+                let tail = st.json.as_mut().map(|j| j.finish()).unwrap_or_default();
+                st.text(1, &tail, true, &mut out);
                 let mut last = st.chunk(json!([{
                     "index": 0, "delta": {}, "finish_reason": finish_reason(&stats, stopped, calls)
                 }]));
@@ -349,5 +373,8 @@ async fn chat_inner(app: Arc<App>, body: Bytes) -> Result<Response, ApiError> {
         )
     });
     let alive = KeepAlive::new().interval(Duration::from_secs(10));
-    Ok(Sse::new(events).keep_alive(alive).into_response())
+    let mut r = Sse::new(events).keep_alive(alive).into_response();
+    r.headers_mut()
+        .insert(anthropic::PROMPT_HEADER, prompt_len.into());
+    Ok(r)
 }

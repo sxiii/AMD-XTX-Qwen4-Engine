@@ -32,10 +32,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::Sender;
 use std::time::Duration;
-use template::{ChatTemplate, Effort};
+use template::ChatTemplate;
 use tokenizer::{TokenType, Tokenizer};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
+mod defaults;
+pub use defaults::SamplingOverrides;
+use defaults::*;
 mod images;
 pub use images::VisionApi;
 mod cont;
@@ -43,14 +46,17 @@ mod prepare;
 pub use prepare::*;
 mod prompt_tokens;
 use prompt_tokens::PromptTokens;
+mod anthropic;
 mod chat;
+mod effort;
+mod json_mode;
 use chat::*;
 mod report;
 use report::*;
 mod sysend;
 
-/// The name the server answers with when neither `--model-id` nor the GGUF's `general.name` gives
-/// one (any requested model name is accepted).
+/// The name the server answers with when neither `--model-id` / `--alias` nor the GGUF's
+/// `general.name` gives one (any requested model name is accepted).
 pub const DEFAULT_MODEL_ID: &str = "amd-engine";
 
 /// The name a model file reports: its `general.name`, trimmed; `None` when the file carries none.
@@ -75,6 +81,8 @@ pub struct Metrics {
     pub predicted_us: AtomicU64,
     pub drafted: AtomicU64,
     pub accepted: AtomicU64,
+    /// Tokens produced so far, counted as they come (`/slots`).
+    pub live_tokens: AtomicU64,
 }
 
 pub struct App {
@@ -85,7 +93,15 @@ pub struct App {
     pub vision: Option<VisionApi>,
     /// Context cells of the decoder.
     pub ctx: usize,
+    /// `--reasoning-budget`: the thinking budget of a request that sends no `thinking_budget_tokens`
+    /// (`None`: unlimited). Never more than three quarters of `max_tokens`, so an answer has room.
+    pub reasoning_budget: Option<usize>,
+    /// `--no-tools-note`: a request without tools and without a system message gets one that says
+    /// it has no tools.
+    pub no_tools_note: bool,
     pub eog: Vec<u32>,
+    /// Sampling defaults from the command line.
+    pub defaults: SamplingOverrides,
     /// Tokens whose text is no part of an answer (control tokens other than the thinking / tool tags).
     hidden: Vec<bool>,
     jobs: Sender<Job>,
@@ -98,8 +114,8 @@ pub struct App {
     /// The engine's settings as `/v1/models` reports them (`meta.engine`), for the benchmark's
     /// environment block (TODO B1). Set by `main`.
     pub config: Value,
-    /// The name the endpoint reports (`--model-id`, else the GGUF's `general.name`, else
-    /// [`DEFAULT_MODEL_ID`]). Any requested model name is accepted.
+    /// The name the endpoint reports (`--model-id` / `--alias`, else the GGUF's `general.name`,
+    /// else [`DEFAULT_MODEL_ID`]). Any requested model name is accepted.
     pub model_id: String,
     started: u64,
     next_id: AtomicU64,
@@ -144,7 +160,10 @@ impl App {
             prompt_tokens,
             vision: None,
             ctx,
+            reasoning_budget: None,
+            no_tools_note: false,
             eog,
+            defaults: SamplingOverrides::default(),
             hidden,
             jobs,
             loaded,
@@ -176,6 +195,9 @@ pub fn router(app: Arc<App>) -> Router {
     Router::new()
         .route("/v1/chat/completions", post(chat))
         .route("/chat/completions", post(chat))
+        .route("/v1/messages", post(anthropic::messages))
+        .route("/v1/messages/count_tokens", post(anthropic::count_tokens))
+        .route("/slots", get(slots))
         .route("/v1/models", get(models))
         .route("/models", get(models))
         .route("/health", get(health))
@@ -255,6 +277,19 @@ async fn models(State(app): State<Arc<App>>) -> Json<Value> {
             "meta": {"n_ctx": app.ctx, "n_vocab": app.tok.tokens.len(), "engine": app.config},
         }],
     }))
+}
+
+/// llama-server's slot view, which clients poll to tell a busy server from a frozen one: one slot,
+/// and `n_decoded` grows while an answer is written.
+async fn slots(State(app): State<Arc<App>>) -> Json<Value> {
+    let m = &app.metrics;
+    Json(json!([{
+        "id": 0,
+        "n_ctx": app.ctx,
+        "is_processing": m.pending.load(Ordering::Relaxed) > 0,
+        "id_task": m.requests.load(Ordering::Relaxed),
+        "next_token": [{"n_decoded": m.live_tokens.load(Ordering::Relaxed)}],
+    }]))
 }
 
 /// Always 200 once the server listens: the model is loaded by the first request.

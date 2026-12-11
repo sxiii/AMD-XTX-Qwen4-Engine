@@ -9,6 +9,7 @@
 //! conversation — gives `None`, and the engine takes no system checkpoint for this request.
 
 use super::*;
+use template::Effort;
 
 /// The token index at which the leading system messages of `msgs` end in the rendered `prompt`
 /// (`ids` = its token IDs). `None`: nothing to protect.

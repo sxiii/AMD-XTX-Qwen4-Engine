@@ -1,7 +1,6 @@
 //! The generation loop.
 
 use super::*;
-use std::sync::atomic::Ordering;
 
 /// [`generate`] that decodes only the part of `prompt` the decoder does not hold yet (see [`Session`]).
 /// `sess` must be the session of the last call on `dec` (a fresh one = start from an empty sequence).
@@ -21,48 +20,31 @@ pub fn generate_in(
     assert!(cfg.params.n_hist as usize <= crate::sample::MAX_HIST);
     let ple = |seq: &[u32], cur: u32| {
         let n = seq.len();
-        let prev = [n.checked_sub(1), n.checked_sub(2)].map(|i| i.map(|i| seq[i]));
+        let prev = [
+            n.checked_sub(1).map(|i| seq[i]),
+            n.checked_sub(2).map(|i| seq[i]),
+        ];
         model::ple::embedding(w, &model::ple::rows(&w.cfg, cur, prev))
     };
     let spec = cfg.depth.drafts() > 0;
     let mut st = Stats::default();
-    let (flips0, flip_s0) = dec.tier_flip_stats();
-    let hands0 = dec.slot_hands()?;
-    let (mut drafts_log, mut first_logits) = (Vec::new(), None);
+    let mut drafts_log = Vec::new();
+    let mut first_logits = None;
     let np = prompt.len();
     // TODO C2 / C3 / C7: request-local suffix index, built over the prompt beside the prompt's GPU work
-    let index = cfg.suffix.map(|_| {
-        let p = prompt.to_vec();
-        std::thread::spawn(move || suffix::SuffixIndex::over(p))
-    });
+    let index = cfg.suffix.map(|_| sess.index_for(prompt));
     let plan = images::Plan::new(prompt, cfg.images);
-    let t_resume = Instant::now();
-    let mut start = resume(dec, sess, &mut st, plan.ident(prompt), spec, cfg.park)?;
-    st.pre_resume_s = t_resume.elapsed().as_secs_f64();
+    let start = begin(dec, sess, &mut st, prompt, &plan, spec, &cfg)?;
+    // TODO DC9 / TT1: checkpoints that eviction keeps, and where the system part ends (a chunk ends
+    // at each of these positions)
+    let (keep, hdrs) = sess.keep(np - 1, cfg.ckpt_every);
     let ch = Chunks::new(np, dec.ctx as usize);
-    // image cells that no chunk reaches from this start: the prompt is decoded from its beginning
-    if start > 0 && cfg.prefill && (ch.end(start)..np - 1).any(|c| plan.is_image(c)) {
-        dec.reset()?;
-        (start, st.reused) = (0, 0);
-    }
-    plan.place(dec, start, np, cfg.prefill);
-    // DC9: the system message's end — a checkpoint this request's pins protect (the chunk that
-    // holds it is cut to end exactly there)
-    let mut sys = SysCkpt::new(dec, sess.sys_end, start, np, &sess.pins);
-    // Whatever is in the context is likely to be produced again: make it draftable. The decoder holds
-    // [0..start) and its ring took those tokens when it fed them (DC11): only the new ones are added.
-    let t_sl = Instant::now();
-    for &t in &prompt[start..] {
-        dec.shortlist_add(t);
-    }
-    st.pre_shortlist_s = t_sl.elapsed().as_secs_f64();
     // No prediction is read from a prompt token but the last: no LM head, no sampler. Whole groups of
     // MAX_COLS tokens go through one quiet window (TODO 7.1: every weight read once per group, columns
     // bit-identical to steps); the rest, and always the last of them, through quiet steps, which leave
     // the state committed and the MTP cache level with the sequence for the checkpoint below.
-    let (mut pos, mut last_ck) = (start, start);
-    let tail = mtp_tail() as usize; // F27: only the last `tail` positions of the prompt get MTP cells
-    let mtp_at = |p: usize, n: usize| spec && (tail == 0 || p + n > (np - 1).saturating_sub(tail));
+    let mut pos = start;
+    let mut last_ck = start;
     let gather = |pos: usize, n: usize| -> Vec<f32> {
         (pos..pos + n)
             .into_par_iter()
@@ -71,7 +53,10 @@ pub fn generate_in(
     };
     // PLE rows of the next chunk, gathered on the host while the GPU runs the current one
     let mut ahead: Option<(usize, usize, Vec<f32>)> = None;
-    let gone = || cfg.cancel.is_some_and(|c| c.load(Ordering::Relaxed));
+    let gone = || {
+        cfg.cancel
+            .is_some_and(|c| c.load(std::sync::atomic::Ordering::Relaxed))
+    };
     while pos < np - 1 {
         if gone() {
             // The decoder stands at pos; the next token is kept too (catch-up when parking).
@@ -89,7 +74,11 @@ pub fn generate_in(
         // Prefill chunks first (TODO 7.1), of any size (7.7). A chunk with MTP cells needs the hidden
         // row of the position before it: after a window (a resumed sequence) one quiet step comes first.
         let left = np - 1 - pos;
-        let chunk = sys.cut(pos, ch.at(pos));
+        let to_hdr = hdrs
+            .iter()
+            .find(|&&h| h > pos)
+            .map_or(usize::MAX, |&h| h - pos);
+        let chunk = ch.at(pos).min(to_hdr);
         let fits = cfg.prefill && dec.prefill_fits(pos as u32, chunk as u32);
         let (rows, want_chunk) = plan.chunk(pos, chunk, fits, ch.min(pos, chunk));
         if want_chunk && (!spec || dec.prefill_ready(pos as u32)) {
@@ -99,26 +88,18 @@ pub fn generate_in(
             };
             let next = (pos + chunk, ch.at(pos + chunk));
             let (r, v) = std::thread::scope(|s| {
-                let h = (next.1 >= CHUNK_MIN).then(|| s.spawn(|| gather(next.0, next.1)));
-                let r = dec.prefill_cells(
-                    &prompt[pos..pos + chunk],
-                    pos as u32,
-                    &ples,
-                    mtp_at(pos, chunk),
-                    &rows,
-                );
+                let h = (next.1 >= chunk_min()).then(|| s.spawn(|| gather(next.0, next.1)));
+                let r =
+                    dec.prefill_cells(&prompt[pos..pos + chunk], pos as u32, &ples, spec, &rows);
                 (r, h.map(|h| h.join().unwrap()))
             });
             r?;
             ahead = v.map(|v| (next.0, next.1, v));
             pos += chunk;
-            sys.reach(dec, &mut st, pos, None)?;
-            let ck0 = st.ckpt_s;
-            if plan.due(cfg.ckpt_every, pos, last_ck, np) {
-                checkpoint(dec, &mut st, pos, None, &sys.prot)?;
+            if plan.due(cfg.ckpt_every, pos, last_ck, np) || (hdrs.contains(&pos) && pos < np - 1) {
+                checkpoint(dec, &mut st, pos, None, &keep)?;
                 last_ck = pos;
             }
-            dec.pf_trace_line(st.ckpt_s - ck0);
             continue;
         }
         if spec {
@@ -136,25 +117,24 @@ pub fn generate_in(
             dec.step_quiet(prompt[pos], pos as u32, &ple(&prompt[..pos], prompt[pos]))?;
             pos += 1;
         }
-        sys.reach(dec, &mut st, pos, spec.then(|| prompt[pos]))?;
         if plan.due(cfg.ckpt_every, pos, last_ck, np) {
-            checkpoint(dec, &mut st, pos, spec.then(|| prompt[pos]), &sys.prot)?;
+            checkpoint(dec, &mut st, pos, spec.then(|| prompt[pos]), &keep)?;
             last_ck = pos;
         }
     }
     // The next request's history will differ from this sequence somewhere after the prompt: keep the
     // state of this point (unless the request resumed exactly here from a checkpoint).
-    let pin = np - 1;
-    if dec.checkpoint_at(pin as u32) != Some(pin as u32) {
-        checkpoint(dec, &mut st, pin, spec.then(|| prompt[pin]), &sys.prot)?;
+    if dec.checkpoint_at(np as u32 - 1) != Some(np as u32 - 1) {
+        checkpoint(dec, &mut st, np - 1, spec.then(|| prompt[np - 1]), &keep)?;
     }
     // committed tokens are fed before each proposal; the region starts where the prompt ends
-    let t_sfx = Instant::now();
+    let t_join = Instant::now();
     let mut index = index.map_or_else(Default::default, |h| h.join().unwrap());
+    index.mark();
+    st.pre_join_s = t_join.elapsed().as_secs_f64();
     let mut region = cfg.suffix.map_or(suffix::Region::Answer, |p| {
         p.track(suffix::Region::Answer, prompt)
     });
-    st.pre_suffix_s = t_sfx.elapsed().as_secs_f64();
     st.prompt_s = t0.elapsed().as_secs_f64();
 
     // seq = every token with a known id; seq[pos0] = id_last is the next one the trunk decodes
@@ -164,11 +144,13 @@ pub fn generate_in(
     let t_gen = Instant::now();
     let mut last_ck = np - 1;
     let mut cancelled = false;
-    // host timeline (TODO B4): decoder calls are booked by a Probe; `lap` = seconds since `t`, restarting `t`
+    // host timeline (TODO B4): decoder calls are booked by a Probe; `lap` = seconds since `t`,
+    // restarting `t`
     let mut tl = Timeline::default();
     let lap = |t: &mut Instant| {
-        let d = t.elapsed().as_secs_f64();
-        *t = Instant::now();
+        let now = Instant::now();
+        let d = (now - *t).as_secs_f64();
+        *t = now;
         d
     };
     while seq.len() - np < cfg.n && !eog {
@@ -181,7 +163,7 @@ pub fn generate_in(
         // ... and somewhere inside the answer: keep points there too
         if cfg.ckpt_gen > 0 && pos0 - last_ck >= cfg.ckpt_gen {
             let t = Instant::now();
-            checkpoint(dec, &mut st, pos0, spec.then_some(id_last), &sys.prot)?;
+            checkpoint(dec, &mut st, pos0, spec.then_some(id_last), &keep)?;
             tl.ckpt_s += t.elapsed().as_secs_f64();
             last_ck = pos0;
         }
@@ -233,17 +215,20 @@ pub fn generate_in(
             let round_s = t_round.elapsed().as_secs_f32();
             st.round_s.push(round_s);
             if cfg.round_log {
-                st.log.push(RoundLog::new(
-                    (pos0 - 1) as u32,
-                    DraftSource::None,
-                    (0, 0, 0, 0),
-                    None,
-                    Vec::new(),
-                    false,
-                    draft_s,
-                    trunk_s,
-                    round_s,
-                ));
+                st.log.push(RoundLog {
+                    pos: (pos0 - 1) as u32,
+                    source: DraftSource::None,
+                    drafted: 0,
+                    verified: 0,
+                    accepted: 0,
+                    match_k: 0,
+                    region: None,
+                    margins: Vec::new(),
+                    short_miss: false,
+                    draft_ms: (1e3 * draft_s) as f32,
+                    verify_ms: (1e3 * trunk_s) as f32,
+                    round_ms: 1e3 * round_s,
+                });
             }
             continue;
         }
@@ -255,9 +240,10 @@ pub fn generate_in(
             let cap = (MAX_COLS - 1).min(left - 1).min(room - 1);
             index.propose(cap).filter(|p| p.k >= kmin)
         });
-        let source = proposal
-            .as_ref()
-            .map_or(DraftSource::Mtp, |_| DraftSource::Suffix);
+        let source = match proposal {
+            Some(_) => DraftSource::Suffix,
+            None => DraftSource::Mtp,
+        };
         let match_k = proposal.as_ref().map_or(0, |p| p.k as u8);
         let dpol = cfg.suffix.map_or(cfg.depth, |p| p.depth(region, cfg.depth));
         let depth = dpol.drafts().min(left - 1).min(room - 1);
@@ -280,7 +266,9 @@ pub fn generate_in(
             None => {
                 let drafts: Vec<u32> = d.iter().map(|o| o.token).collect();
                 drafts_log.push((pos0 as u32, drafts.clone()));
-                mg.iter_mut().zip(&d).for_each(|(m, o)| *m = o.margin);
+                for (m, o) in mg.iter_mut().zip(&d) {
+                    *m = o.margin;
+                }
                 // a doubtful draft is not worth its window column
                 (drafts, depth, d.len(), dpol.verify(&mg[..d.len()]))
             }
@@ -366,34 +354,40 @@ pub fn generate_in(
         let round_s = t_round.elapsed().as_secs_f32();
         st.round_s.push(round_s);
         if cfg.round_log {
-            st.log.push(RoundLog::new(
-                (pos0 - n_cols) as u32,
+            st.log.push(RoundLog {
+                pos: (pos0 - n_cols) as u32,
                 source,
-                (drafted as u8, depth as u8, (n_cols - 1) as u8, match_k),
-                cfg.suffix.map(|_| region),
-                margins.to_vec(),
+                drafted: drafted as u8,
+                verified: depth as u8,
+                accepted: (n_cols - 1) as u8,
+                match_k,
+                region: cfg.suffix.map(|_| region),
+                margins: margins.to_vec(),
                 short_miss,
-                draft_s,
-                trunk_s,
-                round_s,
-            ));
+                draft_ms: (1e3 * draft_s) as f32,
+                verify_ms: (1e3 * trunk_s) as f32,
+                round_ms: 1e3 * round_s,
+            });
         }
-        st.push_expert(experts, n_cols, trunk_s, round_s);
+        if let Some(e) = experts {
+            st.experts.push(ExpertRound {
+                cols: e.cols as u8,
+                taken: n_cols as u8,
+                distinct: e.distinct(),
+                trunk_s: trunk_s as f32,
+                round_s,
+            });
+        }
     }
     st.gen_s = t_gen.elapsed().as_secs_f64();
     st.host = tl;
-    let (flips1, flip_s1) = dec.tier_flip_stats();
-    st.tier_flips = flips1 - flips0;
-    st.tier_flip_s = flip_s1 - flip_s0;
-    let hands1 = dec.slot_hands()?;
-    let sub = |(a, b): (&u32, &u32)| a.wrapping_sub(*b);
-    st.slot_promos = hands1.iter().zip(&hands0).map(sub).collect();
     sess.fed = pos0;
     sess.seq = seq.clone();
     plan.mark(&mut sess.seq);
     sess.spec = spec;
     sess.np = np;
-    sess.set_pins(np);
+    sess.pin(np - 1);
+    sess.keep_index(cfg.suffix.map(|_| index));
     Ok(Generated {
         tokens: seq[np..].to_vec(),
         eog,

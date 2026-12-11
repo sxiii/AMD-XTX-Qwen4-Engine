@@ -1,6 +1,4 @@
 424 crates/benchrun/src/bin/bench-endpoint/main.rs
 429 crates/engine/src/attn.rs
-406 crates/engine/src/spec/generate.rs
-427 crates/server/src/engine_worker.rs
-1138 crates/server/src/hud.rs
+1136 crates/server/src/hud.rs
 - crates/tokenizer/src/unicode_data.rs

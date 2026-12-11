@@ -18,12 +18,6 @@
 //! 1.4× slower on a cold prompt); `dense` = single f16 for the dense products only. `PF_F16` in the
 //! environment overrides it.
 //!
-//! `--mtp-tail K` (TODO F27, experimental): write MTP draft cells for the last K positions of a prompt
-//! only; `0` (the default) = every position, the full MTP pass. The tail is at least K (the chunk that
-//! contains the boundary runs the whole pass). Skipped cells are holes the later drafts attend to: the
-//! output distribution cannot move (drafts are verified against the trunk), but acceptance may fall —
-//! measure it before serving. `PF_MTP_TAIL` in the environment overrides it.
-//!
 //! `--round-log FILE` (TODO B6): append one JSON line per generation round (draft source, drafts made /
 //! verified / accepted, their margins, certain rejection by the draft shortlist, draft / verify / round
 //! ms) to FILE.
@@ -141,18 +135,13 @@ fn main() {
                 .unwrap_or_else(|_| die("--idle-unload: seconds".into())),
         )
     });
+    opt.preload = a.iter().any(|x| x == "--preload");
     opt.round_log = arg("--round-log").map(std::path::PathBuf::from);
     let format = parsed("--prefill", "f16");
     engine::decode::set_prefill_format(
         engine::decode::PrefillFormat::parse(&format)
             .unwrap_or_else(|| die(format!("--prefill {format}: f16, dense or split"))),
     );
-    // F27: MTP cells for the last k positions of a prompt only (0 = off, every position — the full
-    // MTP pass). The tail is at least k: the chunk containing the boundary runs the whole pass.
-    let tail = parsed("--mtp-tail", "0")
-        .parse()
-        .unwrap_or_else(|_| die("--mtp-tail: a number".into()));
-    engine::decode::set_mtp_tail(tail);
     // image input (TODO V7): the tower's file, and the tokens per image (the llama.cpp route's setting)
     let tokens = |flag: &str| -> u32 {
         parsed(flag, "1024")
@@ -275,6 +264,33 @@ fn main() {
     if let Some(id) = model_id {
         app.model_id = id;
     }
+    if let Some(name) = arg("--alias") {
+        app.model_id = name;
+    }
+    let number = |k: &str| {
+        arg(k).map(|v| {
+            v.parse::<f32>()
+                .ok()
+                .filter(|x| x.is_finite())
+                .unwrap_or_else(|| die(format!("{k} {v}: a number")))
+        })
+    };
+    app.defaults = server::api::SamplingOverrides {
+        temp: number("--temp"),
+        top_p: number("--top-p"),
+        top_k: arg("--top-k").map(|v| {
+            v.parse()
+                .unwrap_or_else(|_| die(format!("--top-k {v}: a whole number")))
+        }),
+        present: number("--presence-penalty"),
+    };
+    app.reasoning_budget = arg("--reasoning-budget").map(|s| {
+        s.parse()
+            .ok()
+            .filter(|&n| n > 0)
+            .unwrap_or_else(|| die("--reasoning-budget: a number of tokens".into()))
+    });
+    app.no_tools_note = a.iter().any(|x| x == "--no-tools-note");
     if let Some(v) = &opt.vision {
         let m = model::gguf::Model::open(&v.mmproj)
             .unwrap_or_else(|e| die(format!("cannot open {}: {e}", v.mmproj.display())));
@@ -290,6 +306,8 @@ fn main() {
         "mmproj": opt.vision.as_ref().map(|v| v.mmproj.display().to_string()),
         "image_tokens": opt.vision.as_ref().map(|_| [image_min, image_max, image_cap]),
         "mtp_block": mtp.name(),
+        "reasoning_budget": app.reasoning_budget,
+        "no_tools_note": app.no_tools_note,
         "kv": if opt.kv_q8 { "q8_0" } else { "f16" },
         "spec_depth": opt.depth.drafts(),
         "margins": opt.depth.margins(),
@@ -297,7 +315,6 @@ fn main() {
         "call_margins": opt.suffix.and_then(|p| p.call_depth).and_then(|d| d.margins()),
         "shortlist": opt.shortlist,
         "prefill_chunk_tokens": engine::decode::pf_max(),
-        "prefill_mtp_tail": engine::decode::mtp_tail(),
         "prefill_format": engine::decode::prefill_format().name(),
         "prefill_scratch_bytes": engine::decode::Decoder::prefill_plan_bytes(opt.ctx),
         "prefill_dense_correction": std::env::var("PF_DENSE_CORRECTION").as_deref().unwrap_or("both"),
@@ -311,6 +328,11 @@ fn main() {
             .map(|d| d.as_secs()),
     });
     let (eog, special) = (app.eog.clone(), app.tok.special_ids());
+    opt.turn_start = app.tok.token_id("<|im_start|>");
+    opt.system_role = match app.tok.encode("system", false)[..] {
+        [id] => Some(id),
+        _ => None,
+    };
     let worker = std::thread::Builder::new()
         .name("engine".into())
         .spawn(move || engine_worker::run(rx, w, eog, special, opt, loaded))

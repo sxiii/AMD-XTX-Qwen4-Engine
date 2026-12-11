@@ -65,6 +65,9 @@ pub struct GenRequest {
     pub sampling: Sampling,
     /// `None`: a different stream every request.
     pub seed: Option<u32>,
+    /// `thinking_budget_tokens`: at most this many tokens inside the think block, which the prompt
+    /// leaves open; `None` = unlimited.
+    pub think_budget: Option<crate::budget::Budget>,
 }
 
 #[derive(Default, Clone, Debug)]
@@ -72,6 +75,9 @@ pub struct GenStats {
     /// Prompt tokens decoded for this request / taken from state the decoder still held.
     pub prompt_n: usize,
     pub cache_n: usize,
+    /// Prompt tokens shared with the best sequence the engine held, live or parked (TODO TT2):
+    /// `prefix_n - cache_n` were decoded again for want of a checkpoint.
+    pub prefix_n: usize,
     pub prompt_s: f64,
     pub predicted_n: usize,
     pub predicted_s: f64,
@@ -104,71 +110,31 @@ pub struct GenStats {
     pub parked: bool,
     pub unparked: bool,
     pub swap_s: f64,
-    /// Checkpoints taken (prompt and generation) and their seconds (DC2).
-    pub ckpt_n: usize,
-    pub ckpt_s: f64,
-    /// Where the prompt started from (DC2): reset, the live sequence's end, a checkpoint, a parked one.
-    pub resume_src: engine::spec::ResumeSrc,
-    /// Form flips of the tiered recordings and their seconds (DC2).
-    pub tier_flips: usize,
-    pub tier_flip_s: f64,
-    /// Host seconds before the first token, in parts (DC2): resume, shortlist, suffix join.
-    pub pre_resume_s: f64,
-    pub pre_shortlist_s: f64,
-    pub pre_suffix_s: f64,
-    /// Slots `attn_promote` gave out per cache during the request (DC2).
-    pub slot_promos: Vec<u32>,
+    /// Where the prompt started and what the session bookkeeping cost.
+    pub session: SessionTimes,
 }
 
-impl GenStats {
-    /// What the engine worker reports after a generation (DC2): the engine's counters and the
-    /// tokens the request produced, with the wall seconds around it (`load_s`, `total_s`) and the
-    /// cold-request parking folded in (`parked`, `swap_s`).
-    #[allow(clippy::too_many_arguments)]
-    pub fn new(
-        g: &engine::spec::Generated,
-        prompt_new: usize,
-        images_n: usize,
-        load_s: f64,
-        total_s: f64,
-        image_encoded: usize,
-        image_s: f64,
-        parked: bool,
-        swap_s: f64,
-    ) -> Self {
-        let s = &g.stats;
-        Self {
-            prompt_n: prompt_new,
-            cache_n: s.reused,
-            prompt_s: s.prompt_s,
-            predicted_n: g.tokens.len(),
-            predicted_s: s.gen_s,
-            draft_n: s.drafted,
-            draft_n_accepted: s.accepted,
-            eog: g.eog,
-            load_s,
-            first_s: s.first_s,
-            total_s,
-            round_ms: s.round_s.iter().map(|x| x * 1e3).collect(),
-            host_us: s.host.per_round_us(s.gen_s, s.rounds + s.plain_steps),
-            short_miss: s.short_miss,
-            image_n: images_n,
-            image_encoded,
-            image_s,
-            parked,
-            unparked: s.unparked,
-            swap_s,
-            ckpt_n: s.ckpts,
-            ckpt_s: s.ckpt_s,
-            resume_src: s.resume_src,
-            tier_flips: s.tier_flips,
-            tier_flip_s: s.tier_flip_s,
-            pre_resume_s: s.pre_resume_s,
-            pre_shortlist_s: s.pre_shortlist_s,
-            pre_suffix_s: s.pre_suffix_s,
-            slot_promos: s.slot_promos.clone(),
-        }
-    }
+/// Where a request's prompt started and what keeping the sessions cost it (TODO DC2).
+#[derive(Default, Clone, Debug)]
+pub struct SessionTimes {
+    /// "live", "checkpoint", "parked" or "reset" (`engine::spec::Resume`); empty when unknown.
+    pub resume: &'static str,
+    /// State checkpoints taken (prompt, generation, before a park) and their seconds.
+    pub ckpt_n: usize,
+    pub ckpt_s: f64,
+    /// Tiered cache: changes of kernel form, their seconds, and the seconds of all ring ↔ host
+    /// bookkeeping (copies, slot-map clears, the changes of form).
+    pub flip_n: u64,
+    pub flip_s: f64,
+    pub tier_s: f64,
+    /// Host seconds before the prompt's GPU work: finding the start (park, unpark, restore
+    /// included), the draft shortlist, the wait for the suffix index after the prompt.
+    pub pre_resume_s: f64,
+    pub pre_short_s: f64,
+    pub pre_join_s: f64,
+    /// Blocks promoted into the slot cache during the request (trunk caches, MTP cache); `None`
+    /// without a slot cache.
+    pub slot_promotions: Option<[u64; 2]>,
 }
 
 #[derive(Debug, Clone)]

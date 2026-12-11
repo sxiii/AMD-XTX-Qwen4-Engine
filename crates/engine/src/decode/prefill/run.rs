@@ -1,6 +1,5 @@
 //! Recording and running a prefill chunk.
 
-use super::super::pftrace::{PfParts, pf_trace_on};
 use super::*;
 
 impl<'g> Decoder<'g> {
@@ -116,9 +115,7 @@ impl<'g> Decoder<'g> {
     /// history) stands after the last token, as after that many quiet steps, up to the f16 GEMM noise.
     ///
     /// `mtp`: also write the MTP cache cells of the chunk's positions, so that [`Decoder::draft`] can
-    /// follow; needs [`Decoder::prefill_ready`]. Without it the MTP cache is left behind (plain decoding)
-    /// — except with an MTP tail (F27, [`mtp_tail`]): a skipped chunk then still counts as level, its
-    /// holes accepted (see [`Decoder::prefill_cells`]).
+    /// follow; needs [`Decoder::prefill_ready`]. Without it the MTP cache is left behind (plain decoding).
     pub fn prefill(
         &mut self,
         toks: &[u32],
@@ -161,19 +158,13 @@ impl<'g> Decoder<'g> {
         );
         assert_eq!(ples.len(), toks.len() * 2048);
         assert_eq!(self.awaiting, 0, "accept() the last window first");
-        // PF_TRACE (DC1): the parts of this submission, read by [`Decoder::pf_trace_line`].
-        let trace = pf_trace_on();
-        let t0 = std::time::Instant::now();
+        let (t0, acc0) = (trace::mono(), self.trace);
         self.flush()?;
-        let flush_s = t0.elapsed().as_secs_f64();
-        let t_tier = std::time::Instant::now();
-        let (copy0, rr0) = self.tier_before(tier::TRUNK, pos, n)?;
-        let (copy1, rr1) = if mtp {
-            self.tier_before(tier::MTP, pos, n)?
-        } else {
-            (0.0, 0.0)
-        };
-        let tier_s = t_tier.elapsed().as_secs_f64();
+        let t_flush = trace::mono();
+        self.tier_before(tier::TRUNK, pos, n)?;
+        if mtp {
+            self.tier_before(tier::MTP, pos, n)?;
+        }
         let mut pf = match self.pf.take() {
             Some(p) => p,
             None => Box::new(Prefill::new(
@@ -210,45 +201,40 @@ impl<'g> Decoder<'g> {
             });
             e[ples.len() * 4..n as usize * 2048 * 4].fill(0);
         }
-        let t_rec = std::time::Instant::now();
+        let t_rec = trace::mono();
         let rec = self.record_prefill(&pf, n, nr, pos, mtp);
-        let rec_s = t_rec.elapsed().as_secs_f64();
-        let cm0 = self.gpu.clock();
+        let (rec_s, clock) = (trace::mono() - t_rec, self.gpu.clock());
         let run = rec.and_then(|(cmd, res)| Ok((self.gpu.run(&cmd)?, res)));
-        let (submit_s, wait_s) = {
-            let d = self.gpu.clock() - cm0;
-            (d.submit_s, d.wait_s)
-        };
         self.pf = Some(pf);
+        if trace::on() {
+            let (c, a) = (self.gpu.clock() - clock, self.trace);
+            let form = match self.kv_hot() {
+                None => "plain",
+                Some(_) if self.k.attn.shallow() => "shallow",
+                Some(_) => "ring",
+            };
+            let f = format!(
+                "pos={pos} n={nr} pad={n} form={form} mtp={} flush={:.2} tier={:.2} refill={} mirror={} \
+                 flip={:.2} rec={:.2} submit={:.2} wait={:.2}",
+                mtp as u8,
+                (t_flush - t0) * 1e3,
+                (a.tier_s - acc0.tier_s) * 1e3,
+                a.refill - acc0.refill,
+                a.mirror - acc0.mirror,
+                (a.flip_s - acc0.flip_s) * 1e3,
+                rec_s * 1e3,
+                c.submit_s * 1e3,
+                c.wait_s * 1e3,
+            );
+            trace::emit("chunk", t0, &f, (trace::mono() - t0 - c.wait_s) * 1e3);
+        }
         let (t, res) = run?;
         self.pf_last = (nr, res);
-        if mtp || mtp_tail() > 0 {
-            // With an MTP tail (F27) a chunk that skipped the MTP pass leaves the cache behind on
-            // purpose: the cells of the positions below are holes every later draft attends to as
-            // garbage (accepted — the drafts are verified against the trunk). The hidden row of the
-            // chunk's last token is there whatever (`mtp` only gates the `pf_mtp` pass), so the
-            // chunk still counts as a chunk: the first chunk of the tail stages its first cell from
-            // it like after any chunk, and the checkpoints and drafts see a level cache.
+        if mtp {
             self.mtp_pos = pos + nr;
             self.h_src = HSrc::Chunk { next: pos + nr };
         } else {
             self.h_src = HSrc::Lost;
-        }
-        if trace {
-            self.pf_parts = Some(PfParts {
-                pos,
-                n,
-                nr,
-                wall_s: t0.elapsed().as_secs_f64(),
-                flush_s,
-                tier_s,
-                copy_s: copy0 + copy1,
-                rerecord_s: rr0 + rr1,
-                rec_s,
-                submit_s,
-                wait_s,
-                gpu_us: t.as_ref().map(|t| t.total_us),
-            });
         }
         Ok(t)
     }

@@ -1,325 +1,359 @@
 #!/usr/bin/env python3
-"""TODO DC2: one agent session driven 8K -> 250K tokens against a served Qwen4 server.
+"""TODO DC2: an agent session replayed against the engine's chat endpoint, with scripted turns.
 
-    tools/agent-replay.py --url http://127.0.0.1:8080 --out DIR [--seed 1]
+    tools/agent-replay.py --url http://127.0.0.1:18090 --block A --out DIR/replay-A.jsonl [--dry]
 
-Qwen Code's system prompt + 10 tools (`bench/workloads/qwen-toolcall.json`), scripted assistant turns
-with tool_calls, tool results cut from `long` / `long80k` / `long250k` (1-3 per turn, read_file median
-~7K characters), fixed seed. Every turn records the client-side TTFT (time to the first `data:` event)
-beside the server's `ttft_ms` and asserts `prompt_tokens == prompt_n + cache_n`. Blocks, each a fresh
-session on the same server (restart the server between blocks for clean per-block stats):
-  A  append-only, max_tokens 1: grow with ~8K appends to 64K / 128K / 200K / 241.5K, sweep appends
-     {16, 256, 2K, 8K, 30K} at each marker; fit TTFT = a(D) + b(D) * n per depth band
-  B  decode probes (512 tokens) at 64K / 128K / 200K / 245K + one 4,096-token decode at 245K
-  C  build to ~200K; for edit sizes {1K, 10K, 50K}: send original -> edited (the segment e tokens
-     before the end replaced by different filler) -> original again (DC9 re-reads)
-  D  compact at ~222K (system + tools + the recent ~8K tokens kept) and regrow past 104,448,
-     recording tier flips per turn (DC8)
-Rows go to `DIR/replay.jsonl`, the summary table to `DIR/summary.txt`. Standard library only.
+The session is Qwen Code's first request (`bench/workloads/qwen-toolcall.json`: system prompt, 10 tools,
+the task) followed by scripted turns: an assistant message with 1-3 tool calls and their results, the
+sizes those of the coding session G2c (2026-12-09; 60 turns, read_file median 7K characters), the text
+cut in order from `long250k.txt` (wrapping around). Nothing the model writes enters the history, so every
+build sees the same tokens. Requests are streamed with `cache_prompt: true`, temperature 1, a fixed seed
+per request; `max_tokens` 1 unless a block decodes. Blocks (each on a fresh server):
+
+  A  growth 8K -> 245K; at 64K / 128K / 200K / 245K appends of 16 / 256 / 2K / 8K / 30K tokens to the
+     live sequence (a `rebase` request first brings it back to the depth's prompt): TTFT = a(D) + b(D) n
+  B  growth with decode probes (a request for a long prose answer) of 512 tokens at 64K / 128K /
+     200K / 245K, 4,096 tokens at 245K
+  C  growth to 200K; edit -> original pairs: a tool result 1K / 10K / 50K before the end changed, then
+     the original prompt again
+  D  growth to 222K, a compaction (the summary request, then system prompt + task + a 20K-token summary)
+     and growth past 104K again
+  E  starts that are no appends (TODO TT1): a chat of one user message without tools on the fresh
+     server (`plain`), the session's first request (`first`), a second conversation on the same system
+     prompt and tools with another task (`second`: it should reuse the whole system part), a plain chat
+     again, then both conversations again
+  F  small appends (TODO TT3): at 64K and 245K a reply and a user message of 0 ... 48 words behind the
+     live sequence, about 17 ... 70 new tokens (`timings.prompt_n` has the count)
+
+Every row has the client's first-event and total times beside the server's `timings`, and the prompt's
+token count. Append-only requests (the previous request's prompt is a prefix and ended the live
+sequence) must report `cache_n` = the previous prompt's tokens; a miss is printed and makes the exit
+status 1. `--dry` renders and tokenizes every request through `/apply-template` and `/tokenize` (no chat
+request, the model is not loaded) and reports where each prompt leaves the one before.
 """
-
 import argparse
+import http.client
 import json
 import os
 import random
+import sys
 import time
-import urllib.request
+import urllib.parse
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WORKLOADS = os.path.join(ROOT, "bench", "workloads")
-SWEEP = (16, 256, 2048, 8192, 30_000)  # Block A append sizes at every depth marker, in tokens
-CAP = 261_500                          # ctx is 262144; keep headroom for the reply tokens
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WORK = os.path.join(REPO, "bench", "workloads")
+# G2c's tool results per turn: r = read_file, s = run_shell_command, o = another tool; characters
+G2C = ("s2777+r10407,s3272,r601+r11666+r9892,r11541+r11825+r14971,r3571+r6739+r3908,r13681+r5263+r12510,"
+       "r8693+r4351+r13568,r14405+r8468+r10508,r1613+r8051+r5436,r795+r12400+r4725,r9806+r17139,"
+       "r13906+r13220,r14913+r6886+r7018,r6515+r2766+r12256,r11246+r2363,r6774+r11880,r4023+r3926+r7810,"
+       "r8225+r10463,r6152+r2435+r11011,r6859+r12010,r15268+r2956+r15737,r5644+r6860,r11759+r6657,"
+       "r12641+r15322,r12920+r10091,r8477+r11279,r1594+r1632+r1185+r3376,r2818+r8824,r8488+r5211,"
+       "r16533+r7644,r4526+r5000,r6941+r11809,r5313+r15116,r3839+r3838+r3838,r3839+r3838+r3838,r7041,s490,"
+       "r4738,r4121,r6473,r5248,r25062+r1091+r9892,r19124,r17600,o4470+s840,o73+o73+o73+o73+o73,o287,o188,"
+       "r959,o76,s1545,s695,s866,s5210,s5897,s948,o1143+o293,r424+r1052,o213,s1016")
+TURNS = [[(x[0], int(x[1:])) for x in t.split("+")] for t in G2C.split(",")]
+# characters per token of the two sources (bench/workloads/README.md: characters / rendered tokens)
+CPT = {"long250k.txt": 858257 / 249978, "long80k.txt": 280392 / 65291}
+DEPTHS = {"A": [64000, 128000, 200000, 245000], "B": [64000, 128000, 200000, 245000], "C": [200000],
+          "D": [222000], "F": [64000, 245000]}
+# words of the user message of block F's appends
+SMALL = [0, 4, 8, 12, 16, 20, 24, 32, 40, 48]
+APPENDS = [16, 256, 2048, 8192, 30720]
 
 
-def load(name):
-    with open(os.path.join(WORKLOADS, name), encoding="utf-8") as f:
-        return f.read()
+class Text:
+    """Text cut in order from a file at line ends (the instruction paragraph skipped), wrapping."""
+
+    def __init__(self, name):
+        body = open(os.path.join(WORK, name), errors="replace").read()
+        self.text = body[body.index("\n\n") + 2:]
+        self.at, self.cpt = 0, CPT[name]
+
+    def take(self, chars):
+        out = []
+        while chars > 0:
+            end = self.text.find("\n", self.at + max(1, chars))
+            end = len(self.text) if end < 0 else end + 1
+            piece = self.text[self.at:end]
+            out.append(piece)
+            chars -= len(piece)
+            self.at = end % len(self.text)
+        return "".join(out)
 
 
-class Replay:
-    def __init__(self, url, out, seed):
-        self.url, self.out = url.rstrip("/"), out
-        self.rng = random.Random(seed)
-        self.head = json.load(open(os.path.join(WORKLOADS, "qwen-toolcall.json"), encoding="utf-8"))
-        self.tools = self.head["tools"]
-        self.texts = {n: load(n + ".txt") for n in ("long", "long80k", "long250k")}
-        os.makedirs(out, exist_ok=True)
-        self.f = open(os.path.join(out, "replay.jsonl"), "w", encoding="utf-8")
-        self.msgs = list(self.head["messages"])
+class Session:
+    def __init__(self, a):
+        self.a = a
+        u = urllib.parse.urlparse(a.url)
+        self.host, self.port = u.hostname, u.port or 80
+        self.base = json.load(open(os.path.join(WORK, "qwen-toolcall.json")))
+        self.growth = Text("long250k.txt")
+        self.probe = Text("long80k.txt")
+        self.rng = random.Random(a.seed)
         self.turn = 0
-        self.cpt = None  # chars per rendered prompt token, from the calibration turn
+        self.messages = list(self.base["messages"])
+        self.prev = None  # (token count, token ids or None) of the request that ended the live sequence
+        self.live_session = False  # that request's messages were the session's own (grow, rebase, compacted)
+        self.rows = open(a.out, "w")
+        self.misses = 0
+        self.plain = False  # requests without the session's tools and template arguments (block E)
+        self.t0 = time.time()
 
-    def restart(self):
-        self.msgs = list(self.head["messages"])
+    # requests ----------------------------------------------------------------------------------
 
-    def ask(self, max_tokens):
-        """Streamed chat completion -> (message, finish, usage, timings, seconds, t_first_s)."""
-        body = {k: v for k, v in self.head.items()
-                if k in ("chat_template_kwargs", "reasoning_effort")}
-        body.update(model=self.head["model"], messages=self.msgs, tools=self.tools,
-                    max_tokens=max_tokens, stream=True, stream_options={"include_usage": True},
-                    cache_prompt=True)
-        req = urllib.request.Request(self.url + "/v1/chat/completions", json.dumps(body).encode(),
-                                     {"Content-Type": "application/json"})
-        t0 = time.time()
-        msg, calls, finish, usage, timings, t_first = {"content": "", "reasoning_content": ""}, {}, None, None, None, None
-        with urllib.request.urlopen(req, timeout=3600) as r:
-            for line in r:
-                line = line.strip()
-                if not line.startswith(b"data:") or line[5:].strip() == b"[DONE]":
-                    continue
-                if t_first is None:
-                    t_first = time.time() - t0
-                j = json.loads(line[5:])
-                if "error" in j:
-                    raise RuntimeError(str(j["error"])[:300])
-                usage, timings = j.get("usage") or usage, j.get("timings") or timings
-                for ch in j.get("choices") or []:
-                    finish = ch.get("finish_reason") or finish
-                    d = ch.get("delta") or {}
-                    for k in ("content", "reasoning_content"):
-                        msg[k] += d.get(k) or ""
-                    for c in d.get("tool_calls") or []:
-                        slot = calls.setdefault(c.get("index", 0), {"function": {"name": None, "arguments": ""}})
-                        f = c.get("function") or {}
-                        slot["function"]["name"] = f.get("name") or slot["function"]["name"]
-                        slot["function"]["arguments"] += f.get("arguments") or ""
-        msg["tool_calls"] = [calls[i] for i in sorted(calls)]
-        return msg, finish, usage, timings, time.time() - t0, t_first
+    def body(self, messages, n, seed):
+        b = {} if self.plain else {k: self.base[k] for k in ("tools", "chat_template_kwargs", "reasoning_effort")}
+        b.update(model=self.a.model, messages=messages, max_tokens=n, temperature=1.0, top_p=0.95, top_k=20,
+                 seed=seed, cache_prompt=True, stream=True, stream_options={"include_usage": True})
+        return b
 
-    @staticmethod
-    def mchars(m):
-        c = m.get("content")
-        if isinstance(c, list):
-            return sum(len(p.get("text", "")) for p in c)
-        return len(c) if isinstance(c, str) else len(str(c or ""))
+    def call(self, path, body, stream=False):
+        c = http.client.HTTPConnection(self.host, self.port, timeout=self.a.timeout)
+        c.request("POST", path, json.dumps(body), {"Content-Type": "application/json"})
+        r = c.getresponse()
+        if not stream:
+            text = r.read().decode(errors="replace")
+            c.close()
+            if r.status != 200:
+                raise RuntimeError(f"{path}: {r.status} {text[:300]}")
+            return json.loads(text)
+        return c, r
 
-    def row(self, label, tim, secs, t_first, usage):
+    def tokens(self, messages):
+        prompt = self.call("/apply-template", self.body(messages, 1, 1))["prompt"]
+        return self.call("/tokenize", {"content": prompt})["tokens"]
+
+    def send(self, kind, messages, n=1, append_only=False, session=False, **more):
+        """One request; returns its row. `append_only`: it extends the prompt that ended the live
+        sequence; `session`: `messages` are the session's own history."""
+        seed = self.a.seed * 100000 + self.turn * 10 + len(more)
+        ids = self.tokens(messages) if (self.a.dry or self.a.ids) else None
+        row = {"block": self.a.block, "kind": kind, "turn": self.turn, "max_tokens": n, **more}
+        if ids is not None:
+            row["prompt_tokens_rendered"] = len(ids)
+            if self.prev and self.prev[1] is not None:
+                p = self.prev[1]
+                k = next((i for i, (x, y) in enumerate(zip(p, ids)) if x != y), min(len(p), len(ids)))
+                row["common_with_prev"] = k
+                if append_only and k < len(p):
+                    self.misses += 1
+                    print(f"  turn {self.turn} {kind}: leaves the previous prompt at token {k} of {len(p)}",
+                          file=sys.stderr)
+        if self.a.dry:
+            self.prev, self.live_session = (len(ids), ids), session
+            self.write(row)
+            return row
+        t_mono, t_unix = time.monotonic(), time.time()
+        c, r = self.call("/v1/chat/completions", self.body(messages, n, seed), stream=True)
+        first = None
+        timings = usage = None
+        text_n = 0
+        if r.status != 200:
+            row.update(status=r.status, error=r.read().decode(errors="replace")[:400])
+            c.close()
+            self.write(row)
+            raise RuntimeError(f"turn {self.turn} {kind}: HTTP {r.status}")
+        while True:
+            line = r.fp.readline()
+            if not line:
+                break
+            if not line.startswith(b"data:"):
+                continue
+            data = line[5:].strip()
+            if data == b"[DONE]":
+                break
+            if first is None:
+                first = time.monotonic()
+            ev = json.loads(data)
+            timings = ev.get("timings") or timings
+            usage = ev.get("usage") or usage
+            for ch in ev.get("choices") or []:
+                d = ch.get("delta") or {}
+                text_n += len(d.get("content") or "") + len(d.get("reasoning_content") or "")
+        c.close()
+        done = time.monotonic()
+        np_ = (usage or {}).get("prompt_tokens")
+        row.update(status=200, t_mono=t_mono, t_unix=t_unix, prompt_tokens=np_,
+                   client_first_ms=1e3 * ((first or done) - t_mono), client_total_ms=1e3 * (done - t_mono),
+                   timings=timings)
+        if append_only and self.prev:
+            want = self.prev[0]
+            row["expect_cache_n"] = want
+            if (timings or {}).get("cache_n") != want:
+                self.misses += 1
+                print(f"  turn {self.turn} {kind}: cache_n {(timings or {}).get('cache_n')}, expected {want}",
+                      file=sys.stderr)
+        self.prev = (np_, ids) if n == 1 else None  # a reply of more than one token ends past the prompt
+        self.live_session = session and n == 1
+        self.write(row)
+        return row
+
+    def write(self, row):
+        row["t"] = round(time.time() - self.t0, 2)
+        self.rows.write(json.dumps(row) + "\n")
+        self.rows.flush()
+        t = row.get("timings") or {}
+        print(f"{row['t']:8.1f} {row['kind']:<9} turn {row['turn']:>3} prompt {row.get('prompt_tokens') or row.get('prompt_tokens_rendered')}"
+              f" cache {t.get('cache_n')} new {t.get('prompt_n')} resume {t.get('resume')} ttft {t.get('ttft_ms', 0):.0f} ms"
+              f" (client {row.get('client_first_ms', 0):.0f}) gen {t.get('predicted_n')}", flush=True)
+
+    # the session -------------------------------------------------------------------------------
+
+    def assistant(self, calls):
+        tc = [{"id": f"call_{self.turn}_{i}", "type": "function", "function": {"name": name, "arguments": json.dumps(args)}}
+              for i, (name, args) in enumerate(calls)]
+        reason = f"Turn {self.turn}: " + ", ".join(n for n, _ in calls) + " next, to follow the code further."
+        return {"role": "assistant", "content": "", "reasoning_content": reason, "tool_calls": tc}
+
+    def result(self, call_id, kind, text):
+        if kind == "s":
+            text = f"Command: ls -la src/part{self.turn}\nDirectory: (root)\nOutput (stdout and stderr combined): {text}"
+        return {"role": "tool", "tool_call_id": call_id, "content": [{"type": "text", "text": text}]}
+
+    def turn_messages(self, sizes, source):
+        """The assistant's calls and their results for one turn of `sizes` [(kind, chars)]."""
+        calls = []
+        for i, (kind, chars) in enumerate(sizes):
+            if kind == "s":
+                calls.append(("run_shell_command", {"command": f"ls -la src/part{self.turn}", "is_background": False}))
+            elif kind == "r":
+                calls.append(("read_file", {"file_path": f"/work/project/src/unit_{self.turn}_{i}.cpp"}))
+            else:
+                calls.append(("grep_search", {"pattern": f"fn_{self.turn}_{i}", "path": "/work/project"}))
+        msgs = [self.assistant(calls)]
+        for i, (kind, chars) in enumerate(sizes):
+            msgs.append(self.result(f"call_{self.turn}_{i}", kind, source.take(chars) if chars > 64 else "ok"))
+        return msgs
+
+    def grow(self, depth, n=1):
+        """Scripted turns until the prompt reaches `depth` tokens; the last one decodes `n` tokens."""
+        while True:
+            self.turn += 1
+            sizes = TURNS[(self.turn - 1) % len(TURNS)]
+            self.messages += self.turn_messages(sizes, self.growth)
+            row = self.send("grow", self.messages, append_only=self.live_session, session=True)
+            if (row.get("prompt_tokens") or row.get("prompt_tokens_rendered") or 0) >= depth:
+                return row
+
+    def append(self, tokens):
+        """The messages of an append of about `tokens` tokens (one call and its result)."""
         self.turn += 1
-        rec = {"turn": self.turn, "label": label, "client_ttft_ms": round(1e3 * t_first, 1),
-               "turn_s": round(secs, 2), "usage": usage}
-        if tim:
-            rec.update(tim)
-            rec["server_ttft_ms"] = round(tim.get("ttft_ms", 0.0), 1)
-            if usage:
-                assert usage["prompt_tokens"] == tim["prompt_n"] + tim["cache_n"], \
-                    f"turn {self.turn}: prompt_tokens != prompt_n + cache_n"
-                assert usage["prompt_tokens_details"]["cached_tokens"] == tim["cache_n"], \
-                    f"turn {self.turn}: cached_tokens != cache_n"
-        self.f.write(json.dumps(rec) + "\n")
-        self.f.flush()
-        u = usage or {}
-        print(f"turn {self.turn:>3} {label:<30} prompt {u.get('prompt_tokens', 0):>7} "
-              f"cache {(tim or {}).get('cache_n', 0):>7} ttft {rec.get('server_ttft_ms', 0.0):>8.1f} ms "
-              f"flips {(tim or {}).get('tier_flips', 0)}", flush=True)
-        return rec
+        chars = int(tokens * self.probe.cpt) if tokens > 64 else 0
+        return self.turn_messages([("r", chars)], self.probe)
 
-    def calibrate(self):
-        """First turn with a 1-token reply; chars-per-token for sizing later appends."""
-        msg, _, usage, tim, secs, t_first = self.ask(1)
-        self.cpt = max(1.0, sum(self.mchars(m) for m in self.msgs) / (usage or {"prompt_tokens": 1})["prompt_tokens"])
-        self.push_assistant(msg)
-        return self.row("calibrate", tim, secs, t_first, usage)
+    def rebase(self):
+        """Brings the live sequence back to the session's prompt (after an append or a reply)."""
+        self.send("rebase", self.messages, session=True)
 
-    def push_assistant(self, msg):
-        # The server continues the final assistant message and refuses a list that ends in two
-        # assistant messages; fold this reply into the previous one when they are adjacent.
-        if self.msgs and self.msgs[-1].get("role") == "assistant":
-            prev = self.msgs[-1]
-            rc = (prev.get("reasoning_content") or "") + (msg["reasoning_content"] or "")
-            if rc:
-                prev["reasoning_content"] = rc
-            prev["content"] = (prev.get("content") or "") + (msg["content"] or "") or None
-        else:
-            prev = {"role": "assistant", "content": msg["content"] or None}
-            if msg["reasoning_content"]:
-                prev["reasoning_content"] = msg["reasoning_content"]
-            self.msgs.append(prev)
-        # Every tool call needs its result message; adding them also keeps the list from ending on
-        # an assistant message that carries tool calls, which the server refuses to continue.
-        for j, c in enumerate(msg["tool_calls"]):
-            text = self.texts["long250k"]
-            at = self.rng.randrange(0, max(1, len(text) - 2048))
-            prev.setdefault("tool_calls", []).append(c)
-            self.msgs.append({"role": "tool", "tool_call_id": c.get("id") or f"call_{self.turn}_{j}",
-                              "content": "Output:\n" + text[at:at + 2048]})
+    # blocks ------------------------------------------------------------------------------------
 
-    def scripted_turn(self, label, size):
-        """Assistant turn calling read_file 1-3 times; tool results cut from the sized source file."""
-        text = self.texts["long" if size <= 16_000 else "long80k" if size <= 60_000 else "long250k"]
-        target = max(64, int(size * self.cpt))
-        at = self.rng.randrange(0, max(1, len(text) - target))
-        chunk = text[at:at + target]
-        n = self.rng.randint(1, 3) if target >= 3 * 512 else 1
-        base = len(self.msgs)
-        self.msgs.append({"role": "assistant", "content": None, "tool_calls": [{
-            "id": f"call_{base}_{i}", "type": "function",
-            "function": {"name": "read_file", "arguments": json.dumps({
-                "file_path": f"/home/sn/project/part{i}.rs",
-                "offset": self.rng.randrange(0, 4096), "limit": self.rng.randrange(256, 1024)})}}
-            for i in range(n)]})
-        for i in range(n):
-            lo, hi = target * i // n, target * (i + 1) // n
-            self.msgs.append({"role": "tool", "tool_call_id": f"call_{base}_{i}", "content": chunk[lo:hi]})
-        msg, _, usage, tim, secs, t_first = self.ask(1)
-        self.push_assistant(msg)
-        return self.row(label, tim, secs, t_first, usage), (usage or {}).get("prompt_tokens", 0)
+    def block_a(self):
+        for d in DEPTHS["A"]:
+            base = self.grow(d)
+            np_ = base.get("prompt_tokens") or base.get("prompt_tokens_rendered")
+            for n in APPENDS:
+                if np_ + n + 2048 > self.a.ctx:
+                    print(f"  append {n} at {np_}: beyond the context, skipped", file=sys.stderr)
+                    continue
+                if not self.live_session:
+                    self.rebase()
+                self.send("append", self.messages + self.append(n), append_only=True, target=n, depth=d)
 
-    def grow_to(self, target, prefix):
-        """Append ~8K-token scripted turns until the prompt reaches `target` tokens."""
-        rows, depth = [], 0
-        while depth < target:
-            size = min(8192, max(1, target - depth))
-            rec, depth = self.scripted_turn(f"{prefix} grow +{size}", size)
-            rows.append(rec)
-        return rows, depth
+    def block_b(self):
+        for d in DEPTHS["B"]:
+            self.grow(d)
+            for n in ([512, 4096] if d == DEPTHS["B"][-1] else [512]):
+                # prose, not a tool call (which ends after a few dozen tokens): the model's reply, then
+                # the user's request for an explanation (the history stays a prefix)
+                self.turn += 1
+                reply = {"role": "assistant", "content": f"Turn {self.turn}: the files are read."}
+                ask = {"role": "user", "content": "Explain in detail, file by file, what each file read so far does "
+                       "and how they fit together. Write at least 3,000 words of prose; no tool calls."}
+                self.send("decode", self.messages + [reply, ask], n=n, append_only=True, depth=d)
+                self.rebase()
 
-    @staticmethod
-    def fit(rows):
-        """Least squares ttft_ms = a + b * prompt_n over rows; returns (a, b) or None."""
-        pts = [(r.get("prompt_n", 0), r["server_ttft_ms"]) for r in rows if r.get("server_ttft_ms") is not None]
-        n = len(pts)
-        if n < 2:
-            return None
-        sx = sum(x for x, _ in pts)
-        sy = sum(y for _, y in pts)
-        sxx = sum(x * x for x, _ in pts)
-        sxy = sum(x * y for x, y in pts)
-        det = n * sxx - sx * sx
-        if det == 0:
-            return None
-        b = (n * sxy - sx * sy) / det
-        return (sy - b * sx) / n, b
+    def block_c(self):
+        base = self.grow(DEPTHS["C"][0])
+        np_ = base.get("prompt_tokens") or base.get("prompt_tokens_rendered")
+        marks = [(i, m) for i, m in enumerate(self.messages) if m["role"] == "tool"]
+        for back in (1000, 10000, 50000):
+            # a line about `back` tokens before the end, counted in characters of the tool results
+            need = back * self.growth.cpt
+            for i, m in reversed(marks):
+                t = m["content"][0]["text"]
+                if need <= len(t):
+                    at = t.rfind("\n", 0, len(t) - int(need)) + 1
+                    break
+                need -= len(t)
+            i_edit = i
+            edited = list(self.messages)
+            edited[i] = dict(m, content=[{"type": "text", "text": t[:at] + "// edited by the user\n" + t[at:]}])
+            self.send("edit", edited, back=back, edited_message=i_edit, prompt_before=np_)
+            self.send("original", self.messages, back=back)
 
+    def block_d(self):
+        self.grow(DEPTHS["D"][0])
+        # the history ends with the model's last reply, then the client's request for a summary
+        reply = {"role": "assistant", "content": "The files are read; the request path is clear now."}
+        ask = {"role": "user", "content": "Summarize the conversation so far for a continuation: the task, the "
+               "files read and what was learned from each, the open steps."}
+        self.send("summary", self.messages + [reply, ask], append_only=True)
+        summary = self.growth.take(int(20000 * self.growth.cpt))
+        task = self.base["messages"][1]
+        parts = list(task["content"]) + [{"type": "text", "text": "<summary>\n" + summary + "\n</summary>"}]
+        self.messages = [self.base["messages"][0], {"role": "user", "content": parts}]
+        self.send("compacted", self.messages, session=True)
+        self.grow(120000)
 
-def block_a(rp):
-    """Append-only growth; sweep appends at each marker; one TTFT fit per depth band."""
-    rp.calibrate()
-    bands = []
-    for marker in (64_000, 128_000, 200_000, 241_500):
-        rows, depth = rp.grow_to(marker, f"A@{marker // 1000}K")
-        for size in SWEEP:
-            if depth >= CAP:
-                break
-            size = min(size, CAP - depth)
-            rec, depth = rp.scripted_turn(f"A@{marker // 1000}K sweep +{size}", size)
-            rows.append(rec)
-        bands.append((marker, rows))
-    return bands
+    def block_e(self):
+        def plain(chars):
+            self.turn += 1
+            self.plain = True
+            text = self.probe.take(chars) + "\nSay in one sentence what this code is for."
+            self.send("plain", [{"role": "user", "content": text}], chars=chars)
+            self.plain = False
 
+        first = list(self.base["messages"])
+        task = "Find where the request queue is drained and describe the locking around it. " + self.growth.take(6000)
+        second = [first[0], {"role": "user", "content": [{"type": "text", "text": task}]}]
+        plain(1500)
+        for kind, msgs in (("first", first), ("second", second)):
+            self.turn += 1
+            self.send(kind, msgs)
+        plain(1500)
+        plain(4500)
+        for kind, msgs in (("first", first), ("second", second), ("first", first)):
+            self.turn += 1
+            self.send(kind, msgs)
 
-def block_b(rp):
-    """Decode probes at the depth markers, then a long 4,096-token decode at ~245K."""
-    rp.restart()
-    rp.calibrate()
-    probes = []
-    for depth in (64_000, 128_000, 200_000, 245_000):
-        rp.grow_to(depth, f"B@{depth // 1000}K")
-        msg, _, usage, tim, secs, t_first = rp.ask(512)
-        rp.push_assistant(msg)
-        probes.append(rp.row(f"B decode512@{depth // 1000}K", tim, secs, t_first, usage))
-    msg, _, usage, tim, secs, t_first = rp.ask(4096)
-    rp.push_assistant(msg)
-    probes.append(rp.row("B decode4096@245K", tim, secs, t_first, usage))
-    return probes
-
-
-def block_c(rp):
-    """Edit -> original pairs at 1K / 10K / 50K before the end of a ~200K session (DC9)."""
-    rp.restart()
-    rp.calibrate()
-    rp.grow_to(198_000, "C build")
-    rows = []
-    for e in (1_000, 10_000, 50_000):
-        msg, _, usage, tim, secs, t_first = rp.ask(2048)
-        rp.push_assistant(msg)
-        rows.append(rp.row(f"C e={e // 1000}K original", tim, secs, t_first, usage))
-        cut = sum(rp.mchars(m) for m in rp.msgs) - int(e * rp.cpt)  # chars before the end minus e tokens
-        idx, cum = 0, 0
-        for i, m in enumerate(rp.msgs):
-            if cum <= cut < cum + rp.mchars(m):
-                idx = i
-                break
-            cum += rp.mchars(m)
-        m = rp.msgs[idx]
-        old = m.get("content")
-        m["content"] = f"<!-- replay filler -->\n" + rp.texts["long250k"][
-            rp.rng.randrange(0, 100_000):][:max(512, len(str(old or "")))]
-        msg, _, usage, tim, secs, t_first = rp.ask(2048)
-        rp.push_assistant(msg)
-        rows.append(rp.row(f"C e={e // 1000}K edited", tim, secs, t_first, usage))
-        m["content"] = old
-        msg, _, usage, tim, secs, t_first = rp.ask(2048)
-        rp.push_assistant(msg)
-        rows.append(rp.row(f"C e={e // 1000}K again", tim, secs, t_first, usage))
-    return rows
-
-
-def block_d(rp):
-    """Compaction at ~222K (system + tools + the recent ~8K tokens) then regrow past 104,448."""
-    rp.restart()
-    rp.calibrate()
-    rp.grow_to(222_000, "D build")
-    keep, chars = [], 0
-    for m in reversed(rp.msgs):
-        keep.append(m)
-        chars += rp.mchars(m)
-        if chars >= int(8_000 * rp.cpt):
-            break
-    rp.msgs = [rp.msgs[0]] + keep[::-1]
-    msg, _, usage, tim, secs, t_first = rp.ask(1)
-    rp.push_assistant(msg)
-    rows = [rp.row("D compact", tim, secs, t_first, usage)]
-    depth = (usage or {}).get("prompt_tokens", 0)
-    while depth < 110_000:
-        size = min(8192, max(1, 110_000 - depth))
-        rec, depth = rp.scripted_turn(f"D regrow +{size}", size)
-        rows.append(rec)
-    return rows
+    def block_f(self):
+        for d in DEPTHS["F"]:
+            self.grow(d)
+            for words in SMALL:
+                if not self.live_session:
+                    self.rebase()
+                self.turn += 1
+                reply = {"role": "assistant", "content": "Read."}
+                ask = {"role": "user", "content": " ".join(["next"] * words) if words else "ok"}
+                self.send("small", self.messages + [reply, ask], append_only=True, words=words, depth=d)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="TODO DC2 agent-session replayer")
-    ap.add_argument("--url", default="http://127.0.0.1:8080")
-    ap.add_argument("--out", required=True)
-    ap.add_argument("--seed", type=int, default=1)
-    args = ap.parse_args()
-    rp = Replay(args.url, args.out, args.seed)
-    lines = [f"DC2 agent replay, seed {args.seed}", ""]
-
-    lines.append("A: append-only growth, TTFT = a(D) + b(D) * n per depth band (n = prompt_n)")
-    for marker, rows in block_a(rp):
-        ns = [r.get("prompt_n", 0) for r in rows]
-        fit = rp.fit(rows)
-        s = f"  @{marker // 1000:>3}K: {len(rows):>2} rows, n {min(ns):>6}-{max(ns):>6}"
-        lines.append(s + (f", a = {fit[0]:>8.1f} ms, b = {fit[1]:.4f} ms/tok" if fit else " (fit needs >= 2 rows)"))
-
-    lines.append("B: decode probes")
-    for r in block_b(rp):
-        rm = r.get("round_ms") or {}
-        acc = r.get("draft_n_accepted", 0) / r["draft_n"] if r.get("draft_n") else 0.0
-        lines.append(f"  {r['label']:<20} prompt {r.get('prompt_n', 0):>7} cache {r.get('cache_n', 0):>7} "
-                     f"{r.get('predicted_per_second', 0.0):>6.1f} tok/s, rounds median {rm.get('median', 0.0):.2f} ms "
-                     f"({rm.get('min', 0.0):.2f}-{rm.get('max', 0.0):.2f}), draft acc {acc:.1%}")
-
-    lines.append("C: edit -> original pairs (DC9 re-reads)")
-    for r in block_c(rp):
-        lines.append(f"  {r['label']:<20} prompt_n {r.get('prompt_n', 0):>7} cache_n {r.get('cache_n', 0):>7} "
-                     f"resume {r.get('resume_src', '?'):<10} ckpts {r.get('ckpts', 0)} ckpt_ms {r.get('ckpt_ms', 0.0):.1f} "
-                     f"swap_ms {r.get('swap_ms', 0.0):.1f}")
-
-    lines.append("D: compaction + regrow past 104,448 (DC8 flips)")
-    for r in block_d(rp):
-        lines.append(f"  {r['label']:<20} prompt_n {r.get('prompt_n', 0):>7} cache_n {r.get('cache_n', 0):>7} "
-                     f"resume {r.get('resume_src', '?'):<10} flips {r.get('tier_flips', 0)} "
-                     f"flip_ms {r.get('tier_flip_ms', 0.0):.1f} swap_ms {r.get('swap_ms', 0.0):.1f} "
-                     f"pre_ms {r.get('pre_ms', {})}")
-
-    rp.f.close()
-    path = os.path.join(args.out, "summary.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
-    print("\n".join(lines))
+    p = argparse.ArgumentParser()
+    p.add_argument("--url", default="http://127.0.0.1:18090")
+    p.add_argument("--model", default="amd-engine")
+    p.add_argument("--block", choices="ABCDEF", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--ctx", type=int, default=262144)
+    p.add_argument("--timeout", type=float, default=900)
+    p.add_argument("--dry", action="store_true", help="render and tokenize only, no chat request")
+    p.add_argument("--ids", action="store_true", help="also tokenize every request when not dry")
+    a = p.parse_args()
+    s = Session(a)
+    getattr(s, "block_" + a.block.lower())()
+    print(f"block {a.block}: {s.turn} turns, {s.misses} append misses", file=sys.stderr)
+    sys.exit(1 if s.misses else 0)
 
 
 if __name__ == "__main__":

@@ -22,18 +22,15 @@ use gpu::{Arena, Args, Buffer, Commands, Gpu, Heap, Kernel, Recorder, Result, ke
 use std::collections::HashMap;
 
 mod prefill;
-pub use prefill::{
-    PF_MAX, PrefillFormat, PrefillPlan, mtp_tail, pf_max, prefill_format, set_mtp_tail,
-    set_prefill_format,
-};
-
-mod pftrace;
+pub use prefill::{PF_MAX, PrefillFormat, PrefillPlan, pf_max, prefill_format, set_prefill_format};
 
 mod ckpt;
 mod scratch;
 pub use ckpt::*;
 mod build;
 mod debug;
+pub use debug::Snapshots;
+use debug::{SNAP_IQ, SNAP_IQ_BYTES, SNAP_SEL, SNAP_SEL_BYTES};
 mod experts;
 pub use experts::ExpertIds;
 mod memory;
@@ -43,6 +40,7 @@ mod mtp;
 mod shortlist;
 mod step;
 mod tier;
+pub mod trace;
 mod vision;
 mod window;
 
@@ -74,18 +72,6 @@ pub const STEP_MTP_OUT_STRIDE: u64 = 1024;
 pub const STEP_MTP_H: u64 = 16384;
 /// Most draft steps per round.
 pub const MAX_DRAFT: usize = 4;
-/// Snapshot buffer layout: 40 residuals of 32 KiB, then 10 × (u32[512] blocks + u32 count, padded).
-const SNAP_SEL: u64 = 40 * 32768;
-const SNAP_SEL_BYTES: u64 = 2048 + 256;
-
-/// Debug copies of one step ([`Decoder::snapshots`]).
-pub struct Snapshots {
-    /// Residual [4 × 2048] after each of the 40 layers.
-    pub res: Vec<Vec<f32>>,
-    /// Per attention layer (3, 7, …, 39): selected indexer blocks, ascending.
-    pub sel: Vec<Vec<u32>>,
-}
-
 /// A recorded step: commands, kernel-family sections, and the residual buffer that ends up holding h_nextn.
 type Recorded<'g> = (Commands<'g>, Vec<(&'static str, usize)>, u64);
 
@@ -228,9 +214,6 @@ pub struct Decoder<'g> {
     skip: String,
     /// Debug: per-layer residual and indexer selection copies ([`Decoder::enable_snapshots`]).
     snap: Option<Buffer>,
-    /// DC1: per attention layer and round, the prefill chunks' indexer selection copies
-    /// ([`Decoder::enable_pf_sel_dump`]); `None` = off.
-    pf_snap: Option<Buffer>,
     /// (kernel family, first dispatch index) in recording order.
     sections: Vec<(&'static str, usize)>,
     /// The residual buffer that holds `h_nextn` after a step.
@@ -279,16 +262,15 @@ pub struct Decoder<'g> {
     pf: Option<Box<prefill::Prefill>>,
     /// (tokens, h_nextn buffer) of the last prefill chunk.
     pf_last: (u32, u64),
-    /// Parts of the last prefill submission ([`Decoder::prefill_cells`]), for
-    /// [`Decoder::pf_trace_line`] (DC1).
-    pf_parts: Option<pftrace::PfParts>,
     /// Host time of the step-buffer writes and shortlist syncs so far ([`Decoder::host_times`]).
     host: HostTimes,
     /// Expert-overlap telemetry ([`Decoder::set_expert_log`]); `None` = off.
     elog: Option<experts::ExpertLog<'g>>,
-    /// Cumulative tier-recording form flips (shallow ↔ deep, DC2) and their wall seconds.
-    tier_flips: usize,
-    tier_flip_s: f64,
+    /// Tiered-cache bookkeeping time and cells, for the submission trace (`PF_TRACE`, TODO DC1).
+    trace: trace::Acc,
+    /// Debug (TODO DC1): every prefill chunk copies each round's selected blocks of the 10 trunk
+    /// attention layers here ([`Decoder::set_pf_sel_dump`]).
+    pf_sel: Option<Buffer>,
 }
 
 /// Host time inside the decoder that [`gpu::HostClock`] does not show (TODO B4). Cumulative over the
@@ -361,6 +343,9 @@ impl<'g> Decoder<'g> {
         if let Some(b) = self.snap.take() {
             g.free(b);
         }
+        if let Some(b) = self.pf_sel.take() {
+            g.free(b);
+        }
         for s in self.slots.drain(..) {
             g.free(s.buf);
         }
@@ -389,6 +374,7 @@ impl<'g> Decoder<'g> {
         k.mv.destroy(g);
         k.hc.destroy(g);
         k.hcf.destroy(g);
+
         k.gdn.destroy(g);
         k.moe.destroy(g);
         k.attn.destroy(g);

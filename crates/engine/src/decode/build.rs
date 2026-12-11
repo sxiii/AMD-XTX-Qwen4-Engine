@@ -341,7 +341,6 @@ impl<'g> Decoder<'g> {
             span: false,
             skip: std::env::var("DECODE_SKIP").unwrap_or_default(),
             snap: None,
-            pf_snap: None,
             sections: Vec::new(),
             res_final: 0,
             mtp,
@@ -357,8 +356,6 @@ impl<'g> Decoder<'g> {
             awaiting: 0,
             host: HostTimes::default(),
             elog: None,
-            tier_flips: 0,
-            tier_flip_s: 0.0,
             win_last: (0, 0),
             cmd_flush: None,
             h_src: HSrc::Zero,
@@ -371,7 +368,8 @@ impl<'g> Decoder<'g> {
             slot_free: Vec::new(),
             pf: None,
             pf_last: (0, 0),
-            pf_parts: None,
+            trace: Default::default(),
+            pf_sel: None,
         };
         {
             // greedy parameters for the drafts (llama.cpp drafts with the top-1 candidate)

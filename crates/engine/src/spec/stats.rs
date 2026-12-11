@@ -2,32 +2,6 @@
 
 use super::*;
 
-/// Where a request's prompt started from (DC2): the state the decoder was brought to before the first
-/// prompt token. See [`resume`](super::resume).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
-pub enum ResumeSrc {
-    /// The decoder was reset: nothing of the old sequence is at hand.
-    #[default]
-    Reset,
-    /// The live sequence ends at the resume point: only the tokens after it are decoded.
-    Live,
-    /// The sequence was cut back to a checkpoint inside the common prefix.
-    Checkpoint,
-    /// A parked sequence was brought back (whole, or up to the branch point).
-    Parked,
-}
-
-impl ResumeSrc {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            ResumeSrc::Reset => "reset",
-            ResumeSrc::Live => "live",
-            ResumeSrc::Checkpoint => "checkpoint",
-            ResumeSrc::Parked => "parked",
-        }
-    }
-}
-
 /// Counters of one generation.
 #[derive(Default, Clone, Debug)]
 pub struct Stats {
@@ -51,6 +25,9 @@ pub struct Stats {
     pub gpu_s: f64,
     /// Prompt tokens that were not decoded again: the decoder still held their state ([`Session`]).
     pub reused: usize,
+    /// Prompt tokens shared with the best sequence at hand, live or parked, whether or not a
+    /// checkpoint reached that far (TODO TT2): `prefix - reused` were decoded again.
+    pub prefix: usize,
     /// Wall seconds from the call until the first produced token is known (prompt + first round).
     pub first_s: f64,
     /// Checkpoints taken (prompt and generation) and their wall seconds (TODO 7.6).
@@ -61,8 +38,6 @@ pub struct Stats {
     pub parked: bool,
     pub unparked: bool,
     pub swap_s: f64,
-    /// Where the prompt started from (DC2): reset, the live sequence's end, a checkpoint, a parked one.
-    pub resume_src: ResumeSrc,
     /// Wall seconds of each round (or plain step) of the generation phase, in order (TODO B2): the
     /// per-round latency whose spread the benchmarks report.
     pub round_s: Vec<f32>,
@@ -77,20 +52,41 @@ pub struct Stats {
     /// (TODO C3; included in `rounds`, `drafted`, `accepted`).
     pub suffix_rounds: usize,
     pub suffix_accepted: usize,
-    /// Form flips of the tiered recordings (shallow ↔ deep) during the request and their wall seconds
-    /// (DC2).
-    pub tier_flips: usize,
-    pub tier_flip_s: f64,
-    /// Host seconds before the first token, in parts (DC2): bringing the decoder to the resume point,
-    /// the shortlist ring over the prompt, the suffix index join.
-    pub pre_resume_s: f64,
-    pub pre_shortlist_s: f64,
-    pub pre_suffix_s: f64,
-    /// Slots `attn_promote` gave out per cache during the request (delta of each cache's `hand`
-    /// counter, DC2); one entry per cache with a slot cache, empty without one.
-    pub slot_promos: Vec<u32>,
     /// Every round and plain step of the generation phase, with [`Config::round_log`] (TODO B6).
     pub log: Vec<RoundLog>,
+    /// Where the prompt started (TODO DC2).
+    pub resume: Resume,
+    /// Host seconds before the prompt's GPU work and before the first round (TODO DC2): finding the
+    /// start (park, unpark, restore included), adding the prompt to the draft shortlist, and waiting
+    /// for the request's suffix index after the prompt.
+    pub pre_resume_s: f64,
+    pub pre_short_s: f64,
+    pub pre_join_s: f64,
+}
+
+/// Where a request's prompt started ([`Stats::resume`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Resume {
+    /// From the first token: nothing of the decoder's state was kept.
+    #[default]
+    Reset,
+    /// At the end of the live sequence, as it stood.
+    Live,
+    /// At one of the live sequence's checkpoints (also after parking it just now).
+    Checkpoint,
+    /// From a parked sequence, brought back or its prefix copied.
+    Parked,
+}
+
+impl Resume {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Resume::Reset => "reset",
+            Resume::Live => "live",
+            Resume::Checkpoint => "checkpoint",
+            Resume::Parked => "parked",
+        }
+    }
 }
 
 /// Where the drafts of a round came from.
@@ -137,39 +133,6 @@ pub struct RoundLog {
     pub draft_ms: f32,
     pub verify_ms: f32,
     pub round_ms: f32,
-}
-
-impl RoundLog {
-    /// All fields at once: the two call sites of `generate_in` build one per round (DC2). `counts` =
-    /// (drafted, verified, accepted, match_k); the three wall seconds become the `*_ms` fields.
-    #[allow(clippy::too_many_arguments)]
-    pub fn new(
-        pos: u32,
-        source: DraftSource,
-        counts: (u8, u8, u8, u8),
-        region: Option<suffix::Region>,
-        margins: Vec<f32>,
-        short_miss: bool,
-        draft_s: f64,
-        trunk_s: f64,
-        round_s: f32,
-    ) -> Self {
-        let (drafted, verified, accepted, match_k) = counts;
-        Self {
-            pos,
-            source,
-            drafted,
-            verified,
-            accepted,
-            match_k,
-            region,
-            margins,
-            short_miss,
-            draft_ms: (1e3 * draft_s) as f32,
-            verify_ms: (1e3 * trunk_s) as f32,
-            round_ms: 1e3 * round_s,
-        }
-    }
 }
 
 /// One round sampled by the expert log (TODO B5).
@@ -230,28 +193,6 @@ impl ExpertRound {
     /// Distinct experts summed over the layers.
     pub fn total(&self) -> u32 {
         self.distinct.iter().map(|&d| d as u32).sum()
-    }
-}
-
-impl Stats {
-    /// One round sampled by the expert log (TODO B5); `None` = no window sampled since the last
-    /// call (`Decoder::take_expert_ids`).
-    pub(super) fn push_expert(
-        &mut self,
-        e: Option<crate::decode::ExpertIds>,
-        taken: usize,
-        trunk_s: f64,
-        round_s: f32,
-    ) {
-        if let Some(e) = e {
-            self.experts.push(ExpertRound {
-                cols: e.cols as u8,
-                taken: taken as u8,
-                distinct: e.distinct(),
-                trunk_s: trunk_s as f32,
-                round_s,
-            });
-        }
     }
 }
 
