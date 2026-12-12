@@ -116,6 +116,13 @@ jobs:
           echo "version $ver" >> "$GITHUB_STEP_SUMMARY"
       - name: build
         run: cargo build --release --locked -p server -p cli -p benchrun
+      - name: musl build (static binaries for Alpine)
+        # the workspace has no C dependencies (only the libc crate, which is bindings), so the musl
+        # target cross-compiles here on the glibc runner; the result is static-pie, so an Alpine
+        # install needs no libc of its own and no glibc floor applies
+        run: |
+          rustup target add x86_64-unknown-linux-musl
+          cargo build --release --locked --target x86_64-unknown-linux-musl -p server -p cli
       - name: package
         run: |
           # one list for the copies and the checksums, so the two cannot drift: v0.2.0's first cut
@@ -129,6 +136,13 @@ jobs:
           # the symbols stay: a GPU hang is debugged from a coredump (tools/devcoredump-saver.sh)
           (cd dist && sha256sum $bins > SHA256SUMS)
           tar -cJf "amd-engine-${GITHUB_REF_NAME}-x86_64-linux.tar.xz" -C dist .
+          mkdir -p dist-musl
+          for b in amd-engine amd-engine-server; do
+            cp "target/x86_64-unknown-linux-musl/release/$b" dist-musl/
+          done
+          cp LICENSE THIRD-PARTY-NOTICES.md dist-musl/
+          (cd dist-musl && sha256sum amd-engine amd-engine-server > SHA256SUMS)
+          tar -cJf "amd-engine-${GITHUB_REF_NAME}-x86_64-musl.tar.xz" -C dist-musl .
       - name: the release notes
         run: |
           ver="${GITHUB_REF_NAME#v}"
@@ -155,4 +169,5 @@ jobs:
           # --latest: gh creates a draft by default, and a draft release is not a release
           gh release create "$GITHUB_REF_NAME" \
             --verify-tag --latest --title "$GITHUB_REF_NAME" --notes-file dist/notes.md \
-            "amd-engine-${GITHUB_REF_NAME}-x86_64-linux.tar.xz" dist/SHA256SUMS
+            "amd-engine-${GITHUB_REF_NAME}-x86_64-linux.tar.xz" \
+            "amd-engine-${GITHUB_REF_NAME}-x86_64-musl.tar.xz" dist/SHA256SUMS

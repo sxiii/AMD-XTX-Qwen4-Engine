@@ -35,6 +35,7 @@ question, and it is the distribution the repository's own benchmarks run on.
 | format | built by | where it lands |
 | --- | --- | --- |
 | `tar.xz` + `SHA256SUMS` | CI, on every `v*` tag (`../.github/workflows/ci.yml`, job `release`) | the GitHub release |
+| `tar.xz` (musl, static) + `SHA256SUMS` | CI, same job, same tag | the GitHub release |
 | Arch `.pkg.tar.zst` | CI, on a tag and on demand (`distribution/arch/build.sh`) | uploaded to the release |
 | Debian / Ubuntu `.deb` | CI, on a tag and on demand (`distribution/debian/build.sh`) | uploaded to the release |
 | Fedora / RHEL `.rpm` | CI, on a tag and on demand (`distribution/fedora/build.sh`) | uploaded to the release |
@@ -47,6 +48,16 @@ Every `build.sh` takes a version and an output directory, runs in the container 
 (nothing is installed on the machine building it), and verifies what it produced. CI runs them for the
 tag; `distribution/build-all.sh` runs them all locally for the version you name, so a package can be
 checked before it is published.
+
+### Why the Alpine package is not compiled in an Alpine container
+
+The workspace has no C dependencies — the only native-ish one is the `libc` crate, which is bindings,
+not code — so the `x86_64-unknown-linux-musl` target cross-compiles on the Ubuntu runner, and CI
+publishes a second archive (`amd-engine-vX.Y.Z-x86_64-musl.tar.xz`) whose binaries are static-pie:
+they link no libc at all, so on Alpine there is no runtime to match and no glibc floor to state. The
+Alpine container's job is only `abuild`: turning those binaries into a signed `.apk` with the right
+metadata. Compiling inside `alpine:latest` would mean a Rust toolchain in the image and a full
+workspace build per package run, to produce the same ELF.
 
 ## Why not Snap
 
