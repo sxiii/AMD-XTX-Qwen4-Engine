@@ -265,6 +265,68 @@ history from host memory.
 
 </details>
 
+## Get the engine
+
+Every release ships packages for the major distribution families. The links point at the release
+page rather than at individual files, so this table never needs editing when a version comes out —
+the assets under the link always carry the newest one. The packages hold the server and the CLI;
+the 32 GB model files are not in them and never will be (see *Get the model* below), and each one
+names the Vulkan loader it `dlopen`s, because no package manager can see that.
+
+<table>
+  <tr>
+    <td align="center" width="17%">
+      <a href="https://github.com/sxiii/MAD-Engine/releases/latest">
+        <img src="docs/img/ubuntu.svg" alt="Ubuntu" height="36">
+        <img src="docs/img/debian.svg" alt="Debian" height="36">
+        <img src="docs/img/linuxmint.svg" alt="Linux Mint" height="36"><br>
+        Ubuntu / Debian / Linux Mint
+      </a><br>
+      <code>.deb</code>
+    </td>
+    <td align="center" width="17%">
+      <a href="https://github.com/sxiii/MAD-Engine/releases/latest">
+        <img src="docs/img/fedora.svg" alt="Fedora" height="36">
+        <img src="docs/img/opensuse.svg" alt="openSUSE" height="36"><br>
+        Fedora / openSUSE
+      </a><br>
+      <code>.rpm</code>
+    </td>
+    <td align="center" width="17%">
+      <a href="https://github.com/sxiii/MAD-Engine/releases/latest">
+        <img src="docs/img/alpine.svg" alt="Alpine" height="36"><br>
+        Alpine
+      </a><br>
+      <code>.apk</code>
+    </td>
+    <td align="center" width="17%">
+      <a href="https://github.com/sxiii/MAD-Engine/releases/latest">
+        <img src="docs/img/arch.svg" alt="Arch Linux" height="36"><br>
+        Arch Linux and friends
+      </a><br>
+      <code>.pkg.tar.zst</code>
+    </td>
+    <td align="center" width="16%">
+      <a href="https://github.com/sxiii/MAD-Engine/releases/latest">
+        <img src="docs/img/appimage.svg" alt="AppImage" height="36"><br>
+        Any distro
+      </a><br>
+      <code>.AppImage</code>
+    </td>
+    <td align="center" width="16%">
+      <a href="https://github.com/sxiii/MAD-Engine/pkgs/container/mad-engine">
+        <img src="docs/img/docker.svg" alt="Docker" height="36"><br>
+        Docker / OCI
+      </a><br>
+      <code>ghcr.io</code>
+    </td>
+  </tr>
+</table>
+
+On Nix, `nix run github:sxiii/MAD-Engine` builds the engine from source (`flake.nix`); the plain
+tarball and its `SHA256SUMS` are on the same release page. What each package contains, and how it
+is built, is in [distribution/README.md](distribution/README.md).
+
 ## Quick start
 
 You need a free RX 7900 XTX on Linux with Mesa RADV, Rust, `glslangValidator` 16.6 or newer, and the
