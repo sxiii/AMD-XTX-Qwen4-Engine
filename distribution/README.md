@@ -8,6 +8,21 @@ benchmark runner) — and they need nothing but glibc, `libgcc_s` and `libm`: th
 and a manifest. What a package must have is a **Vulkan ICD and loader** (Mesa's RADV for the card this
 runs on) and the **model files**, which are 32 GB and never part of a package.
 
+### What the binaries actually need (measured, not assumed)
+
+`objdump -T` over the `v0.2.0` binaries:
+
+| program | newest glibc symbol it references | from |
+| --- | --- | --- |
+| `amd-engine`, `amd-engine-server` | **2.34** | Debian 12, Ubuntu 22.04 |
+| `bench-endpoint` | **2.39** | `pidfd_spawnp` / `pidfd_getpid`, which glibc 2.39 added |
+
+So the OS packages ship the server and the CLI and depend on `libc6 (>= 2.34)`; `bench-endpoint` is in
+the release tarball and the build-from-source instructions, and **not** in a package, because one
+benchmark tool would otherwise raise the floor for everyone who only wants the engine. The Arch
+package is the exception and does install it: Arch is a rolling release, where the floor is not a
+question, and it is the distribution the repository's own benchmarks run on.
+
 ## What is built where
 
 | format | built by | where it lands |
