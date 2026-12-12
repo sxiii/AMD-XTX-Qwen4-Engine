@@ -51,17 +51,24 @@ impl Decoder<'_> {
     }
 
     /// The prefill scratch (after [`Decoder::prefill_alloc`]) as scratch for the vision tower
-    /// (`Vit::encode_in`): nothing of a sequence lives there between requests except, after a prompt
-    /// that was cancelled between two chunks, the hidden row the next chunk's MTP cells start from
-    /// ([`Decoder::chunk_row_live`]).
+    /// (`Vit::encode_in`), or `None` while it holds state a later call reads.
+    ///
+    /// Between requests nothing of a sequence lives there — except after a prompt cancelled between two
+    /// chunks, where the hidden row the next chunk's MTP cells start from is the last thing the chunk
+    /// wrote (`HSrc::Chunk`). Encoding an image over it would change the tokens the retry produces and
+    /// nothing would show it: the tower writes the whole scratch, and the row is 32 KiB of it. So the
+    /// scratch is lent only when it is idle, and [`Decoder::chunk_row_keep`] is what makes it idle.
     pub fn prefill_scratch(&self) -> Option<&gpu::Buffer> {
+        if self.chunk_row_live() {
+            return None;
+        }
         self.pf.as_ref().map(|p| &p.buf)
     }
 
     /// Whether the prefill scratch holds state the next call reads (see [`Decoder::prefill_scratch`]):
     /// [`Decoder::chunk_row_keep`] moves it out before the scratch is lent.
     pub fn chunk_row_live(&self) -> bool {
-        matches!(self.h_src, HSrc::Chunk { .. })
+        chunk_row_in_scratch(&self.h_src)
     }
 
     /// Moves the hidden row of the last prefill chunk out of the prefill scratch into the step's
@@ -77,5 +84,32 @@ impl Decoder<'_> {
             self.h_src = HSrc::Plain { next };
         }
         Ok(())
+    }
+}
+
+/// Whether the hidden row of the last position is still in the prefill scratch. A chunk written with MTP
+/// cells leaves its `h_nextn` there and the next chunk starts from it (`HSrc::Chunk`); every other state
+/// keeps that row elsewhere (the step's residual, or the window scratch) or has none. One definition,
+/// used by [`Decoder::prefill_scratch`], which lends the scratch only while this is false, and by
+/// [`Decoder::chunk_row_live`].
+fn chunk_row_in_scratch(h: &HSrc) -> bool {
+    matches!(h, HSrc::Chunk { .. })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The prefill scratch is lent to the vision tower only while nothing of the sequence is in it, and
+    /// exactly one state puts something there. `HSrc` says where the hidden row of the last position is;
+    /// this is pure, so it is checked without a card — the lending itself needs a decoder, and the card
+    /// run that covers it end to end is `session_edge`'s `scratch_handoff`.
+    #[test]
+    fn only_a_chunk_leaves_its_row_in_the_prefill_scratch() {
+        assert!(chunk_row_in_scratch(&HSrc::Chunk { next: 7 }));
+        assert!(!chunk_row_in_scratch(&HSrc::Zero));
+        assert!(!chunk_row_in_scratch(&HSrc::Plain { next: 7 }));
+        assert!(!chunk_row_in_scratch(&HSrc::Win { pos0: 3, n: 2 }));
+        assert!(!chunk_row_in_scratch(&HSrc::Lost));
     }
 }

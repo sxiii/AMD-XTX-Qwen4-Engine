@@ -97,7 +97,10 @@ impl Tower {
                 continue;
             }
             dec.chunk_row_keep()?;
-            let work = dec.prefill_scratch().expect("prefill scratch");
+            // the row is out (above), so the scratch is the tower's to write over
+            let work = dec
+                .prefill_scratch()
+                .expect("the prefill scratch is allocated and holds nothing of the sequence");
             let rows = Arc::new(self.vit.encode_in(g, &im.px, false, work)?.0);
             encoded += 1;
             out.push(rows.clone());
