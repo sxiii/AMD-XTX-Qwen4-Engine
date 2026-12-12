@@ -124,6 +124,8 @@ jobs:
           bins="amd-engine-server amd-engine bench-endpoint"
           mkdir -p dist
           for b in $bins; do cp "target/release/$b" dist/; done
+          # every package needs these, and the release tarball is what they are packaged from
+          cp LICENSE THIRD-PARTY-NOTICES.md dist/
           # the symbols stay: a GPU hang is debugged from a coredump (tools/devcoredump-saver.sh)
           (cd dist && sha256sum $bins > SHA256SUMS)
           tar -cJf "amd-engine-${GITHUB_REF_NAME}-x86_64-linux.tar.xz" -C dist .

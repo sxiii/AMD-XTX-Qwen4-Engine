@@ -1,0 +1,33 @@
+# Maintainer: the MAD-Engine authors <https://github.com/sxiii/MAD-Engine>
+#
+# The engine's binaries for Radeon RDNA3 (RX 7900 XTX and the Pro siblings) under Mesa RADV. They link
+# nothing but glibc, libgcc_s and libm: the Vulkan loader is opened at run time, so what this needs is
+# a loader and an ICD, not a bundled stack.
+#
+# The model files are 32 GB and are not part of the package; `amd-engine info` names the file it is
+# missing. See the README's "Get the model".
+pkgname=amd-engine-bin
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Qwen4-35B-A3B inference engine for Radeon RDNA3: Vulkan compute, OpenAI- and Anthropic-compatible server"
+arch=('x86_64')
+url="https://github.com/sxiii/MAD-Engine"
+license=('MIT')
+depends=('glibc' 'libvulkan.so')
+optdepends=(
+  'vulkan-radeon: the RADV driver this engine runs on (RX 7900 XTX and the Pro siblings)'
+  'vulkan-mesa-layers: the validation and profile layers, for --list-devices and the diagnostics'
+)
+# The binaries keep their symbols on purpose: a GPU hang is debugged from a coredump
+# (tools/devcoredump-saver.sh in the repository).
+options=('!strip' '!buildflags' 'staticlibs')
+source=("https://github.com/sxiii/MAD-Engine/releases/download/v${pkgver}/amd-engine-v${pkgver}-x86_64-linux.tar.xz")
+sha256sums=('05f4b412fec4e319885f8f50e42e7a6cd87e92ac0d86793bcdc73e36e6902f0a')
+
+package() {
+  install -Dm755 amd-engine "$pkgdir"/usr/bin/amd-engine
+  install -Dm755 amd-engine-server "$pkgdir"/usr/bin/amd-engine-server
+  install -Dm755 bench-endpoint "$pkgdir"/usr/bin/bench-endpoint
+  install -Dm644 "$srcdir"/LICENSE "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+  install -Dm644 "$srcdir"/THIRD-PARTY-NOTICES.md "$pkgdir"/usr/share/doc/$pkgname/THIRD-PARTY-NOTICES.md
+}
