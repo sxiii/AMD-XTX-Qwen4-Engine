@@ -32,16 +32,20 @@ mkdir -p "$OUT"
     apk add --no-cache -q abuild curl tar >/dev/null
     url="https://github.com/sxiii/MAD-Engine/releases/download/v${VERSION}/amd-engine-v${VERSION}-x86_64-musl.tar.xz"
     curl -fsSLo /tmp/rel.tar.xz "$url" || { echo "no release v$VERSION" >&2; exit 1; }
-    sha=$(sha256sum /tmp/rel.tar.xz | cut -d " " -f1)
+    sha=$(sha512sum /tmp/rel.tar.xz | cut -d " " -f1)
 
-    adduser -D builder
+    adduser -D -G abuild builder
     mkdir -p /home/builder/packages/amd-engine
     chown -R builder /home/builder
     # abuild signs the package with a key; a throwaway one is fine, the apk installs untrusted
     su builder -c "abuild-keygen -a -n" >/dev/null
+    # abuild signs the package and then indexes the repository it wrote to; indexing refuses an
+    # apk it cannot verify, so the throwaway public key goes where apk looks for keys
+    cp /home/builder/.config/abuild/*.rsa.pub /etc/apk/keys/
+    # abuild insists on knowing who packed it; append to the conf keygen wrote, do not replace it:
+    # the PACKAGER_PRIVKEY line in it is what makes abuild -r sign
     echo "PACKAGER=\"MAD-Engine contributors <https://github.com/sxiii/MAD-Engine/issues>\"" \
-        > /home/builder/.abuild/abuild.conf
-    chown builder /home/builder/.abuild/abuild.conf
+        >> /home/builder/.config/abuild/abuild.conf
 
     apkdir=/home/builder/packages/amd-engine
     cp /tmp/rel.tar.xz "$apkdir/amd-engine-v${VERSION}-x86_64-musl.tar.xz"
@@ -52,6 +56,8 @@ mkdir -p "$OUT"
 pkgname=amd-engine
 pkgver=$VERSION
 pkgrel=0
+# no maintainer field: abuild insists on an email address, and the project is addressed by its
+# issue tracker, not by a mailbox. The PACKAGER in abuild.conf names the project all the same.
 pkgdesc="Qwen4-35B-A3B inference engine for Radeon RDNA3"
 url="https://github.com/sxiii/MAD-Engine"
 arch="x86_64"
@@ -62,19 +68,23 @@ optdepends="mesa-vulkan-ati: the RADV driver for Radeon RDNA3 and newer"
 # the binaries are built elsewhere with symbols kept (a GPU hang is debugged from a coredump)
 options="!strip !check"
 source="amd-engine-v\$pkgver-x86_64-musl.tar.xz"
-sha256sums="$sha"
+sha512sums="$sha  amd-engine-v\$pkgver-x86_64-musl.tar.xz"
 
 package() {
-    install -Dm755 amd-engine-server "\$pkgdir"/usr/bin/amd-engine-server
-    install -Dm755 amd-engine "\$pkgdir"/usr/bin/amd-engine
-    install -Dm644 LICENSE "\$pkgdir"/usr/share/licenses/\$pkgname/LICENSE
-    install -Dm644 THIRD-PARTY-NOTICES.md "\$pkgdir"/usr/share/doc/\$pkgname/THIRD-PARTY-NOTICES.md
+    # the tarball has its files at the root, and abuild unpacks it into the source directory;
+    # the build directory is not necessarily that one, so every path below is absolute
+    install -Dm755 "\$srcdir"/amd-engine-server "\$pkgdir"/usr/bin/amd-engine-server
+    install -Dm755 "\$srcdir"/amd-engine "\$pkgdir"/usr/bin/amd-engine
+    install -Dm644 "\$srcdir"/LICENSE "\$pkgdir"/usr/share/licenses/\$pkgname/LICENSE
+    install -Dm644 "\$srcdir"/THIRD-PARTY-NOTICES.md "\$pkgdir"/usr/share/doc/\$pkgname/THIRD-PARTY-NOTICES.md
 }
 EOF
     chown builder "$apkdir/APKBUILD"
 
     su builder -c "cd $apkdir && abuild -r"
-    pkg=$(ls -1 "$apkdir"/x86_64/amd-engine-"$VERSION"-r0.apk)
+    # abuild -r writes the package into the repository dir it just indexed
+    pkg=$(find /home/builder/packages -name "amd-engine-$VERSION-r0.apk" | head -1)
+    [ -n "$pkg" ] || { echo "no apk was built" >&2; exit 1; }
     cp "$pkg" /out/
     echo "built /out/$(basename "$pkg")"
 
