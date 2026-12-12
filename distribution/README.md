@@ -42,7 +42,7 @@ question, and it is the distribution the repository's own benchmarks run on.
 | Alpine `.apk` | CI, on a tag and on demand (`distribution/alpine/build.sh`) | uploaded to the release |
 | AppImage | CI, on a tag and on demand (`distribution/appimage/build.sh`) | uploaded to the release |
 | AUR package (`amd-engine-bin`) | **you**: `pacman -U` the tarball above, or push `distribution/arch/PKGBUILD` to the AUR | AUR |
-| Nix flake | **you**: `nix run`/`nix profile install` builds it from source, or takes the release tarball | `flake.nix` |
+| Nix flake | **whoever runs it**: `nix run`/`nix profile install github:sxiii/MAD-Engine` builds from source | `../flake.nix` |
 
 Every `build.sh` takes a version and an output directory, runs in the container of that distribution
 (nothing is installed on the machine building it), and verifies what it produced. CI runs them for the
