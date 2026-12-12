@@ -127,7 +127,8 @@ pub(super) fn mtp_s(base: u64, t: u64, batched: bool) -> (MtpS, u64) {
 
 pub(super) fn gdn_s(base: u64, t: u64, wbig: u64, split: bool) -> (GdnS, u64) {
     let mut b = Bump(base);
-    let qkv = b.take(t * 8192 * 4);
+    let qkv_bytes = t * 8192 * 4;
+    let qkv = b.take(qkv_bytes);
     let out_weight_bytes = gemm::w_bytes(2048, 4096) * if split { 2 } else { 1 };
     let out_bytes = t * 4096 * 4;
     let out = if out_weight_bytes + out_bytes <= W_BYTES * if split { 2 } else { 1 } {
@@ -138,6 +139,12 @@ pub(super) fn gdn_s(base: u64, t: u64, wbig: u64, split: bool) -> (GdnS, u64) {
     };
     // The norm updates the recurrence output in place. By the time we pack it,
     // the recurrence has consumed qkv and both packed tiles fit in its storage.
+    // "Fit" is a property of the tile sizes, not of this file, so it is checked rather than asserted in
+    // prose: a tile size that grows past it would write over the projections the next layer reads.
+    assert!(
+        2 * gemm::x_bytes(t as u32, 4096) <= qkv_bytes,
+        "the GDN output's f16 tiles do not fit the projections' storage at {t} tokens"
+    );
     let s = GdnS {
         qkvz: b.take(t * 12288 * 4),
         ba: b.take(t * 64 * 4),
@@ -157,8 +164,11 @@ pub(super) fn staged(ctx: u32) -> bool {
 pub(super) fn attn_s(base: u64, t: u64, ctx: u32) -> (AttnS, u64) {
     let mut b = Bump(base);
     let rb = ATT_ROUND as u64;
-    let qf = b.take(t * 8192 * 4);
-    let kf = b.take(t * 4096 * 4);
+    let qf_bytes = t * 8192 * 4;
+    let kf_bytes = t * 4096 * 4;
+    let o_bytes = t * 4096 * 4; // what `o` (f32[t][4096]) needs, and what stands where kf was
+    let qf = b.take(qf_bytes);
+    let kf = b.take(kf_bytes);
     let mut kv = Bump(kf);
     let kf = kv.take(t * 512 * 4);
     let vf = kv.take(t * 512 * 4);
@@ -167,6 +177,17 @@ pub(super) fn attn_s(base: u64, t: u64, ctx: u32) -> (AttnS, u64) {
     let round = b.take((rb * (ctx as u64 / 4) * 4).max(rb * 16 * N_CHUNKS as u64 * 258 * 4));
     // Prep consumes the K/V and indexer projections before any round writes o.
     // The final pack can reuse qf. Each round consumes score before writing part.
+    // `o` stands where the projections were (prep has consumed them) and the packed output tiles stand
+    // where the queries were (the rounds have consumed them): both are the sizes this function takes,
+    // and the tiles' fit is checked (`plans_for_every_configuration`).
+    assert!(
+        o_bytes <= kf_bytes,
+        "the attention output does not fit the projections' storage at {t} tokens"
+    );
+    assert!(
+        2 * gemm::x_bytes(t as u32, 4096) <= qf_bytes,
+        "the attention output's f16 tiles do not fit the queries' storage at {t} tokens"
+    );
     let s = AttnS {
         qf,
         kf,
@@ -203,7 +224,8 @@ pub(super) fn moe_s(base: u64, t: u64, wbig: u64, split: bool) -> (MoeS, u64) {
     let (nu, ff, mp) = (N_USED as u64, FF as u64, pairs as u64);
     // The down product overwrites the two packed inputs after gate and up finish.
     let packed = gemm::x_bytes(pairs, 2048);
-    let ys = b.take((2 * packed).max(mp * 2048 * 4));
+    let ys_bytes = (2 * packed).max(mp * 2048 * 4);
+    let ys = b.take(ys_bytes);
     // Routed projections have their own tiled weight loads. The dense shared
     // expert uses only the front of the global decoded-weight scratch.
     let route_bytes = mp * ff * 4;
@@ -230,11 +252,26 @@ pub(super) fn moe_s(base: u64, t: u64, wbig: u64, split: bool) -> (MoeS, u64) {
     } else {
         up
     };
-    let shared_gate = b.take(t * ff * 4);
-    let shared_up = b.take(t * ff * 4);
+    let shared_bytes = t * ff * 4;
+    let shared_gate = b.take(shared_bytes);
+    let shared_up = b.take(shared_bytes);
     // SwiGLU updates the gate in place. Its pack runs after the up values are dead, and
     // the two packed f16 tiles together occupy the same space as the f32 up values (the routed tiles
-    // of the fused form: `h16` above).
+    // of the fused form: `h16` above). Each of those "fit" claims is a tile-size invariant, so all three
+    // are checked here (`plans_for_every_configuration`); a pair count or a tile size that outgrew one
+    // would write over another family's operands.
+    assert!(
+        2 * packed <= ys_bytes,
+        "the experts' packed inputs do not fit their output at {t} tokens"
+    );
+    assert!(
+        gemm::x_bytes(pairs, FF) <= route_bytes,
+        "the routed experts' lo tiles do not fit their gate / up storage at {pairs} pairs"
+    );
+    assert!(
+        gemm::x_bytes(t as u32, FF) <= shared_bytes,
+        "the shared expert's lo tiles do not fit its up storage at {t} tokens"
+    );
     let s = MoeS {
         logits: b.take(t * 256 * 4),
         sg: shared_gate,
@@ -278,5 +315,56 @@ impl Prefill {
     /// process).
     pub(in crate::decode) fn plan_for(ctx: u32, t: u32) -> PrefillPlan {
         Self::plan(ctx, t).1
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The plan is pure arithmetic over offsets — no device, no model — so every context the server can
+    /// be started with and every chunk size can be planned here, in `cargo test --workspace`, without a
+    /// card. What it checks is the part of `layout.rs` that is a comment and not code: each family's
+    /// packed f16 tiles fitting the storage they are written over. The asserts live in `gdn_s`, `attn_s`
+    /// and `moe_s`, so planning a configuration runs them; a tile size or a pair count that outgrew one
+    /// would otherwise write over another family's operands and show up only as wrong tokens on the card.
+    #[test]
+    fn plans_for_every_configuration() {
+        for &ctx in &[
+            16384u32, 32768, 65536, 131072, 262144, 307200, 524288, 1048576,
+        ] {
+            for &t in &[64u32, 128, 256, 512, 1024, 2048] {
+                let (a, plan) = Prefill::plan(ctx, t);
+                assert_eq!(plan.tokens, t, "ctx {ctx}, {t} tokens");
+                let bytes = plan.bytes();
+                assert!(
+                    bytes > 0 && bytes % 256 == 0,
+                    "ctx {ctx}, {t} tokens: {bytes}"
+                );
+                // the family region is the largest family, and it is what the chunk's layers share
+                let largest = plan.families.iter().map(|f| f.1).max().unwrap();
+                assert!(largest <= a.fam_bytes && a.fam_bytes % 256 == 0);
+                // the regions the plan carves are inside the scratch it returns
+                assert!(bytes >= a.fam_bytes);
+            }
+        }
+    }
+
+    /// The plan never needs less for a bigger chunk, and stays inside a band that a region losing its
+    /// size would leave. The exact figure is not pinned: it depends on the number format (`PF_F16`, and
+    /// the server serves `f16` while these tests run `split`) and on `PF_MAX_TOK`.
+    #[test]
+    fn the_plan_grows_with_the_chunk() {
+        let mut prev = 0;
+        for &t in &[64u32, 128, 256, 512, 1024, 2048] {
+            let (_, plan) = Prefill::plan(131072, t);
+            let bytes = plan.bytes();
+            assert!(
+                bytes >= prev,
+                "{t} tokens need less than the {prev} B chunk before it"
+            );
+            assert!(bytes < 600 << 20, "{t} tokens plan {bytes} B");
+            prev = bytes;
+        }
     }
 }
