@@ -19,6 +19,9 @@ on:
 
 permissions:
   contents: write
+  # pushing the image to ghcr.io; the token from workflow_dispatch or a tag has this scope only
+  # when it is named here
+  packages: write
 
 concurrency:
   group: distribution-${{ github.ref }}
