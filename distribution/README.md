@@ -49,6 +49,15 @@ Every `build.sh` takes a version and an output directory, runs in the container 
 tag; `distribution/build-all.sh` runs them all locally for the version you name, so a package can be
 checked before it is published.
 
+### The AppImage's two entry points
+
+One AppImage, two programs: the runtime exports `ARGV0` (the name the file was invoked as), so a copy
+named `amd-engine-server.AppImage` runs the server and the canonical `amd-engine-x86_64.AppImage`
+runs the CLI. It bundles no libraries — glibc, `libgcc_s` and `libm` come from the host, and the
+Vulkan loader is `dlopen`ed at run time regardless. At run time it needs FUSE 2 or the
+`--appimage-extract-and-run` flag, which is also how the build script verifies it (containers have
+no FUSE).
+
 ### Why the Alpine package is not compiled in an Alpine container
 
 The workspace has no C dependencies — the only native-ish one is the `libc` crate, which is bindings,
