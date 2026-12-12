@@ -69,6 +69,17 @@ Alpine container's job is only `abuild`: turning those binaries into a signed `.
 metadata. Compiling inside `alpine:latest` would mean a Rust toolchain in the image and a full
 workspace build per package run, to produce the same ELF.
 
+### Why the packages have different sizes
+
+They are not the same binaries. The repository keeps symbols in its release binaries (a GPU hang is
+debugged from a coredump), and the Arch, Debian, Alpine and AppImage packages install them as they
+are: 13–24 MB. The Fedora package is 3 MB because **rpmbuild strips the binaries by itself** —
+`find-debuginfo` removes `.debug_info` during `%install` (measured: the 62 MB server installs as
+9.5 MB with its symbol table kept), and with prebuilt binaries it does not emit a `-debuginfo`
+subpackage to put them back. That is Fedora's normal; the other distros' packaging tools simply do
+not do it unless asked. If a coredump from a Fedora machine ever needs the symbols, they are in the
+release tarball, which is where the repository's own debug workflow takes them from.
+
 ## Source builds for the rest
 
 Gentoo, Solus and Void package from source the way the Arch package does, and nothing about the
