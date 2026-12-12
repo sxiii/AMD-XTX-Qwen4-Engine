@@ -551,10 +551,15 @@ measurement decides.
   slots otherwise change the ring, `attn.rs:243-252`). Decode is judged on round and kernel time, not on
   tok/s of a few seeds at temp 1.0; a stage's share = its ms per token × 2,048 against the served chunk.
   PCIe link speed / width and GTT recorded; `journalctl -k -o short-monotonic` beside the trace.
-  Host half done 2026-12-10 (laptop, compiles clean, `./check.sh` green). `decode/pftrace.rs`: `PfParts`
-  and `Decoder::{enable_pf_sel_dump, pf_selections, pf_trace_line}`; `prefill_cells` times flush / the two
-  `tier_before` (copy, rerecord) / record / submit / wait and stashes them; `spec/generate.rs` prints the
-  line per chunk with the checkpoint that followed. `prefill_profile` takes `PF_CTX` 262144, `PF_ADJ`
+  Host half done 2026-12-10 (laptop, compiles clean, `./check.sh` green). The trace lives in
+  `decode/trace.rs` (`on`, `mono`, `emit`, `Acc`) and `prefill/run.rs` emits the `chunk` line — position,
+  tokens, form, mtp, flush / tier / flip / rec / submit / wait; `spec/session.rs` the `ckpt` line and
+  `decode/tier.rs` the `flip` line. The selections of a chunk come from
+  `Decoder::{set_pf_sel_dump, pf_sel}` (`decode/prefill/attn.rs`); a cancelled prompt's checkpoint from
+  `pending` in `spec/generate.rs`. (An earlier host half put the same in `decode/pftrace.rs` with
+  `PfParts` and `Decoder::{enable_pf_sel_dump, pf_selections, pf_trace_line}`; that file was never wired
+  into the module tree and was removed 2026-12-12 — see the decisions log. `tools/lint-mods.sh` now fails
+  on any file no `mod` points at.) `prefill_profile` takes `PF_CTX` 262144, `PF_ADJ`
   adjacent timed chunks per sampled depth, `PF_SAMPLE_AT`, `PF_OUT` with the sampled chunks' selections
   beside it (`sel-<profile>-<pos>.bin`) and a recall chunk of the early text after each pass.
   `round_profile --widths` climbs the depths with no reset and no re-prefill (each depth realigns with a
@@ -871,15 +876,19 @@ measurement decides.
   **Host half done 2026-12-11 (no card — the GGUF shards are gone): the fix is built.** The server renders
   the leading system messages on their own and passes their end as `sys_end` when that render is a prefix of
   the whole prompt and both tokenizations agree on it (`api/sysend.rs`; `None` → nothing protected). The
-  engine checkpoints it while the prompt passes it — the chunk that holds it is cut to end exactly there
-  (`spec/sysckpt.rs`, `SysCkpt`) — and eviction never takes a pinned position (`spec/session.rs::evict`,
-  unit-tested): this request's prompt end, the session's carried pins and the system end; with every
-  candidate pinned the decoder's own eviction is the last resort, as before. `Session::set_pins` carries the
-  pins across requests (the previous request's prompt end and the system end), `clear` drops them; the park
-  and resume checkpoints protect them too. `GenStats`' literal moved to `worker.rs::GenStats::new` and
-  `continue_final_message` to `api/cont.rs` to stay under the file-length lint. `./check.sh` green (the GPU
-  tests skip without the model). The card check — DC2 (C) / (D) against `ckpt_sim.py`, and the compaction
-  case's restart at the system end — waits for the model files.
+  engine checkpoints it while the prompt passes it and eviction never takes a position that is kept.
+  **What is in the tree now (2026-12-12, after the upstream merge — the first host half's `spec/sysckpt.rs`
+  / `SysCkpt`, `Session::set_pins` and `session.rs::evict` are gone, superseded):** the server tells the
+  engine the prompt's message starts that can end the system part (`engine_worker/marks.rs::header_marks`:
+  the second `<|im_start|>` (the server's `turn_start`), and the first that opens a non-`system` turn), `Session::set_headers` filters them
+  through `spec/header.rs::points` (`CKPT_HEADER_MIN`, 1,024 tokens apart — TT1) and `Session::keep` hands
+  the positions to protect to the checkpoint loop: this request's prompt end, the header points and the two
+  previous prompt ends (`Session::pin`). `spec/session.rs::checkpoint` drops, when the slots are full, the
+  checkpoint whose loss joins the two smallest neighbouring gaps and never one in `keep` nor the newest;
+  `Decoder::checkpoint` does the same on its own slots. `GenStats` is built by
+  `engine_worker/request.rs::gen_stats`, `continue_final_message` lives in `api/cont.rs`. `./check.sh` green
+  (the GPU tests skip without the model). The card check — DC2 (C) / (D) against `ckpt_sim.py`, and the
+  compaction case's restart at the system end — waits for the model files.
   **DC2: bar met.** A change 1.1K / 11.0K / 52.8K before the end of a 202K session re-reads 1,905 / 19,340 /
   58,901 tokens (+818 / +8,331 / +6,057 over the change: 2.8 s more at 11K); `ckpt_sim.py` gave 12.5–17K
   for the 10K case of a grown session. The compaction restarted at 8,192 against a divergence at 10,535
@@ -4068,8 +4077,12 @@ a net loss at every k and stays off: the skipped chunks save ≈ 2 ms each — u
 prefill, not the bet's ≈ 9 ms, most of the MTP pass runs with the dense / attention group — while draft
 acceptance falls to 66.5 % from 81.7 % on long80k (k = 1,024) and recovers only to 70.1 % at k = 8,192:
 the drafts' indexer attends over the whole cache, so old holes keep picking blocks. The distribution never
-moved (the same text per seed at every k). `bench/results/mtp-tail-20261210-082925`; the flag stays, inert
-at its 0 default.
+moved (the same text per seed at every k). `bench/results/mtp-tail-20261210-082925`.
+**The flag is gone (2026-12-12):** the upstream merge dropped `--mtp-tail` / `PF_MTP_TAIL` and the
+engine's `tail.rs`, and `tools/bench-mtp-tail.sh` — this sweep — went with it. `runserver.sh` and
+`tools/dc1.sh` still passed the option and so died at start-up on `args::check`; both are fixed (the
+default was 0 = off, so nothing changes) and `tools/lint-server-flags.py` now fails on any shell script
+that offers the server an option `args.rs` does not know.
 
 ## D — What the Strata-7900XTX fork does that we have not tried (2026-12-10, for 2026-12-11)
 
@@ -4640,6 +4653,9 @@ more are accepted unverified.
   session was building for a card run).
   **Done 2026-12-10:** published, the second run on GitHub is green in both jobs (`build-test` 2.5 min,
   `style` 18 s). `actions/checkout` v4 → v5 (the runner warned that v4 targets Node.js 20).
+  **2026-12-12:** `style` runs three lints — `tools/lint-lines.sh`, `tools/lint-mods.sh` (no production
+  `.rs` file that no `mod` declaration points at) and `tools/lint-server-flags.py` (no shell script that
+  passes the server an option it does not know) — as does `check.sh`.
 - [x] U9 `host` Publish, tag v0.1.0 (`publish.sh --tag`), answer issue #1.
   **Done 2026-12-10.** Published with `CHANGELOG.md` dating 0.1.0, `actions/cache` v4 → v5 as well (the
   same Node.js 20 warning); CI green on the published commit, then `publish.sh --tag v0.1.0 --push`.
@@ -4955,3 +4971,8 @@ operating point. Seven ideas from the records; two needed card runs, both closed
 | 2026-12-12 | Report §1 built: a cancelled prefill checkpoints the state at the cancel point (`pending` in `generate_in`), so the retry resumes there instead of at the last `ckpt_every` boundary | host-side only, not run: the gate is a card test — cancel a long prompt mid-prefill, resend it, and `cache_n` of the retry must reach the cancel point (before: it re-prefilled from `last_ck`, up to `ckpt_every` tokens of discarded work) |
 | 2026-12-12 | Report §3 needs no change: the tree already aliases the packed expert inputs into the down output | `moe_s` in `prefill/layout.rs`: "The down product overwrites the two packed inputs after gate and up finish", one `b.take((2 * packed).max(mp * 2048 * 4))` with `x16p: ys`, `x16p_lo: ys + packed` — the 94 MiB figure belongs to the old release binary, as Report §4's BPE numbers did |
 | 2026-12-12 | Report §5 (share the expert unpack across verify columns that chose the same expert) stays a box, not built: it needs device-side grouping of the (column, hit) slots by expert | `matvec.glsl` already carries NCOL columns per workgroup with `x_col` / `y_col`, but the dispatch gives every column–expert pair its own slot, so two columns on one expert read its weights twice. First measure how often verify columns share experts on real turns (a counter beside the route dispatch, or the round logs); the bar is bit-identical verify outputs and the ~18 % of wall Report §5 estimates at 300 tok/s |
+| 2026-12-12 | Repository hygiene, three defects of one class — references to code that is gone: `decode/pftrace.rs` deleted, `--mtp-tail` taken out of `runserver.sh` and `tools/dc1.sh`, `tools/bench-mtp-tail.sh` deleted | the file was never in the module tree and referenced `Decoder::{pf_snap, pf_parts}`, which do not exist; the merge of 2026-12-12 dropped the flag but left it in three scripts, and `args::check` refuses an unknown option, so all three died at start-up — including `runserver.sh`, which produced the DC2 numbers. `./check.sh` was red at HEAD on neither: nothing checked any of it |
+| 2026-12-12 | Two new lints, in `check.sh` and in CI's `style` job: `tools/lint-mods.sh` (every production `.rs` must be reachable through a `mod` declaration) and `tools/lint-server-flags.py` (no shell script may pass the server an option `args.rs` does not know) | both defects above are invisible to cargo and to the tests; the first was caught by resolving every `mod` against Rust 2018 paths (one orphan in 238 files), the second by walking the scripts' continued commands. Both were verified to fail on the regression they guard |
+| 2026-12-12 | `spec/generate.rs` (413 lines) pinned in `tools/lint-lines.baseline` instead of split | `check.sh` stopped at the first step on it, so no lint after it ran and CI's `style` was red. **A stop-gap, not the fix**: the baseline now keeps it from growing, and the natural split (the prompt phase into `spec/prompt.rs`) touches the most delicate code in the engine and cannot be gated without the card |
+| 2026-12-12 | `gdn_delta` / `gdn_delta_win` take their rows per thread as the `RSTEP` specialization constant, `GDN_ROWS` / `GDN_ROWS_WIN` (unset = 8 = the grid they were measured with); bit-identical at every value | GDN is 20–22 % of a round and ran 128 workgroups on 96 CUs with an 8-row serialised reduction chain per thread (~132 MB of state traffic per round). A row's arithmetic depends only on (head, row, lane) and on its own state cell, so no result bit can change. **Not measured: the gate is `--test gdn`, `--test window` and a `round_profile` A-B, which need the card** |
+| 2026-12-12 | `PromptTokens::drop` restores the span cache through `unwrap_or_else(PoisonError::into_inner)` | a panic elsewhere while that mutex is held poisoned it, and the next `Pending` drop would then panic inside `drop` — an abort during unwind. The HUD already took the lock this way; the slot holds plain data |
