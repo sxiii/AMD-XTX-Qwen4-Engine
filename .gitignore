@@ -29,3 +29,6 @@ bench/results/*/*.jsonl
 bench/results/NR*/cases/
 bench/results/NR*/**/ids/
 bench/results/NR*/llama/
+
+# distribution build artifacts (build-all.sh output): local only, CI attaches them to the release
+/dist/

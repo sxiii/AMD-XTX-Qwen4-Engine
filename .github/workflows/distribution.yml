@@ -1,0 +1,73 @@
+# The packages: every format in distribution/ built for one version, the Docker image pushed to
+# ghcr.io, and the package files attached to the GitHub release.
+#
+# Two triggers, because the release itself is built by ci.yml on the same tag — and a release
+# created with the workflow's own token does not trigger other workflows, so there is no
+# `on: release` to hang this on. On a tag this waits for the release to appear (ci.yml builds it,
+# a few minutes), then packages. workflow_dispatch packages any version whose release exists.
+name: Distribution
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "the release version to package (its release must exist)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: distribution-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  packages:
+    name: build and attach every package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: the version
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: wait for the release to exist
+        # on a tag, ci.yml is still building it; on a dispatch it either exists or this fails fast
+        run: |
+          url="https://github.com/sxiii/MAD-Engine/releases/download/v${{ steps.ver.outputs.version }}/amd-engine-v${{ steps.ver.outputs.version }}-x86_64-linux.tar.xz"
+          for i in $(seq 1 60); do
+            if curl -fsIL -o /dev/null "$url"; then echo "the release is up"; exit 0; fi
+            echo "waiting for the release ($i/60)"; sleep 20
+          done
+          echo "::error::no release v${{ steps.ver.outputs.version }} after 20 minutes"
+          exit 1
+      - name: build every package
+        run: distribution/build-all.sh "${{ steps.ver.outputs.version }}" "$GITHUB_WORKSPACE/dist"
+      - name: push the image to ghcr.io
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "amd-engine:$VERSION" "ghcr.io/${{ github.repository_owner }}/mad-engine:$VERSION"
+          docker tag "amd-engine:$VERSION" "ghcr.io/${{ github.repository_owner }}/mad-engine:latest"
+          docker push "ghcr.io/${{ github.repository_owner }}/mad-engine:$VERSION"
+          docker push "ghcr.io/${{ github.repository_owner }}/mad-engine:latest"
+      - name: attach the packages to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          # the saved docker tarball stays out of the release: ghcr.io carries it, and 132 MB of
+          # image is not what a release page is for
+          files=$(ls "$GITHUB_WORKSPACE"/dist/*.deb "$GITHUB_WORKSPACE"/dist/*.rpm "$GITHUB_WORKSPACE"/dist/*.apk "$GITHUB_WORKSPACE"/dist/*.AppImage "$GITHUB_WORKSPACE"/dist/*.pkg.tar.zst 2>/dev/null)
+          [ -n "$files" ] || { echo "::error::no package files were built"; exit 1; }
+          # shellcheck disable=SC2086
+          gh release upload "v$VERSION" $files --clobber
+          echo "attached:"; echo "$files"

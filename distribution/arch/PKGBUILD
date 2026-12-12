@@ -22,7 +22,7 @@ optdepends=(
 # (tools/devcoredump-saver.sh in the repository).
 options=('!strip' '!buildflags' 'staticlibs')
 source=("https://github.com/sxiii/MAD-Engine/releases/download/v${pkgver}/amd-engine-v${pkgver}-x86_64-linux.tar.xz")
-sha256sums=('f26ac049ecc7fe51db6f08042e9a3e3bd46e6fb2c87cc05e72ed1556c90054b5')
+sha256sums=('dfc9ae527298e4ce65fa3c04f453bdc98b6310f199bf2a44af2de7397a6ecde4')
 
 package() {
   install -Dm755 amd-engine "$pkgdir"/usr/bin/amd-engine
