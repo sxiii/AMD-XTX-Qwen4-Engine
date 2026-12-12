@@ -41,6 +41,7 @@ question, and it is the distribution the repository's own benchmarks run on.
 | Fedora / RHEL `.rpm` | CI, on a tag and on demand (`distribution/fedora/build.sh`) | uploaded to the release |
 | Alpine `.apk` | CI, on a tag and on demand (`distribution/alpine/build.sh`) | uploaded to the release |
 | AppImage | CI, on a tag and on demand (`distribution/appimage/build.sh`) | uploaded to the release |
+| Docker image | CI, on a tag and on demand (`distribution/docker/build.sh`) | `ghcr.io/sxiii/mad-engine`, and optionally a saved tarball |
 | AUR package (`amd-engine-bin`) | **you**: `pacman -U` the tarball above, or push `distribution/arch/PKGBUILD` to the AUR | AUR |
 | Nix flake | **whoever runs it**: `nix run`/`nix profile install github:sxiii/MAD-Engine` builds from source | `../flake.nix` |
 
@@ -67,6 +68,29 @@ they link no libc at all, so on Alpine there is no runtime to match and no glibc
 Alpine container's job is only `abuild`: turning those binaries into a signed `.apk` with the right
 metadata. Compiling inside `alpine:latest` would mean a Rust toolchain in the image and a full
 workspace build per package run, to produce the same ELF.
+
+## Source builds for the rest
+
+Gentoo, Solus and Void package from source the way the Arch package does, and nothing about the
+build is distribution-specific — one recipe covers all of them, and anything else with a Rust
+toolchain:
+
+1. a Rust toolchain (`rust-toolchain.toml` says which: 1.99.1) and cargo;
+2. a glslang that knows `GL_EXT_integer_dot_product` on PATH as `glslangValidator` — `build.rs`
+   compiles every `kernels/*.comp` at build time, and 15.1 (what current distro packages carry) is
+   known not to. CI uses 16.6.0 from Khronos' releases;
+3. `cargo build --release --locked -p server -p cli -p benchrun` — the binaries need nothing else
+   at build time (no C dependencies anywhere in the workspace);
+4. `./check.sh` to gate it: lints, fmt, clippy, the tests that need neither card nor model.
+
+At run time the binaries need glibc ≥ 2.34, a Vulkan loader and an ICD (Mesa RADV), exactly as the
+packages above state.
+
+What is *not* here and why: **Homebrew** would build for macOS, where the Vulkan stack the kernels
+need does not exist (Homebrew-on-Linux is a niche for a product that wants a discrete RDNA3 card);
+**FreeBSD** has a Rust target but Vulkan/RADV support there is weak and its CI would need a VM, not
+a container; **Windows** would compile the same Rust but the whole runtime stack is Linux. Say the
+word and any of them gets revisited.
 
 ## Why not Snap
 
