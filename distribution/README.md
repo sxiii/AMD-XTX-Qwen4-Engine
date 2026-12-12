@@ -17,6 +17,13 @@ runs on) and the **model files**, which are 32 GB and never part of a package.
 | `amd-engine`, `amd-engine-server` | **2.34** | Debian 12, Ubuntu 22.04 |
 | `bench-endpoint` | **2.39** | `pidfd_spawnp` / `pidfd_getpid`, which glibc 2.39 added |
 
+**A package manager cannot see a `dlopen`ed dependency.** rpm derived the glibc requirements from the
+ELFs on its own (it found `libc.so.6(GLIBC_2.34)` and everything below it) and found nothing for Vulkan,
+because nothing links `libvulkan.so.1`. Every package below therefore names the loader by hand —
+`libvulkan1` on Debian, `vulkan-loader` on Fedora — and a package that forgot it installs cleanly and
+fails at run time with "no Vulkan device". The same holds for the ICD: `mesa-vulkan-drivers` is a
+recommend, not a requirement, so a card without it is a runtime problem, not an install one.
+
 So the OS packages ship the server and the CLI and depend on `libc6 (>= 2.34)`; `bench-endpoint` is in
 the release tarball and the build-from-source instructions, and **not** in a package, because one
 benchmark tool would otherwise raise the floor for everyone who only wants the engine. The Arch
