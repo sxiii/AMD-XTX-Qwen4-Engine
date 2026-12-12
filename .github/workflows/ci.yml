@@ -118,12 +118,14 @@ jobs:
         run: cargo build --release --locked -p server -p cli -p benchrun
       - name: package
         run: |
+          # one list for the copies and the checksums, so the two cannot drift: v0.2.0's first cut
+          # hashed `amd-engine-*`, which does not match the CLI (`amd-engine`), and shipped a
+          # SHA256SUMS without it
+          bins="amd-engine-server amd-engine bench-endpoint"
           mkdir -p dist
-          for b in amd-engine-server amd-engine bench-endpoint; do
-            cp "target/release/$b" dist/
-          done
+          for b in $bins; do cp "target/release/$b" dist/; done
           # the symbols stay: a GPU hang is debugged from a coredump (tools/devcoredump-saver.sh)
-          (cd dist && sha256sum amd-engine-* bench-endpoint > SHA256SUMS)
+          (cd dist && sha256sum $bins > SHA256SUMS)
           tar -cJf "amd-engine-${GITHUB_REF_NAME}-x86_64-linux.tar.xz" -C dist .
       - name: the release notes
         run: |
@@ -139,7 +141,9 @@ jobs:
             echo
             echo "## Changes"
             echo
-            awk -v h="## $ver" 'index($0, h) == 1 {found = 1; next} /^## / {found = 0} found' CHANGELOG.md
+            # the section's own blank line first would leave a gap under the heading
+            awk -v h="## $ver" 'index($0, h) == 1 {found = 1; next} /^## / {found = 0} found' \
+              CHANGELOG.md | awk 'NF {started = 1} started'
           } > dist/notes.md
           test -s dist/notes.md
       - name: publish
