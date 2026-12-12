@@ -102,7 +102,7 @@ start_served() {
     for pmt in ${DC1_PF_MAX:-2048} 1024; do
         PF_MAX_TOK=$pmt PF_TRACE=1 "$server" \
             --port "$port" --ctx 262144 --kv q8 --spec 2 --margins 0.5,1 \
-            --prefill f16 --mtp-tail 0 --round-log "$out/$name.rounds.jsonl" \
+            --prefill f16 --round-log "$out/$name.rounds.jsonl" \
             ${DC1_SERVER_ARGS:-} "$@" > "$out/$name.server.log" 2>&1 &
         pid=$!
         ok=0

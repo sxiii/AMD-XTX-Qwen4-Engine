@@ -3,6 +3,8 @@
 set -e
 cd "$(dirname "$0")"
 tools/lint-lines.sh
+tools/lint-mods.sh
+tools/lint-server-flags.py
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace --release "$@"

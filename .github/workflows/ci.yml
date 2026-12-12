@@ -55,5 +55,9 @@ jobs:
         run: rustup show active-toolchain || rustup toolchain install
       - name: file length
         run: tools/lint-lines.sh
+      - name: module reachability
+        run: tools/lint-mods.sh
+      - name: server flags in the shell scripts
+        run: python3 tools/lint-server-flags.py
       - name: format
         run: cargo fmt --all --check

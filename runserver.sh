@@ -11,7 +11,7 @@ server=target/release/amd-engine-server
 
 for pmt in 2048 1024; do
   PF_MAX_TOK=$pmt "$server" --port "$port" --ctx 262144 --kv q8 --spec 2 \
-      --margins 0.5,1 --prefill f16 --mtp-tail 0 \
+      --margins 0.5,1 --prefill f16 \
       --round-log "$out/dc2.rounds.jsonl" >"$out/dc2.server.log" 2>&1 &
   pid=$!
   for _ in $(seq 1 60); do
