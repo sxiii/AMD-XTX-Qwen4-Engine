@@ -45,6 +45,11 @@ pub fn generate_in(
     // the state committed and the MTP cache level with the sequence for the checkpoint below.
     let mut pos = start;
     let mut last_ck = start;
+    // Report §1: the state at the position the loop last committed to, and its checkpoint's MTP token
+    // (None after a chunk, the next prompt token after a quiet window / step). A cancellation keeps a
+    // checkpoint here too, so a retry resumes at the cancel point instead of the last `ckpt_every`
+    // boundary. `None` until the first chunk / window / step committed.
+    let mut pending: Option<(usize, Option<u32>)> = None;
     let gather = |pos: usize, n: usize| -> Vec<f32> {
         (pos..pos + n)
             .into_par_iter()
@@ -61,6 +66,13 @@ pub fn generate_in(
         if gone() {
             // The decoder stands at pos; the next token is kept too (catch-up when parking).
             plan.keep(sess, prompt, pos, spec, dec.prefill_ready(pos as u32));
+            // Report §1: the committed state at the cancel point becomes a checkpoint, so the retry
+            // resumes here instead of re-prefilling from `last_ck`.
+            if let Some((p, mtp)) = pending
+                && dec.checkpoint_at(p as u32) != Some(p as u32)
+            {
+                checkpoint(dec, &mut st, p, mtp, &keep)?;
+            }
             st.prompt_s = t0.elapsed().as_secs_f64();
             return Ok(Generated {
                 tokens: Vec::new(),
@@ -96,6 +108,7 @@ pub fn generate_in(
             r?;
             ahead = v.map(|v| (next.0, next.1, v));
             pos += chunk;
+            pending = Some((pos, None));
             if plan.due(cfg.ckpt_every, pos, last_ck, np) || (hdrs.contains(&pos) && pos < np - 1) {
                 checkpoint(dec, &mut st, pos, None, &keep)?;
                 last_ck = pos;
@@ -117,6 +130,7 @@ pub fn generate_in(
             dec.step_quiet(prompt[pos], pos as u32, &ple(&prompt[..pos], prompt[pos]))?;
             pos += 1;
         }
+        pending = Some((pos, spec.then(|| prompt[pos])));
         if plan.due(cfg.ckpt_every, pos, last_ck, np) {
             checkpoint(dec, &mut st, pos, spec.then(|| prompt[pos]), &keep)?;
             last_ck = pos;
