@@ -43,10 +43,13 @@ impl Pending {
 
 impl Drop for Pending {
     fn drop(&mut self) {
-        // after `commit`: the new spans; otherwise the old cache, whole again
+        // after `commit`: the new spans; otherwise the old cache, whole again.
+        // A poisoned lock (another thread panicked while holding it) must not turn this into a
+        // panic inside `drop` — that would abort during unwind. The slot is plain data, so the
+        // cache is taken as it is.
         let mut spans = std::mem::take(&mut self.rest);
         spans.extend(std::mem::take(&mut self.reused));
-        *self.slot.lock().unwrap() = Some(spans);
+        *self.slot.lock().unwrap_or_else(|e| e.into_inner()) = Some(spans);
     }
 }
 
