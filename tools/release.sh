@@ -87,3 +87,8 @@ if [ "$PUSH" = 1 ]; then
 else
     printf 'not pushed. To publish:\n  git push origin %s && git push origin v%s\n' "$BRANCH" "$VERSION"
 fi
+
+# the release tarball's checksum is what the AUR package pins, and cutting a release changes it
+printf '\nafter the release is up, put the checksum of its archive into the AUR package:\n'
+printf '  sha256sum <(curl -sL https://github.com/sxiii/MAD-Engine/releases/download/v%s/amd-engine-v%s-x86_64-linux.tar.xz)\n' "$VERSION" "$VERSION"
+printf 'and put it in distribution/arch/PKGBUILD (sha256sums), then commit it.\n'
