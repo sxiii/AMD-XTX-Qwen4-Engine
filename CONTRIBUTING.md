@@ -19,8 +19,9 @@ records the commit, the model files' hashes, the driver and the card's state.
 
 ## Changes
 
-- `./check.sh` must pass: file length (`tools/lint-lines.sh`), `cargo fmt`, clippy without warnings,
-  and the tests that need no GPU.
+- `./check.sh` must pass: file length (`tools/lint-lines.sh`), module reachability
+  (`tools/lint-mods.sh`), the server's options in the shell scripts (`tools/lint-server-flags.py`),
+  `cargo fmt`, clippy without warnings, and the tests that need no GPU.
 - A kernel change is not an improvement until its output matches the CPU reference
   (`crates/reference`) and, if it changes a number format, passes the logit gate
   (`cargo run -p engine --release --example q91b`). Both need the model and a free card; say in the

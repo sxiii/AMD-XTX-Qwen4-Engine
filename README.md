@@ -507,8 +507,11 @@ assume its `card1`, its services and a text console. Read them before running on
 
 ## Tests
 
-`./check.sh` runs the format check, clippy and `cargo test --workspace --release`. The tests that
-run by default need no GPU; those that read the model skip without it.
+`./check.sh` runs three lints — file length (`tools/lint-lines.sh`), module reachability
+(`tools/lint-mods.sh`: no source file that no `mod` declaration points at) and the server's options in
+the shell scripts (`tools/lint-server-flags.py`) — then `cargo fmt --check`, clippy without warnings and
+`cargo test --workspace --release`. The tests that run by default need no GPU; those that read the model
+skip without it. CI runs the same lints and the same two cargo steps (`.github/workflows/ci.yml`).
 
 <details>
 <summary>GPU tests and llama.cpp parity tests</summary>
