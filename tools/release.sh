@@ -65,8 +65,10 @@ fi
 
 # --- cut --------------------------------------------------------------------------------------------
 DATE=$(date +%Y-%m-%d)
+# the released section takes the place the unreleased one had, and a fresh empty "Unreleased" goes
+# above it: the next change needs somewhere to be written, and the next release needs the section to find
 awk -v v="## $VERSION ($DATE)" '
-    /^## Unreleased$/ {print v; next}
+    /^## Unreleased$/ {print "## Unreleased"; print ""; print v; next}
     {print}
 ' CHANGELOG.md >CHANGELOG.md.new
 # the section moved, so the next one starts fresh under it
