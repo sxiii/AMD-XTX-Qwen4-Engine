@@ -395,8 +395,7 @@ async fn streaming_answer() {
     let Some(r) = rig(4096, ANSWER) else {
         return eprintln!("model absent, skipped");
     };
-    let body =
-        json!({"messages": user("hi"), "stream": true, "stream_options": {"include_usage": true}});
+    let body = json!({"messages": user("hi"), "stream": true, "stream_options": {"include_usage": true, "include_timings": true}});
     let (s, b) = call(&r, "POST", "/v1/chat/completions", Some(body)).await;
     assert_eq!(s, StatusCode::OK, "{b}");
     let ev = events(&b);

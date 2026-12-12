@@ -226,6 +226,9 @@ pub(super) struct ChatParams {
     pub(super) stops: Vec<String>,
     pub(super) stream: bool,
     pub(super) include_usage: bool,
+    /// `stream_options.include_timings`: the engine's `timings` blob on the stream's last chunk.
+    /// Off by default — the blob is ≈ 1.2 KB and some SSE handlers drop a chunk that size.
+    pub(super) include_timings: bool,
     pub(super) think_budget: Option<usize>,
     /// The answer is cut down to its JSON, streamed or not ([`super::json_mode`]).
     pub(super) json: bool,
@@ -310,6 +313,10 @@ pub(super) fn chat_params(app: &App, req: &Value, p: &Prepared) -> Result<ChatPa
         stream: req.get("stream").and_then(Value::as_bool) == Some(true),
         include_usage: req
             .pointer("/stream_options/include_usage")
+            .and_then(Value::as_bool)
+            == Some(true),
+        include_timings: req
+            .pointer("/stream_options/include_timings")
             .and_then(Value::as_bool)
             == Some(true),
         think_budget: think_budget(req, app.reasoning_budget, max_tokens).map_err(ApiError::bad)?,

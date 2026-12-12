@@ -240,6 +240,7 @@ async fn chat_inner(app: Arc<App>, body: Bytes) -> Result<Response, ApiError> {
         started: bool,
         done: bool,
         include_usage: bool,
+        include_timings: bool,
         n_calls: usize,
         /// JSON mode: the content passes through this ([`json_mode::JsonStream`]).
         json: Option<json_mode::JsonStream>,
@@ -290,6 +291,7 @@ async fn chat_inner(app: Arc<App>, body: Bytes) -> Result<Response, ApiError> {
         started: false,
         done: false,
         include_usage: par.include_usage,
+        include_timings: par.include_timings,
         n_calls: 0,
         json: par.json.then(json_mode::JsonStream::new),
         head: [Some(String::new()), Some(String::new())],
@@ -341,7 +343,11 @@ async fn chat_inner(app: Arc<App>, body: Bytes) -> Result<Response, ApiError> {
                 let mut last = st.chunk(json!([{
                     "index": 0, "delta": {}, "finish_reason": finish_reason(&stats, stopped, calls)
                 }]));
-                last["timings"] = timings(&stats);
+                // the timings blob is ≈ 1.2 KB and some SSE handlers drop a chunk that size:
+                // off unless the stream asks for it (`stream_options.include_timings`)
+                if st.include_timings {
+                    last["timings"] = timings(&stats);
+                }
                 out.push(last.to_string());
                 if st.include_usage {
                     let mut u = st.chunk(json!([]));
