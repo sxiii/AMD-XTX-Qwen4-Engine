@@ -1,7 +1,7 @@
 #version 460
 #extension GL_GOOGLE_include_directive : require
 // GDN gated delta rule for a verify window of `cols` columns (TODO 6.3 / 6.4), same arithmetic per column as
-// gdn_delta.comp. Grid (4, 32): y = value head j, x = block of 32 rows; 128 threads = 4 waves × 8 rows.
+// gdn_delta.comp. Grid (32 / RSTEP, 32): y = value head j, x = a block of rows (32 at the default RSTEP 8); 128 threads = 4 waves.
 // The state is NOT advanced by this window's columns. Each row is read once; the accepted prefix of the
 // previous window (n = step word 2 columns, inputs in st_qkv / st_ba) is applied and written back (the lazy
 // commit, only if n > 0), then this window's columns run on the row in registers and only write o.
@@ -10,6 +10,10 @@
 #include "common.glsl"
 #extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
 layout(local_size_x = 128) in;
+// Rows one thread walks down (constant 0, `GDN_ROWS_WIN` on the host), as in `gdn_delta.comp`: the grid's
+// x axis covers 128 / (subgroups · RSTEP) blocks of rows. RSTEP 8 (the default) is grid (4, 32) as before.
+// A row's work depends only on (j, r, lane) and on its own state cell, so the split changes no result bit.
+layout(constant_id = 0) const uint RSTEP = 8u;
 layout(buffer_reference, scalar, buffer_reference_align = 16) buffer V4Buf { vec4 v[]; };
 layout(push_constant, scalar) uniform P {
     V4Buf s;        // f32[32 × 128 × 128]
@@ -46,8 +50,8 @@ void main() {
     }
     F32Buf vc = F32Buf(uint64_t(p.st_qkv) + 4096u * 4u);
     F32Buf vn = F32Buf(uint64_t(p.qkv) + 4096u * 4u);
-    uint r0 = gl_WorkGroupID.x * 32u + gl_SubgroupID * 8u;
-    [[unroll]] for (uint rr = 0u; rr < 8u; rr++) {
+    uint r0 = gl_WorkGroupID.x * (gl_WorkGroupSize.x / 32u) * RSTEP + gl_SubgroupID * RSTEP;
+    [[unroll]] for (uint rr = 0u; rr < RSTEP; rr++) {
         uint r = r0 + rr;
         uint idx = (j * 128u + r) * 32u + lane;
         vec4 s = p.s.v[idx];

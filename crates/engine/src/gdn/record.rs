@@ -8,16 +8,44 @@ pub struct GdnKernels {
     pub(crate) norm: Kernel,
     pub(crate) conv_win: Kernel,
     pub(crate) delta_win: Kernel,
+    /// Rows one thread of `gdn_delta` / `gdn_delta_win` walks down (their `RSTEP`, `GDN_ROWS` and
+    /// `GDN_ROWS_WIN`). The grid's x axis is then `gdn_grid_rows`; every value gives the same bits (see
+    /// the kernels), only the number of workgroups — and so the latency hiding of the state reads and
+    /// writes — changes.
+    pub rows: [u32; 2],
+}
+
+/// Grid x of the delta kernels for a given `RSTEP`: 128 rows over `128 / (4 subgroups · RSTEP)`
+/// workgroups. Panics on a value the kernels cannot take.
+pub fn gdn_grid_rows(rows: u32) -> u32 {
+    assert!(
+        matches!(rows, 1 | 2 | 4 | 8),
+        "GDN_ROWS / GDN_ROWS_WIN = {rows}: 1, 2, 4 or 8"
+    );
+    32 / rows
+}
+
+/// The `RSTEP` of one delta kernel from its environment variable (the engine's other shape knobs: read
+/// when the kernels are built, unset = 8, the grid they were measured with).
+fn gdn_rows_env(name: &str) -> u32 {
+    std::env::var(name)
+        .ok()
+        .map(|v| v.parse().unwrap_or_else(|_| panic!("{name}={v}: a number")))
+        .unwrap_or(8)
 }
 
 impl GdnKernels {
     pub fn new(gpu: &Gpu) -> Result<GdnKernels> {
+        let rows = [gdn_rows_env("GDN_ROWS"), gdn_rows_env("GDN_ROWS_WIN")];
+        gdn_grid_rows(rows[0]);
+        gdn_grid_rows(rows[1]);
         Ok(GdnKernels {
             conv: gpu.kernel("gdn_conv", kernels::GDN_CONV, 32, &[])?,
-            delta: gpu.kernel("gdn_delta", kernels::GDN_DELTA, 32, &[])?,
+            delta: gpu.kernel("gdn_delta", kernels::GDN_DELTA, 32, &[rows[0]])?,
             norm: gpu.kernel("gdn_gnorm", kernels::GDN_GNORM, 32, &[])?,
             conv_win: gpu.kernel("gdn_conv_win", kernels::GDN_CONV_WIN, 32, &[])?,
-            delta_win: gpu.kernel("gdn_delta_win", kernels::GDN_DELTA_WIN, 32, &[])?,
+            delta_win: gpu.kernel("gdn_delta_win", kernels::GDN_DELTA_WIN, 32, &[rows[1]])?,
+            rows,
         })
     }
 
@@ -54,7 +82,7 @@ impl GdnKernels {
         r.barrier();
         r.dispatch(
             &self.delta,
-            [4, 32, 1],
+            [gdn_grid_rows(self.rows[0]), 32, 1],
             &DeltaArgs {
                 s: state,
                 qkv: s.qkv,
@@ -141,7 +169,7 @@ impl GdnKernels {
         r.barrier();
         r.dispatch(
             &self.delta_win,
-            [4, 32, 1],
+            [gdn_grid_rows(self.rows[1]), 32, 1],
             &DeltaWinArgs {
                 s: state,
                 step,
@@ -209,7 +237,7 @@ impl GdnKernels {
         );
         r.dispatch(
             &self.delta_win,
-            [4, 32, 1],
+            [gdn_grid_rows(self.rows[1]), 32, 1],
             &DeltaWinArgs {
                 s: state,
                 step,
